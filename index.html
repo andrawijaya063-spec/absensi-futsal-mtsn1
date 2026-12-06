@@ -96,6 +96,28 @@
         <div id="myQr" class="muted"></div>
       </div>
     </div>
+ </div>
+
+    <!-- RIWAYAT JADWAL PESERTA -->
+    <div id="myScheduleHistory" class="panel hidden">
+      <h2>Riwayat Jadwal Saya</h2>
+
+      <div class="grid">
+        <div class="item">
+          <h3>Jadwal yang Diikuti</h3>
+          <div id="myAttendedSchedules" class="muted">
+            Memuat jadwal...
+          </div>
+        </div>
+
+        <div class="item">
+          <h3>Jadwal yang Tidak Diikuti</h3>
+          <div id="myAbsentSchedules" class="muted">
+            Memuat jadwal...
+          </div>
+        </div>
+      </div>
+    </div>
 
     <div id="stats" class="grid"></div>
 
@@ -517,6 +539,67 @@ async function refreshSchedules() {
   if (schedules.length) await loadAttendees();
 }
 
+async function refreshMyScheduleHistory() {
+  if (!profile || profile.role !== 'peserta') return;
+
+  const attendedBox = $('myAttendedSchedules');
+  const absentBox = $('myAbsentSchedules');
+
+  const { data, error } = await sb
+    .from('attendance')
+    .select('schedule_id')
+    .eq('participant_id', profile.id);
+
+  if (error) {
+    attendedBox.textContent = 'Gagal memuat riwayat: ' + error.message;
+    absentBox.textContent = 'Riwayat tidak dapat dimuat.';
+    return;
+  }
+
+  const attendedIds = new Set(
+    (data || []).map(row => row.schedule_id)
+  );
+
+  const now = new Date();
+
+  // Hanya jadwal yang waktu akhirnya sudah lewat
+  const finishedSchedules = (schedules || []).filter(s => {
+    const endAt = new Date(
+      `${s.schedule_date}T${String(s.end_time).slice(0, 8)}`
+    );
+
+    return !Number.isNaN(endAt.getTime()) && endAt <= now;
+  });
+
+  const attended = finishedSchedules.filter(s =>
+    attendedIds.has(s.id)
+  );
+
+  const absent = finishedSchedules.filter(s =>
+    !attendedIds.has(s.id)
+  );
+
+  function render(items) {
+    return items.map(s => `
+      <div class="item">
+        <b>${escapeHtml(s.title)}</b>
+        <p class="muted">
+          ${escapeHtml(s.schedule_date)}
+          • ${escapeHtml(String(s.start_time).slice(0, 5))}
+         –${escapeHtml(String(s.end_time).slice(0, 5))}
+        </p>
+        <p class="muted">${escapeHtml(s.location || '')}</p>
+      </div>
+    `).join('');
+  }
+
+  attendedBox.innerHTML = render(attended) ||
+    '<p class="muted">Belum ada jadwal yang diikuti.</p>';
+
+  absentBox.innerHTML = render(absent) ||
+    '<p class="muted">Belum ada jadwal yang tidak diikuti.</p>';
+}
+
 async function refreshRecap() {
   const { data, error } = await sb.rpc('attendance_summary');
 
@@ -602,6 +685,12 @@ $('addSchedule').onclick = async () => {
   msg('globalMsg', 'Jadwal berhasil ditambahkan.', 'success');
   await refreshSchedules();
   await refreshRecap();
+  
+  show('myScheduleHistory', profile.role === 'peserta');
+
+if (profile.role === 'peserta') {
+  await refreshMyScheduleHistory();
+  }
 };
 
 $('createAccount').onclick = async () => {
