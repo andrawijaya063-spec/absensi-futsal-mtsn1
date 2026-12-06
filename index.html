@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="id">
 <head>
@@ -16,7 +15,7 @@
     button,input,select,textarea{font:inherit}
     header{background:#0f766e;color:white;padding:18px max(18px,calc((100vw - 1080px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}
     header strong{font-size:16px}
-    header small{display:block;opacity:.8;margin-top:4px}
+    header small{display:block;opacity:.85;margin-top:4px}
     main{max-width:1080px;margin:28px auto;padding:0 16px}
     .panel{background:white;border:1px solid #dce8e5;border-radius:16px;padding:20px;margin:0 0 16px;box-shadow:0 4px 18px #0b42340a}
     h1{font-size:25px;margin:0 0 8px}
@@ -62,6 +61,7 @@
   <div>
     <strong>⚽ ABSENSI SELEKSI FUTSAL</strong>
     <small>MTsN 1 Murung Raya</small>
+    <small id="wibClock">Waktu Indonesia Barat: memuat...</small>
   </div>
   <button id="logout" class="secondary hidden">Keluar</button>
 </header>
@@ -103,28 +103,33 @@
       </div>
     </div>
 
-    <!-- RIWAYAT JADWAL PESERTA -->
+    <!-- RIWAYAT DAN PERSENTASE KEHADIRAN PESERTA -->
     <div id="myScheduleHistory" class="panel hidden">
-      <h2>Riwayat Jadwal Saya</h2>
+      <h2>Rekap Kehadiran Saya</h2>
+      <p class="muted">
+        Persentase dihitung berdasarkan jadwal yang waktu selesainya sudah lewat (WIB).
+      </p>
+
+      <div id="myAttendanceStats" class="grid">
+        <div class="stat">Memuat statistik...</div>
+      </div>
+
+      <h2 style="margin-top:22px">Riwayat Jadwal Saya</h2>
 
       <div class="grid">
         <div class="item">
           <h3>Jadwal yang Diikuti</h3>
-          <div id="myAttendedSchedules" class="muted">
-            Memuat jadwal...
-          </div>
+          <div id="myAttendedSchedules" class="muted">Memuat jadwal...</div>
         </div>
 
         <div class="item">
           <h3>Jadwal yang Tidak Diikuti</h3>
-          <div id="myAbsentSchedules" class="muted">
-            Memuat jadwal...
-          </div>
+          <div id="myAbsentSchedules" class="muted">Memuat jadwal...</div>
         </div>
       </div>
     </div>
 
-    <!-- STATISTIK -->
+    <!-- STATISTIK UMUM -->
     <div id="stats" class="grid"></div>
 
     <!-- DAFTAR JADWAL -->
@@ -149,12 +154,12 @@
         </div>
 
         <div>
-          <label>Mulai</label>
+          <label>Mulai (WIB)</label>
           <input id="sStart" type="time">
         </div>
 
         <div>
-          <label>Selesai</label>
+          <label>Selesai (WIB)</label>
           <input id="sEnd" type="time">
         </div>
 
@@ -250,9 +255,9 @@
       <div id="attendeeList"></div>
     </div>
 
-    <!-- REKAP -->
+    <!-- REKAP UMUM -->
     <div id="recap" class="panel">
-      <h2>Rekap kehadiran</h2>
+      <h2>Rekap kehadiran seluruh peserta</h2>
       <div id="recapList" class="muted">Memuat rekap...</div>
     </div>
 
@@ -262,7 +267,7 @@
 
 </main>
 
-<footer>Absensi Seleksi Futsal MTsN 1 Murung Raya</footer>
+<footer>Absensi Seleksi Futsal MTsN 1 Murung Raya — Waktu Indonesia Barat (WIB)</footer>
 
 <script src="https://unpkg.com/html5-qrcode"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -278,8 +283,92 @@ let profile = null;
 let scanner = null;
 let schedules = [];
 
+const TIME_ZONE = 'Asia/Jakarta';
+
 const pseudoEmail = id =>
   `${String(id).trim()}@login.absensifutsal.id`;
+
+// ==================================================
+// FUNGSI WAKTU WIB
+// ==================================================
+
+function getWibParts(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23'
+  }).formatToParts(date);
+
+  const result = {};
+
+  parts.forEach(part => {
+    if (part.type !== 'literal') {
+      result[part.type] = part.value;
+    }
+  });
+
+  return result;
+}
+
+function getWibNowKey() {
+  const p = getWibParts();
+
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}`;
+}
+
+function getScheduleEndKey(schedule) {
+  if (!schedule?.schedule_date || !schedule?.end_time) {
+    return '';
+  }
+
+  return `${schedule.schedule_date}T${String(schedule.end_time).slice(0, 8)}`;
+}
+
+function isScheduleFinished(schedule) {
+  const endKey = getScheduleEndKey(schedule);
+
+  return Boolean(endKey) && endKey <= getWibNowKey();
+}
+
+function formatWibDateTime(value) {
+  if (!value) return '-';
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return '-';
+
+  return new Intl.DateTimeFormat('id-ID', {
+    timeZone: TIME_ZONE,
+    dateStyle: 'medium',
+    timeStyle: 'short'
+  }).format(date) + ' WIB';
+}
+
+function updateWibClock() {
+  const now = new Date();
+
+  $('wibClock').textContent =
+    'Waktu Indonesia Barat: ' +
+    new Intl.DateTimeFormat('id-ID', {
+      timeZone: TIME_ZONE,
+      dateStyle: 'full',
+      timeStyle: 'medium'
+    }).format(now) +
+    ' WIB';
+}
+
+// Tampilkan jam WIB pada header
+updateWibClock();
+setInterval(updateWibClock, 1000);
+
+// ==================================================
+// FUNGSI UMUM
+// ==================================================
 
 function msg(el, text, kind = '') {
   $(el).textContent = text;
@@ -307,7 +396,11 @@ function init() {
   }
 
   sb = createClient(c.url, c.key);
-  sb.auth.onAuthStateChange(() => loadSession());
+
+  sb.auth.onAuthStateChange(() => {
+    loadSession();
+  });
+
   loadSession();
 }
 
@@ -325,10 +418,15 @@ $('saveConfig').onclick = () => {
   location.reload();
 };
 
+// ==================================================
+// LOGIN DAN SESSION
+// ==================================================
+
 async function loadSession() {
   if (!sb) return;
 
   const { data: { session } } = await sb.auth.getSession();
+
   user = session?.user || null;
 
   show('setup', false);
@@ -353,7 +451,7 @@ async function loadSession() {
   }
 
   profile = data;
-  render();
+  await render();
 }
 
 $('loginBtn').onclick = async () => {
@@ -420,25 +518,22 @@ async function render() {
   show('adminPanel', profile.role === 'admin');
 
   $('newRole').onchange = () => {
-    const p = $('newRole').value === 'peserta';
+    const isParticipant = $('newRole').value === 'peserta';
 
-    show('classWrap', p);
-    show('positionWrap', p);
-    show('coachEmailWrap', !p);
+    show('classWrap', isParticipant);
+    show('positionWrap', isParticipant);
+    show('coachEmailWrap', !isParticipant);
   };
 
-  // Muat jadwal dan rekap
   await refreshSchedules();
   await refreshRecap();
 
-  // RIWAYAT HANYA UNTUK PESERTA
   show('myScheduleHistory', profile.role === 'peserta');
 
   if (profile.role === 'peserta') {
     await refreshMyScheduleHistory();
   }
 
-  // Data seluruh peserta hanya untuk admin dan pelatih
   if (profile.role === 'admin' || profile.role === 'pelatih') {
     show('pesertaPanel');
     await refreshParticipants();
@@ -628,9 +723,10 @@ async function refreshSchedules() {
 
       <div class="muted">
         ${escapeHtml(s.schedule_date)}
-        • ${escapeHtml(String(s.start_time).slice(0,5))}
-        –${escapeHtml(String(s.end_time).slice(0,5))}
-        • ${escapeHtml(s.location)}
+        • ${escapeHtml(String(s.start_time).slice(0, 5))}
+        –${escapeHtml(String(s.end_time).slice(0, 5))}
+        WIB
+        • ${escapeHtml(s.location || '')}
       </div>
 
       <p>${escapeHtml(s.notes || '')}</p>
@@ -645,11 +741,14 @@ async function refreshSchedules() {
 
   if (schedules.length) {
     await loadAttendees();
+  } else {
+    $('attendeeList').innerHTML =
+      '<p class="muted">Belum ada jadwal.</p>';
   }
 }
 
 // ==================================================
-// RIWAYAT JADWAL PESERTA
+// RIWAYAT DAN PERSENTASE KEHADIRAN PESERTA
 // ==================================================
 
 async function refreshMyScheduleHistory() {
@@ -659,13 +758,16 @@ async function refreshMyScheduleHistory() {
 
   const attendedBox = $('myAttendedSchedules');
   const absentBox = $('myAbsentSchedules');
+  const statsBox = $('myAttendanceStats');
 
   attendedBox.textContent = 'Memuat jadwal...';
   absentBox.textContent = 'Memuat jadwal...';
+  statsBox.innerHTML = '<div class="stat">Memuat statistik...</div>';
 
+  // Ambil semua catatan kehadiran milik peserta yang sedang login
   const { data, error } = await sb
     .from('attendance')
-    .select('schedule_id')
+    .select('schedule_id, attended_at')
     .eq('participant_id', profile.id);
 
   if (error) {
@@ -675,64 +777,124 @@ async function refreshMyScheduleHistory() {
     absentBox.textContent =
       'Riwayat tidak dapat dimuat.';
 
+    statsBox.textContent =
+      'Statistik tidak dapat dimuat: ' + error.message;
+
     return;
   }
 
-  const attendedIds = new Set(
-    (data || []).map(row => row.schedule_id)
+  const attendanceRows = data || [];
+
+  // Simpan ID jadwal yang sudah dihadiri
+  const attendedMap = new Map(
+    attendanceRows.map(row => [row.schedule_id, row])
   );
 
-  const now = new Date();
+  const attendedIds = new Set(attendedMap.keys());
 
-  // Hanya jadwal yang waktu akhirnya sudah lewat
-  const finishedSchedules = (schedules || []).filter(s => {
-    const endAt = new Date(
-      `${s.schedule_date}T${String(s.end_time).slice(0, 8)}`
-    );
+  // Jadwal yang sudah selesai berdasarkan jam WIB
+  const finishedSchedules = (schedules || []).filter(s =>
+    isScheduleFinished(s)
+  );
 
-    return (
-      !Number.isNaN(endAt.getTime()) &&
-      endAt <= now
-    );
-  });
-
-  const attended = finishedSchedules.filter(s =>
+  // Semua jadwal yang pernah dihadiri tetap ditampilkan,
+  // termasuk jadwal yang masih berlangsung atau belum selesai.
+  const attended = (schedules || []).filter(s =>
     attendedIds.has(s.id)
   );
 
+  // Tidak hadir hanya dihitung jika jadwal sudah selesai
   const absent = finishedSchedules.filter(s =>
     !attendedIds.has(s.id)
   );
 
-  function renderScheduleItems(items) {
-    return items.map(s => `
-      <div class="item">
-        <b>${escapeHtml(s.title)}</b>
+  // Jumlah kehadiran pada jadwal yang sudah selesai
+  const attendedFinished = finishedSchedules.filter(s =>
+    attendedIds.has(s.id)
+  ).length;
 
-        <p class="muted">
-          ${escapeHtml(s.schedule_date)}
-          • ${escapeHtml(String(s.start_time).slice(0, 5))}
-          –${escapeHtml(String(s.end_time).slice(0, 5))}
-        </p>
+  const totalFinished = finishedSchedules.length;
+  const totalAttended = attendanceRows.length;
+  const totalAbsent = absent.length;
 
-        <p class="muted">
-          ${escapeHtml(s.location || '')}
-        </p>
-      </div>
-    `).join('');
+  const percentage = totalFinished > 0
+    ? Math.round((attendedFinished / totalFinished) * 100)
+    : null;
+
+  // Statistik pribadi peserta
+  statsBox.innerHTML = `
+    <div class="stat">
+      <span class="muted">Jadwal diikuti</span>
+      <b>${totalAttended}</b>
+    </div>
+
+    <div class="stat">
+      <span class="muted">Tidak hadir</span>
+      <b>${totalAbsent}</b>
+    </div>
+
+    <div class="stat">
+      <span class="muted">Jadwal sudah selesai</span>
+      <b>${totalFinished}</b>
+    </div>
+
+    <div class="stat">
+      <span class="muted">Persentase kehadiran</span>
+      <b>${percentage === null ? '—' : percentage + '%'}</b>
+      <span class="muted">
+        ${percentage === null
+          ? 'Belum ada jadwal yang selesai'
+          : `${attendedFinished} dari ${totalFinished} jadwal selesai`}
+      </span>
+    </div>
+  `;
+
+  function renderScheduleItems(items, isAttended) {
+    return items.map(s => {
+      const attendance = attendedMap.get(s.id);
+
+      return `
+        <div class="item">
+          <b>${escapeHtml(s.title)}</b>
+
+          <p class="muted">
+            ${escapeHtml(s.schedule_date)}
+            • ${escapeHtml(String(s.start_time).slice(0, 5))}
+            –${escapeHtml(String(s.end_time).slice(0, 5))}
+            WIB
+          </p>
+
+          <p class="muted">
+            ${escapeHtml(s.location || '')}
+          </p>
+
+          ${isAttended && attendance?.attended_at ? `
+            <p class="muted">
+              Dicatat hadir: ${escapeHtml(formatWibDateTime(attendance.attended_at))}
+            </p>
+          ` : ''}
+
+          ${!isAttended ? `
+            <span class="pill">Tidak hadir</span>
+          ` : `
+            <span class="pill">Hadir</span>
+          `}
+        </div>
+      `;
+    }).join('');
   }
 
   attendedBox.innerHTML =
-    renderScheduleItems(attended) ||
+    renderScheduleItems(attended, true) ||
     '<p class="muted">Belum ada jadwal yang diikuti.</p>';
 
   absentBox.innerHTML =
-    renderScheduleItems(absent) ||
+    renderScheduleItems(absent, false) ||
     '<p class="muted">Belum ada jadwal yang tidak diikuti.</p>';
 }
 
 // ==================================================
-// REKAP KEHADIRAN
+// REKAP KEHADIRAN UMUM
 // ==================================================
 
 async function refreshRecap() {
@@ -765,16 +927,16 @@ async function refreshRecap() {
     ['Peserta terdaftar', totals.participants],
     ['Total kehadiran', totals.present],
     ['Total tidak hadir', totals.absent]
-  ].forEach(([t, n]) => {
-    const d = document.createElement('div');
+  ].forEach(([title, number]) => {
+    const div = document.createElement('div');
 
-    d.className = 'stat';
-    d.innerHTML = `
-      <span class="muted">${t}</span>
-      <b>${n}</b>
+    div.className = 'stat';
+    div.innerHTML = `
+      <span class="muted">${title}</span>
+      <b>${number}</b>
     `;
 
-    $('stats').append(d);
+    $('stats').append(div);
   });
 
   $('recapList').innerHTML = (data || []).map(r => `
@@ -830,6 +992,11 @@ $('addSchedule').onclick = async () => {
     return;
   }
 
+  if (payload.end_time <= payload.start_time) {
+    msg('globalMsg', 'Waktu selesai harus lebih besar dari waktu mulai.', 'error');
+    return;
+  }
+
   const { error } = await sb
     .from('schedules')
     .insert(payload);
@@ -840,6 +1007,9 @@ $('addSchedule').onclick = async () => {
   }
 
   msg('globalMsg', 'Jadwal berhasil ditambahkan.', 'success');
+
+  $('sTitle').value = '';
+  $('sNotes').value = '';
 
   await refreshSchedules();
   await refreshRecap();
@@ -949,13 +1119,13 @@ $('startScan').onclick = async () => {
 
         const id = decoded.trim();
 
-        const { data: p } = await sb
+        const { data: p, error: participantError } = await sb
           .from('profiles')
           .select('id,full_name,participant_id')
           .eq('participant_id', id)
           .maybeSingle();
 
-        if (!p) {
+        if (participantError || !p) {
           msg('scanMsg', 'QR tidak dikenal: ' + id, 'error');
           await scanner.resume();
           return;
@@ -971,7 +1141,6 @@ $('startScan').onclick = async () => {
 
         msg(
           'scanMsg',
-
           error
             ? (
                 error.code === '23505'
@@ -979,7 +1148,6 @@ $('startScan').onclick = async () => {
                   : error.message
               )
             : `${p.full_name} berhasil dicatat hadir.`,
-
           error ? 'error' : 'success'
         );
 
@@ -1016,7 +1184,11 @@ $('scanSchedule').onchange = loadAttendees;
 async function loadAttendees() {
   const sid = $('scanSchedule').value;
 
-  if (!sid) return;
+  if (!sid) {
+    $('attendeeList').innerHTML =
+      '<p class="muted">Pilih jadwal terlebih dahulu.</p>';
+    return;
+  }
 
   const { data, error } = await sb
     .from('attendance')
@@ -1031,12 +1203,16 @@ async function loadAttendees() {
 
   $('attendeeList').innerHTML = (data || []).map(a => `
     <div class="item">
-      ${escapeHtml(a.profiles?.full_name)}
+      <b>${escapeHtml(a.profiles?.full_name)}</b>
       — ${escapeHtml(a.profiles?.participant_id)}
 
       <span class="muted">
         ${escapeHtml(a.profiles?.class_name || '')}
       </span>
+
+      <p class="muted">
+        Waktu tercatat: ${escapeHtml(formatWibDateTime(a.attended_at))}
+      </p>
     </div>
   `).join('') || '<p class="muted">Belum ada peserta hadir.</p>';
 }
