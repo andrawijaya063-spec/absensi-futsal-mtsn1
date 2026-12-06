@@ -341,6 +341,7 @@ async function render() {
   }
 }
 
+
 async function refreshParticipants() {
   if (!profile || !['admin', 'pelatih'].includes(profile.role)) return;
 
@@ -426,53 +427,54 @@ async function refreshParticipants() {
         button.disabled = true;
         button.textContent = 'Menghapus...';
 
-        
-const { data: sessionData, error: sessionError } =
-  await sb.auth.getSession();
+        try {
+          const { data: sessionData, error: sessionError } =
+            await sb.auth.getSession();
 
-const session = sessionData?.session;
+          const session = sessionData?.session;
 
-if (sessionError || !session?.access_token) {
-  alert('Sesi Admin tidak ditemukan. Silakan logout lalu login kembali.');
-  button.disabled = false;
-  button.textContent = 'Hapus';
-  return;
-}
+          if (sessionError || !session?.access_token) {
+            throw new Error(
+              'Sesi Admin tidak ditemukan. Silakan login kembali.'
+            );
+          }
 
-const response = await fetch(
-  `${sb.supabaseUrl}/functions/v1/admin-delete-participant`,
-  {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'apikey': sb.supabaseKey,
-      'Authorization': `Bearer ${session.access_token}`
-    },
-    body: JSON.stringify({ user_id: id })
-  }
-);
+          const config = cfg();
 
-const result = await response.json().catch(() => ({}));
+          const response = await fetch(
+            `${config.url}/functions/v1/admin-delete-participant`,
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'apikey': config.key,
+                'Authorization': `Bearer ${session.access_token}`
+              },
+              body: JSON.stringify({ user_id: id })
+            }
+          );
 
-if (!response.ok) {
-  alert(
-    'Gagal menghapus peserta: ' +
-    (result.error || result.message || response.status)
-  );
-  button.disabled = false;
-  button.textContent = 'Hapus';
-  return;
-}
+          const result = await response.json().catch(() => ({}));
 
+          if (!response.ok) {
+            throw new Error(
+              result.error ||
+              result.message ||
+              `HTTP ${response.status}`
+            );
+          }
+
+          alert('Peserta berhasil dihapus.');
+
+          await refreshParticipants();
+          await refreshRecap();
+
+        } catch (error) {
           alert('Gagal menghapus peserta: ' + error.message);
+
           button.disabled = false;
           button.textContent = 'Hapus';
-          return;
         }
-
-        alert('Peserta berhasil dihapus.');
-        await refreshParticipants();
-        await refreshRecap();
       };
     });
   }
