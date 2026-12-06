@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0f766e">
+  <title>Absensi Seleksi Futsal — MTsN 1 Murung Raya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{font-family:Inter,system-ui,sans-serif;color:#172b2a;background:#f3f7f6;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}
+    header{background:#0f766e;color:white;padding:18px max(18px,calc((100vw - 1080px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}
+    header strong{font-size:16px}header small{display:block;opacity:.8;margin-top:4px}
+    main{max-width:1080px;margin:28px auto;padding:0 16px}.panel{background:white;border:1px solid #dce8e5;border-radius:16px;padding:20px;margin:0 0 16px;box-shadow:0 4px 18px #0b42340a}
+    h1{font-size:25px;margin:0 0 8px}h2{font-size:18px;margin:0 0 14px}p{line-height:1.6;color:#526562}
+    .muted{color:#6b7c79;font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+    label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd8d5;border-radius:10px;background:#fff;color:#172b2a}
+    button{border:0;border-radius:10px;padding:11px 15px;background:#0f766e;color:white;font-weight:700;cursor:pointer}
+    button.secondary{background:#e5f2ef;color:#115e59}button.danger{background:#b42318}button:disabled{opacity:.5;cursor:not-allowed}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row button{flex:0 0 auto}
+    .hidden{display:none!important}.stat{background:#eff8f6;border-radius:12px;padding:15px}.stat b{display:block;font-size:25px;color:#0f766e;margin-top:6px}
+    .item{border:1px solid #e0e9e6;border-radius:12px;padding:14px;margin:10px 0}.item h3{font-size:15px;margin:0 0 6px}.pill{display:inline-block;padding:4px 8px;background:#e7f4f1;color:#0f766e;border-radius:99px;font-size:12px;font-weight:700}
+    .notice{padding:12px;border-radius:10px;background:#fff7e6;color:#805b13;font-size:13px}.success{background:#e8f7ee;color:#176b3a}.error{background:#fff0ef;color:#a52a20}
+    #reader{max-width:480px;margin-top:12px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px;border-bottom:1px solid #e6eeeb}
+    footer{text-align:center;padding:25px;color:#71817e;font-size:12px}
+    @media(max-width:600px){main{margin:16px auto}header{align-items:flex-start}.panel{padding:16px}h1{font-size:21px}}
+  </style>
+</head>
+<body>
+<header><div><strong>⚽ ABSENSI SELEKSI FUTSAL</strong><small>MTsN 1 Murung Raya</small></div><button id="logout" class="secondary hidden">Keluar</button></header>
+<main>
+  <section id="setup" class="panel hidden">
+    <h1>Konfigurasi website</h1><p>Masukkan Project URL dan Publishable Key Supabase. Data ini disimpan di browser perangkat ini.</p>
+    <label>Project URL</label><input id="projectUrl" placeholder="https://project-id.supabase.co">
+    <label>Publishable Key</label><input id="publishableKey" placeholder="sb_publishable_...">
+    <button id="saveConfig">Simpan konfigurasi</button>
+  </section>
+
+  <section id="login" class="panel hidden">
+    <h1>Selamat datang!</h1><p>Masuk menggunakan ID peserta atau email akun pelatih/admin.</p>
+    <label>ID peserta atau email</label><input id="loginId" autocomplete="username" placeholder="Contoh: 26012345 atau admin@email.com">
+    <label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Masukkan password">
+    <button id="loginBtn">Masuk</button><p id="loginMsg" class="muted"></p>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="panel">
+      <div class="row"><div><span class="pill" id="rolePill">Pengguna</span><h1 id="welcome">Dashboard</h1><p id="profileLine" class="muted"></p></div><div id="myQr" class="muted"></div></div>
+    </div>
+    <div id="stats" class="grid"></div>
+    <div class="panel"><h2>Jadwal seleksi dan latihan</h2><div id="scheduleList"></div></div>
+    <div id="staffPanel" class="panel hidden">
+      <h2>Kelola jadwal</h2>
+      <div class="grid">
+        <div><label>Nama kegiatan</label><input id="sTitle" placeholder="Latihan dasar dan seleksi"></div>
+        <div><label>Tanggal</label><input id="sDate" type="date"></div>
+        <div><label>Mulai</label><input id="sStart" type="time"></div>
+        <div><label>Selesai</label><input id="sEnd" type="time"></div>
+        <div><label>Lokasi</label><input id="sLocation" value="Lapangan MTsN 1 Murung Raya"></div>
+      </div><label>Catatan (opsional)</label><textarea id="sNotes" rows="2"></textarea>
+      <p><button id="addSchedule">Tambah jadwal</button></p>
+    </div>
+    <div id="adminPanel" class="panel hidden">
+      <h2>Buat akun peserta / pelatih</h2>
+      <div class="grid">
+        <div><label>Nama lengkap</label><input id="newName" placeholder="Nama lengkap"></div>
+        <div><label>Peran</label><select id="newRole"><option value="peserta">Peserta</option><option value="pelatih">Pelatih</option></select></div>
+        <div id="classWrap"><label>Kelas</label><select id="newClass"><option>7A</option><option>7B</option><option>7C</option><option>7D</option><option>7E</option><option>7F</option><option>7G</option><option>7H</option><option>8A</option><option>8B</option><option>8C</option><option>8D</option><option>8E</option><option>8F</option><option>8G</option><option>9A</option><option>9B</option><option>9C</option><option>9D</option><option>9E</option><option>9F</option><option>9G</option></select></div>
+        <div id="positionWrap"><label>Posisi</label><select id="newPosition"><option>FLANK</option><option>anchor</option><option>pivot</option><option>kiper</option></select></div>
+        <div id="coachEmailWrap" class="hidden"><label>Email pelatih</label><input id="coachEmail" type="email" placeholder="pelatih@email.com"></div>
+        <div><label>Password awal</label><input id="newPassword" type="password" placeholder="Minimal 8 karakter"></div>
+      </div><p><button id="createAccount">Buat akun</button></p><div id="createdResult" class="muted"></div>
+    </div>
+    <div id="scannerPanel" class="panel hidden">
+      <h2>Scan QR Code peserta</h2><label>Pilih jadwal</label><select id="scanSchedule"></select>
+      <button id="startScan">Mulai kamera</button> <button id="stopScan" class="secondary">Hentikan</button>
+      <div id="reader"></div><p id="scanMsg" class="muted"></p>
+      <h2 style="margin-top:20px">Daftar hadir jadwal terpilih</h2><div id="attendeeList"></div>
+    </div>
+    <div id="recap" class="panel"><h2>Rekap kehadiran</h2><div id="recapList" class="muted">Memuat rekap...</div></div>
+  </section>
+  <div id="globalMsg" class="muted"></div>
+</main>
+<footer>Absensi Seleksi Futsal MTsN 1 Murung Raya</footer>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const $=id=>document.getElementById(id);
+let sb=null, user=null, profile=null, scanner=null, schedules=[];
+const pseudoEmail=id=>`${String(id).trim()}@login.absensifutsal.id`;
+function msg(el,text,kind=''){ $(el).textContent=text; $(el).className=kind||'muted'; }
+function show(id,on=true){$(id).classList.toggle('hidden',!on)}
+function cfg(){return {url:localStorage.getItem('supa_url'),key:localStorage.getItem('supa_key')}}
+function init(){
+ const c=cfg();
+ if(!c.url||!c.key){show('setup');show('login',false);return}
+ sb=createClient(c.url,c.key);
+ sb.auth.onAuthStateChange(()=>loadSession());
+ loadSession();
+}
+$('saveConfig').onclick=()=>{const u=$('projectUrl').value.trim(),k=$('publishableKey').value.trim();if(!u.startsWith('https://')||!k){msg('globalMsg','Project URL atau Publishable Key belum benar.','error');return}localStorage.setItem('supa_url',u);localStorage.setItem('supa_key',k);location.reload()};
+async function loadSession(){
+ if(!sb)return;
+ const {data:{session}}=await sb.auth.getSession();user=session?.user||null;
+ show('setup',false);show('logout',!!user);show('login',!user);show('app',!!user);
+ if(!user)return;
+ const {data,error}=await sb.from('profiles').select('*').eq('id',user.id).single();
+ if(error){msg('globalMsg','Profil belum tersedia: '+error.message,'error');return}
+ profile=data;render();
+}
+$('loginBtn').onclick=async()=>{
+ const identity=$('loginId').value.trim(),password=$('loginPassword').value;
+ if(!identity||!password){msg('loginMsg','Isi ID/email dan password.','error');return}
+ const email=/^\d{8}$/.test(identity)?pseudoEmail(identity):identity;
+ const {error}=await sb.auth.signInWithPassword({email,password});
+ if(error)msg('loginMsg','Login gagal: '+error.message,'error');
+};
+$('logout').onclick=async()=>{if(scanner)await scanner.stop().catch(()=>{});await sb.auth.signOut();location.reload()};
+async function render(){
+ $('welcome').textContent=`Halo, ${profile.full_name}`;
+ $('rolePill').textContent=profile.role;
+ $('profileLine').textContent=[profile.participant_id,profile.class_name,profile.position].filter(Boolean).join(' • ')||user.email;
+ $('myQr').innerHTML='';
+ if(profile.role==='peserta'&&profile.participant_id){new QRCode($('myQr'),{text:profile.participant_id,width:90,height:90});$('myQr').title='QR Code peserta';}
+ show('staffPanel',profile.role!=='peserta');show('scannerPanel',profile.role!=='peserta');show('adminPanel',profile.role==='admin');
+ $('newRole').onchange=()=>{const p=$('newRole').value==='peserta';show('classWrap',p);show('positionWrap',p);show('coachEmailWrap',!p)};
+ await refreshSchedules();await refreshRecap();
+}
+async function refreshSchedules(){
+ const {data,error}=await sb.from('schedules').select('*').order('schedule_date',{ascending:true});
+ if(error){msg('globalMsg','Gagal memuat jadwal: '+error.message,'error');return}
+ schedules=data||[];
+ $('scheduleList').innerHTML=schedules.length?'':'<p class="muted">Belum ada jadwal.</p>';
+ schedules.forEach(s=>{const div=document.createElement('div');div.className='item';div.innerHTML=`<h3>${escapeHtml(s.title)}</h3><div class="muted">${s.schedule_date} • ${s.start_time.slice(0,5)}–${s.end_time.slice(0,5)} • ${escapeHtml(s.location)}</div><p>${escapeHtml(s.notes||'')}</p>`;$('scheduleList').append(div)});
+ $('scanSchedule').innerHTML=schedules.map(s=>`<option value="${s.id}">${escapeHtml(s.title)} — ${s.schedule_date}</option>`).join('');
+}
+async function refreshRecap(){
+ const {data,error}=await sb.rpc('attendance_summary');
+ if(error){$('recapList').textContent='Rekap belum tersedia. Periksa SQL tambahan pada panduan.';return}
+ $('stats').innerHTML='';
+ const totals=(data||[]).reduce((a,r)=>({participants:Math.max(a.participants,Number(r.participant_total)||0),present:a.present+(Number(r.present_total)||0),absent:a.absent+(Number(r.absent_total)||0)}),{participants:0,present:0,absent:0});
+ [['Peserta terdaftar',totals.participants],['Total kehadiran',totals.present],['Total tidak hadir',totals.absent]].forEach(([t,n])=>{const d=document.createElement('div');d.className='stat';d.innerHTML=`<span class="muted">${t}</span><b>${n}</b>`;$('stats').append(d)});
+ $('recapList').innerHTML=(data||[]).map(r=>`<div class="item"><b>${escapeHtml(r.title)}</b><p class="muted">Hadir ${r.present_total} • Tidak hadir ${r.absent_total} • Kehadiran ${r.attendance_percentage}%</p></div>`).join('')||'Belum ada jadwal untuk direkap.';
+}
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('addSchedule').onclick=async()=>{
+ const payload={title:$('sTitle').value.trim(),schedule_date:$('sDate').value,start_time:$('sStart').value,end_time:$('sEnd').value,location:$('sLocation').value.trim(),notes:$('sNotes').value.trim(),created_by:user.id};
+ if(!payload.title||!payload.schedule_date||!payload.start_time||!payload.end_time||!payload.location){msg('globalMsg','Lengkapi data jadwal.','error');return}
+ const {error}=await sb.from('schedules').insert(payload);
+ if(error){msg('globalMsg','Gagal menambah jadwal: '+error.message,'error');return}
+ msg('globalMsg','Jadwal berhasil ditambahkan.','success');await refreshSchedules();await refreshRecap();
+};
+$('createAccount').onclick=async()=>{
+ const role=$('newRole').value,name=$('newName').value.trim(),password=$('newPassword').value;
+ if(!name||password.length<8){msg('createdResult','Isi nama dan password minimal 8 karakter.','error');return}
+ const body={role,full_name:name,password};
+ if(role==='peserta'){body.class_name=$('newClass').value;body.position=$('newPosition').value}
+ else body.email=$('coachEmail').value.trim();
+ const {data,error}=await sb.functions.invoke('admin-create-user',{body});
+ if(error){msg('createdResult','Gagal membuat akun. Pastikan Edge Function admin-create-user sudah dipasang. '+error.message,'error');return}
+ msg('createdResult',role==='peserta'?`Akun dibuat. ID peserta: ${data.participant_id}. Simpan ID dan password untuk diberikan kepada peserta.`:`Akun pelatih berhasil dibuat: ${data.email}`,'success');
+};
+$('startScan').onclick=async()=>{
+ if(!schedules.length){msg('scanMsg','Buat jadwal terlebih dahulu.','error');return}
+ if(!window.Html5Qrcode){msg('scanMsg','Pustaka pemindai belum termuat. Periksa koneksi internet.','error');return}
+ if(!scanner)scanner=new Html5Qrcode('reader');
+ try{await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:230,height:230}},async decoded=>{
+   await scanner.pause(true);
+   const id=decoded.trim();const {data:p}=await sb.from('profiles').select('id,full_name,participant_id').eq('participant_id',id).maybeSingle();
+   if(!p){msg('scanMsg','QR tidak dikenal: '+id,'error');await scanner.resume();return}
+   const {error}=await sb.from('attendance').insert({schedule_id:$('scanSchedule').value,participant_id:p.id,recorded_by:user.id});
+   msg('scanMsg',error?(error.code==='23505'?'Peserta sudah tercatat hadir.':error.message):`${p.full_name} berhasil dicatat hadir.` ,error?'error':'success');
+   await loadAttendees();await refreshRecap();setTimeout(()=>scanner?.resume().catch(()=>{}),1200);
+ },()=>{});}catch(e){msg('scanMsg','Kamera tidak dapat dibuka: '+e,'error')}
+};
+$('stopScan').onclick=async()=>{if(scanner&&scanner.isScanning)await scanner.stop();msg('scanMsg','Pemindaian dihentikan.')};
+$('scanSchedule').onchange=loadAttendees;
+async function loadAttendees(){
+ const sid=$('scanSchedule').value;if(!sid)return;
+ const {data,error}=await sb.from('attendance').select('attended_at,profiles(full_name,participant_id,class_name)').eq('schedule_id',sid).order('attended_at');
+ if(error){$('attendeeList').textContent=error.message;return}
+ $('attendeeList').innerHTML=(data||[]).map(a=>`<div class="item">${escapeHtml(a.profiles?.full_name)} — ${escapeHtml(a.profiles?.participant_id)} <span class="muted">${escapeHtml(a.profiles?.class_name||'')}</span></div>`).join('')||'<p class="muted">Belum ada peserta hadir.</p>';
+}
+init();
+</script>
+</body></html>
