@@ -8,6 +8,7 @@
   <title>Absensi Seleksi Futsal — MTsN 1 Murung Raya</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <style>
     :root{font-family:Inter,system-ui,sans-serif;color:#172b2a;background:#f3f7f6;font-synthesis:none}
     *{box-sizing:border-box}
@@ -45,6 +46,7 @@
     table{width:100%;border-collapse:collapse;font-size:13px}
     td,th{text-align:left;padding:9px;border-bottom:1px solid #e6eeeb}
     footer{text-align:center;padding:25px;color:#71817e;font-size:12px}
+
     @media(max-width:600px){
       main{margin:16px auto}
       header{align-items:flex-start}
@@ -53,6 +55,7 @@
     }
   </style>
 </head>
+
 <body>
 
 <header>
@@ -64,6 +67,7 @@
 </header>
 
 <main>
+
   <section id="setup" class="panel hidden">
     <h1>Konfigurasi website</h1>
     <p>Masukkan Project URL dan Publishable Key Supabase. Data ini disimpan di browser perangkat ini.</p>
@@ -86,6 +90,8 @@
   </section>
 
   <section id="app" class="hidden">
+
+    <!-- PROFIL PENGGUNA -->
     <div class="panel">
       <div class="row">
         <div>
@@ -96,7 +102,6 @@
         <div id="myQr" class="muted"></div>
       </div>
     </div>
- </div>
 
     <!-- RIWAYAT JADWAL PESERTA -->
     <div id="myScheduleHistory" class="panel hidden">
@@ -119,31 +124,62 @@
       </div>
     </div>
 
+    <!-- STATISTIK -->
     <div id="stats" class="grid"></div>
 
+    <!-- DAFTAR JADWAL -->
     <div class="panel">
       <h2>Jadwal seleksi dan latihan</h2>
       <div id="scheduleList"></div>
     </div>
 
+    <!-- KELOLA JADWAL -->
     <div id="staffPanel" class="panel hidden">
       <h2>Kelola jadwal</h2>
+
       <div class="grid">
-        <div><label>Nama kegiatan</label><input id="sTitle" placeholder="Latihan dasar dan seleksi"></div>
-        <div><label>Tanggal</label><input id="sDate" type="date"></div>
-        <div><label>Mulai</label><input id="sStart" type="time"></div>
-        <div><label>Selesai</label><input id="sEnd" type="time"></div>
-        <div><label>Lokasi</label><input id="sLocation" value="Lapangan MTsN 1 Murung Raya"></div>
+        <div>
+          <label>Nama kegiatan</label>
+          <input id="sTitle" placeholder="Latihan dasar dan seleksi">
+        </div>
+
+        <div>
+          <label>Tanggal</label>
+          <input id="sDate" type="date">
+        </div>
+
+        <div>
+          <label>Mulai</label>
+          <input id="sStart" type="time">
+        </div>
+
+        <div>
+          <label>Selesai</label>
+          <input id="sEnd" type="time">
+        </div>
+
+        <div>
+          <label>Lokasi</label>
+          <input id="sLocation" value="Lapangan MTsN 1 Murung Raya">
+        </div>
       </div>
+
       <label>Catatan (opsional)</label>
       <textarea id="sNotes" rows="2"></textarea>
+
       <p><button id="addSchedule">Tambah jadwal</button></p>
     </div>
 
+    <!-- ADMIN -->
     <div id="adminPanel" class="panel hidden">
       <h2>Buat akun peserta / pelatih</h2>
+
       <div class="grid">
-        <div><label>Nama lengkap</label><input id="newName" placeholder="Nama lengkap"></div>
+        <div>
+          <label>Nama lengkap</label>
+          <input id="newName" placeholder="Nama lengkap">
+        </div>
+
         <div>
           <label>Peran</label>
           <select id="newRole">
@@ -151,6 +187,7 @@
             <option value="pelatih">Pelatih</option>
           </select>
         </div>
+
         <div id="classWrap">
           <label>Kelas</label>
           <select id="newClass">
@@ -162,25 +199,33 @@
             <option>9E</option><option>9F</option><option>9G</option>
           </select>
         </div>
+
         <div id="positionWrap">
           <label>Posisi</label>
           <select id="newPosition">
-            <option>FLANK</option><option>anchor</option><option>pivot</option><option>kiper</option>
+            <option>FLANK</option>
+            <option>anchor</option>
+            <option>pivot</option>
+            <option>kiper</option>
           </select>
         </div>
+
         <div id="coachEmailWrap" class="hidden">
           <label>Email pelatih</label>
           <input id="coachEmail" type="email" placeholder="pelatih@email.com">
         </div>
+
         <div>
           <label>Password awal</label>
           <input id="newPassword" type="password" placeholder="Minimal 8 karakter">
         </div>
       </div>
+
       <p><button id="createAccount">Buat akun</button></p>
       <div id="createdResult" class="muted"></div>
     </div>
 
+    <!-- DATA SELURUH PESERTA -->
     <div id="pesertaPanel" class="panel hidden">
       <h2>Data Seluruh Peserta</h2>
       <p class="muted">Daftar dan biodata peserta seleksi futsal.</p>
@@ -188,25 +233,33 @@
       <div id="daftarPeserta" class="muted">Memuat data peserta...</div>
     </div>
 
+    <!-- SCANNER -->
     <div id="scannerPanel" class="panel hidden">
       <h2>Scan QR Code peserta</h2>
+
       <label>Pilih jadwal</label>
       <select id="scanSchedule"></select>
+
       <button id="startScan">Mulai kamera</button>
       <button id="stopScan" class="secondary">Hentikan</button>
+
       <div id="reader"></div>
       <p id="scanMsg" class="muted"></p>
+
       <h2 style="margin-top:20px">Daftar hadir jadwal terpilih</h2>
       <div id="attendeeList"></div>
     </div>
 
+    <!-- REKAP -->
     <div id="recap" class="panel">
       <h2>Rekap kehadiran</h2>
       <div id="recapList" class="muted">Memuat rekap...</div>
     </div>
+
   </section>
 
   <div id="globalMsg" class="muted"></div>
+
 </main>
 
 <footer>Absensi Seleksi Futsal MTsN 1 Murung Raya</footer>
@@ -225,7 +278,8 @@ let profile = null;
 let scanner = null;
 let schedules = [];
 
-const pseudoEmail = id => `${String(id).trim()}@login.absensifutsal.id`;
+const pseudoEmail = id =>
+  `${String(id).trim()}@login.absensifutsal.id`;
 
 function msg(el, text, kind = '') {
   $(el).textContent = text;
@@ -282,7 +336,10 @@ async function loadSession() {
   show('login', !user);
   show('app', !!user);
 
-  if (!user) return;
+  if (!user) {
+    profile = null;
+    return;
+  }
 
   const { data, error } = await sb
     .from('profiles')
@@ -308,8 +365,14 @@ $('loginBtn').onclick = async () => {
     return;
   }
 
-  const email = /^\d{8}$/.test(identity) ? pseudoEmail(identity) : identity;
-  const { error } = await sb.auth.signInWithPassword({ email, password });
+  const email = /^\d{8}$/.test(identity)
+    ? pseudoEmail(identity)
+    : identity;
+
+  const { error } = await sb.auth.signInWithPassword({
+    email,
+    password
+  });
 
   if (error) {
     msg('loginMsg', 'Login gagal: ' + error.message, 'error');
@@ -317,18 +380,28 @@ $('loginBtn').onclick = async () => {
 };
 
 $('logout').onclick = async () => {
-  if (scanner) await scanner.stop().catch(() => {});
+  if (scanner) {
+    await scanner.stop().catch(() => {});
+  }
+
   await sb.auth.signOut();
   location.reload();
 };
+
+// ==================================================
+// DASHBOARD DAN PROFIL
+// ==================================================
 
 async function render() {
   $('welcome').textContent = `Halo, ${profile.full_name}`;
   $('rolePill').textContent = profile.role;
 
   $('profileLine').textContent =
-    [profile.participant_id, profile.class_name, profile.position]
-      .filter(Boolean).join(' • ') || user.email;
+    [
+      profile.participant_id,
+      profile.class_name,
+      profile.position
+    ].filter(Boolean).join(' • ') || user.email;
 
   $('myQr').innerHTML = '';
 
@@ -338,6 +411,7 @@ async function render() {
       width: 90,
       height: 90
     });
+
     $('myQr').title = 'QR Code peserta';
   }
 
@@ -347,14 +421,24 @@ async function render() {
 
   $('newRole').onchange = () => {
     const p = $('newRole').value === 'peserta';
+
     show('classWrap', p);
     show('positionWrap', p);
     show('coachEmailWrap', !p);
   };
 
+  // Muat jadwal dan rekap
   await refreshSchedules();
   await refreshRecap();
 
+  // RIWAYAT HANYA UNTUK PESERTA
+  show('myScheduleHistory', profile.role === 'peserta');
+
+  if (profile.role === 'peserta') {
+    await refreshMyScheduleHistory();
+  }
+
+  // Data seluruh peserta hanya untuk admin dan pelatih
   if (profile.role === 'admin' || profile.role === 'pelatih') {
     show('pesertaPanel');
     await refreshParticipants();
@@ -363,9 +447,14 @@ async function render() {
   }
 }
 
+// ==================================================
+// DATA SELURUH PESERTA
+// ==================================================
 
 async function refreshParticipants() {
-  if (!profile || !['admin', 'pelatih'].includes(profile.role)) return;
+  if (!profile || !['admin', 'pelatih'].includes(profile.role)) {
+    return;
+  }
 
   const { data, error } = await sb
     .from('profiles')
@@ -393,7 +482,8 @@ async function refreshParticipants() {
   );
 
   if (!filtered.length) {
-    $('daftarPeserta').textContent = 'Belum ada peserta yang cocok.';
+    $('daftarPeserta').textContent =
+      'Belum ada peserta yang cocok.';
     return;
   }
 
@@ -401,6 +491,7 @@ async function refreshParticipants() {
 
   $('daftarPeserta').innerHTML = `
     <p class="muted">Jumlah peserta: ${filtered.length}</p>
+
     <div style="overflow-x:auto">
       <table>
         <thead>
@@ -412,6 +503,7 @@ async function refreshParticipants() {
             ${isAdmin ? '<th>Aksi</th>' : ''}
           </tr>
         </thead>
+
         <tbody>
           ${filtered.map(p => `
             <tr>
@@ -419,6 +511,7 @@ async function refreshParticipants() {
               <td>${escapeHtml(p.participant_id)}</td>
               <td>${escapeHtml(p.class_name)}</td>
               <td>${escapeHtml(p.position)}</td>
+
               ${isAdmin ? `
                 <td>
                   <button type="button"
@@ -504,6 +597,10 @@ async function refreshParticipants() {
 
 $('cariPeserta').oninput = refreshParticipants;
 
+// ==================================================
+// MEMUAT JADWAL
+// ==================================================
+
 async function refreshSchedules() {
   const { data, error } = await sb
     .from('schedules')
@@ -516,34 +613,55 @@ async function refreshSchedules() {
   }
 
   schedules = data || [];
-  $('scheduleList').innerHTML = schedules.length ? '' : '<p class="muted">Belum ada jadwal.</p>';
+
+  $('scheduleList').innerHTML = schedules.length
+    ? ''
+    : '<p class="muted">Belum ada jadwal.</p>';
 
   schedules.forEach(s => {
     const div = document.createElement('div');
+
     div.className = 'item';
+
     div.innerHTML = `
       <h3>${escapeHtml(s.title)}</h3>
+
       <div class="muted">
-        ${s.schedule_date} • ${s.start_time.slice(0,5)}–${s.end_time.slice(0,5)}
+        ${escapeHtml(s.schedule_date)}
+        • ${escapeHtml(String(s.start_time).slice(0,5))}
+        –${escapeHtml(String(s.end_time).slice(0,5))}
         • ${escapeHtml(s.location)}
       </div>
+
       <p>${escapeHtml(s.notes || '')}</p>
     `;
+
     $('scheduleList').append(div);
   });
 
   $('scanSchedule').innerHTML = schedules.map(s =>
-    `<option value="${s.id}">${escapeHtml(s.title)} — ${s.schedule_date}</option>`
+    `<option value="${s.id}">${escapeHtml(s.title)} — ${escapeHtml(s.schedule_date)}</option>`
   ).join('');
 
-  if (schedules.length) await loadAttendees();
+  if (schedules.length) {
+    await loadAttendees();
+  }
 }
 
+// ==================================================
+// RIWAYAT JADWAL PESERTA
+// ==================================================
+
 async function refreshMyScheduleHistory() {
-  if (!profile || profile.role !== 'peserta') return;
+  if (!profile || profile.role !== 'peserta') {
+    return;
+  }
 
   const attendedBox = $('myAttendedSchedules');
   const absentBox = $('myAbsentSchedules');
+
+  attendedBox.textContent = 'Memuat jadwal...';
+  absentBox.textContent = 'Memuat jadwal...';
 
   const { data, error } = await sb
     .from('attendance')
@@ -551,8 +669,12 @@ async function refreshMyScheduleHistory() {
     .eq('participant_id', profile.id);
 
   if (error) {
-    attendedBox.textContent = 'Gagal memuat riwayat: ' + error.message;
-    absentBox.textContent = 'Riwayat tidak dapat dimuat.';
+    attendedBox.textContent =
+      'Gagal memuat riwayat: ' + error.message;
+
+    absentBox.textContent =
+      'Riwayat tidak dapat dimuat.';
+
     return;
   }
 
@@ -568,7 +690,10 @@ async function refreshMyScheduleHistory() {
       `${s.schedule_date}T${String(s.end_time).slice(0, 8)}`
     );
 
-    return !Number.isNaN(endAt.getTime()) && endAt <= now;
+    return (
+      !Number.isNaN(endAt.getTime()) &&
+      endAt <= now
+    );
   });
 
   const attended = finishedSchedules.filter(s =>
@@ -579,26 +704,36 @@ async function refreshMyScheduleHistory() {
     !attendedIds.has(s.id)
   );
 
-  function render(items) {
+  function renderScheduleItems(items) {
     return items.map(s => `
       <div class="item">
         <b>${escapeHtml(s.title)}</b>
+
         <p class="muted">
           ${escapeHtml(s.schedule_date)}
           • ${escapeHtml(String(s.start_time).slice(0, 5))}
-         –${escapeHtml(String(s.end_time).slice(0, 5))}
+          –${escapeHtml(String(s.end_time).slice(0, 5))}
         </p>
-        <p class="muted">${escapeHtml(s.location || '')}</p>
+
+        <p class="muted">
+          ${escapeHtml(s.location || '')}
+        </p>
       </div>
     `).join('');
   }
 
-  attendedBox.innerHTML = render(attended) ||
+  attendedBox.innerHTML =
+    renderScheduleItems(attended) ||
     '<p class="muted">Belum ada jadwal yang diikuti.</p>';
 
-  absentBox.innerHTML = render(absent) ||
+  absentBox.innerHTML =
+    renderScheduleItems(absent) ||
     '<p class="muted">Belum ada jadwal yang tidak diikuti.</p>';
 }
+
+// ==================================================
+// REKAP KEHADIRAN
+// ==================================================
 
 async function refreshRecap() {
   const { data, error } = await sb.rpc('attendance_summary');
@@ -612,9 +747,14 @@ async function refreshRecap() {
   $('stats').innerHTML = '';
 
   const totals = (data || []).reduce((a, r) => ({
-    participants: Math.max(a.participants, Number(r.participant_total) || 0),
+    participants: Math.max(
+      a.participants,
+      Number(r.participant_total) || 0
+    ),
+
     present: a.present + (Number(r.present_total) || 0),
     absent: a.absent + (Number(r.absent_total) || 0)
+
   }), {
     participants: 0,
     present: 0,
@@ -627,21 +767,32 @@ async function refreshRecap() {
     ['Total tidak hadir', totals.absent]
   ].forEach(([t, n]) => {
     const d = document.createElement('div');
+
     d.className = 'stat';
-    d.innerHTML = `<span class="muted">${t}</span><b>${n}</b>`;
+    d.innerHTML = `
+      <span class="muted">${t}</span>
+      <b>${n}</b>
+    `;
+
     $('stats').append(d);
   });
 
   $('recapList').innerHTML = (data || []).map(r => `
     <div class="item">
       <b>${escapeHtml(r.title)}</b>
+
       <p class="muted">
-        Hadir ${r.present_total} • Tidak hadir ${r.absent_total}
+        Hadir ${r.present_total}
+        • Tidak hadir ${r.absent_total}
         • Kehadiran ${r.attendance_percentage}%
       </p>
     </div>
   `).join('') || 'Belum ada jadwal untuk direkap.';
 }
+
+// ==================================================
+// KEAMANAN TAMPILAN TEKS
+// ==================================================
 
 function escapeHtml(v) {
   return String(v ?? '').replace(/[&<>"']/g, c => ({
@@ -652,6 +803,10 @@ function escapeHtml(v) {
     "'": '&#39;'
   }[c]));
 }
+
+// ==================================================
+// TAMBAH JADWAL
+// ==================================================
 
 $('addSchedule').onclick = async () => {
   const payload = {
@@ -675,7 +830,9 @@ $('addSchedule').onclick = async () => {
     return;
   }
 
-  const { error } = await sb.from('schedules').insert(payload);
+  const { error } = await sb
+    .from('schedules')
+    .insert(payload);
 
   if (error) {
     msg('globalMsg', 'Gagal menambah jadwal: ' + error.message, 'error');
@@ -683,15 +840,18 @@ $('addSchedule').onclick = async () => {
   }
 
   msg('globalMsg', 'Jadwal berhasil ditambahkan.', 'success');
+
   await refreshSchedules();
   await refreshRecap();
-  
-  show('myScheduleHistory', profile.role === 'peserta');
 
-if (profile.role === 'peserta') {
-  await refreshMyScheduleHistory();
+  if (profile.role === 'peserta') {
+    await refreshMyScheduleHistory();
   }
 };
+
+// ==================================================
+// BUAT AKUN PESERTA DAN PELATIH
+// ==================================================
 
 $('createAccount').onclick = async () => {
   const role = $('newRole').value;
@@ -699,7 +859,11 @@ $('createAccount').onclick = async () => {
   const password = $('newPassword').value;
 
   if (!name || password.length < 8) {
-    msg('createdResult', 'Isi nama dan password minimal 8 karakter.', 'error');
+    msg(
+      'createdResult',
+      'Isi nama dan password minimal 8 karakter.',
+      'error'
+    );
     return;
   }
 
@@ -752,6 +916,10 @@ $('createAccount').onclick = async () => {
   }
 };
 
+// ==================================================
+// SCAN QR CODE
+// ==================================================
+
 $('startScan').onclick = async () => {
   if (!schedules.length) {
     msg('scanMsg', 'Buat jadwal terlebih dahulu.', 'error');
@@ -759,16 +927,23 @@ $('startScan').onclick = async () => {
   }
 
   if (!window.Html5Qrcode) {
-    msg('scanMsg', 'Pustaka pemindai belum termuat. Periksa koneksi internet.', 'error');
+    msg(
+      'scanMsg',
+      'Pustaka pemindai belum termuat. Periksa koneksi internet.',
+      'error'
+    );
     return;
   }
 
-  if (!scanner) scanner = new Html5Qrcode('reader');
+  if (!scanner) {
+    scanner = new Html5Qrcode('reader');
+  }
 
   try {
     await scanner.start(
       { facingMode: 'environment' },
       { fps: 10, qrbox: { width: 230, height: 230 } },
+
       async decoded => {
         await scanner.pause(true);
 
@@ -786,43 +961,61 @@ $('startScan').onclick = async () => {
           return;
         }
 
-        const { error } = await sb.from('attendance').insert({
-          schedule_id: $('scanSchedule').value,
-          participant_id: p.id,
-          recorded_by: user.id
-        });
+        const { error } = await sb
+          .from('attendance')
+          .insert({
+            schedule_id: $('scanSchedule').value,
+            participant_id: p.id,
+            recorded_by: user.id
+          });
 
         msg(
           'scanMsg',
+
           error
-            ? (error.code === '23505'
-                ? 'Peserta sudah tercatat hadir.'
-                : error.message)
+            ? (
+                error.code === '23505'
+                  ? 'Peserta sudah tercatat hadir.'
+                  : error.message
+              )
             : `${p.full_name} berhasil dicatat hadir.`,
+
           error ? 'error' : 'success'
         );
 
         await loadAttendees();
         await refreshRecap();
 
-        setTimeout(() => scanner?.resume().catch(() => {}), 1200);
+        setTimeout(() => {
+          scanner?.resume().catch(() => {});
+        }, 1200);
       },
+
       () => {}
     );
+
   } catch (e) {
     msg('scanMsg', 'Kamera tidak dapat dibuka: ' + e, 'error');
   }
 };
 
 $('stopScan').onclick = async () => {
-  if (scanner && scanner.isScanning) await scanner.stop();
+  if (scanner && scanner.isScanning) {
+    await scanner.stop();
+  }
+
   msg('scanMsg', 'Pemindaian dihentikan.');
 };
 
 $('scanSchedule').onchange = loadAttendees;
 
+// ==================================================
+// DAFTAR PESERTA YANG HADIR
+// ==================================================
+
 async function loadAttendees() {
   const sid = $('scanSchedule').value;
+
   if (!sid) return;
 
   const { data, error } = await sb
@@ -840,12 +1033,21 @@ async function loadAttendees() {
     <div class="item">
       ${escapeHtml(a.profiles?.full_name)}
       — ${escapeHtml(a.profiles?.participant_id)}
-      <span class="muted">${escapeHtml(a.profiles?.class_name || '')}</span>
+
+      <span class="muted">
+        ${escapeHtml(a.profiles?.class_name || '')}
+      </span>
     </div>
   `).join('') || '<p class="muted">Belum ada peserta hadir.</p>';
 }
 
+// ==================================================
+// MULAI WEBSITE
+// ==================================================
+
 init();
+
 </script>
+
 </body>
 </html>
