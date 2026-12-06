@@ -426,12 +426,44 @@ async function refreshParticipants() {
         button.disabled = true;
         button.textContent = 'Menghapus...';
 
-        const { error } = await sb.functions.invoke(
-          'admin-delete-participant',
-          { body: { user_id: id } }
-        );
+        
+const { data: sessionData, error: sessionError } =
+  await sb.auth.getSession();
 
-        if (error) {
+const session = sessionData?.session;
+
+if (sessionError || !session?.access_token) {
+  alert('Sesi Admin tidak ditemukan. Silakan logout lalu login kembali.');
+  button.disabled = false;
+  button.textContent = 'Hapus';
+  return;
+}
+
+const response = await fetch(
+  `${sb.supabaseUrl}/functions/v1/admin-delete-participant`,
+  {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'apikey': sb.supabaseKey,
+      'Authorization': `Bearer ${session.access_token}`
+    },
+    body: JSON.stringify({ user_id: id })
+  }
+);
+
+const result = await response.json().catch(() => ({}));
+
+if (!response.ok) {
+  alert(
+    'Gagal menghapus peserta: ' +
+    (result.error || result.message || response.status)
+  );
+  button.disabled = false;
+  button.textContent = 'Hapus';
+  return;
+}
+
           alert('Gagal menghapus peserta: ' + error.message);
           button.disabled = false;
           button.textContent = 'Hapus';
