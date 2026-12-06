@@ -132,7 +132,15 @@ async function render(){
  if(profile.role==='peserta'&&profile.participant_id){new QRCode($('myQr'),{text:profile.participant_id,width:90,height:90});$('myQr').title='QR Code peserta';}
  show('staffPanel',profile.role!=='peserta');show('scannerPanel',profile.role!=='peserta');show('adminPanel',profile.role==='admin');
  $('newRole').onchange=()=>{const p=$('newRole').value==='peserta';show('classWrap',p);show('positionWrap',p);show('coachEmailWrap',!p)};
- await refreshSchedules();await refreshRecap();
+ await refreshSchedules();
+await refreshRecap();
+
+if (profile.role === "admin" || profile.role === "pelatih") {
+  show("pesertaPanel");
+  await refreshParticipants();
+} else {
+  show("pesertaPanel", false);
+}
 }
 async function refreshParticipants() {
   if (!profile || !["admin", "pelatih"].includes(profile.role)) return;
@@ -218,13 +226,10 @@ $('addSchedule').onclick=async()=>{
  if(error){msg('globalMsg','Gagal menambah jadwal: '+error.message,'error');return}
  msg('globalMsg','Jadwal berhasil ditambahkan.','success');await refreshSchedules();
 await refreshRecap();
-
-if (profile.role === "admin" || profile.role === "pelatih") {
-  show("pesertaPanel");
-  await refreshParticipants();
-} else {
-  show("pesertaPanel", false);
-}
+msg('globalMsg','Jadwal berhasil ditambahkan.','success');await refreshSchedules();
+await refreshRecap();
+};
+$('createAccount').onclick=async()=>{
 };
 $('createAccount').onclick=async()=>{
  const role=$('newRole').value,name=$('newName').value.trim(),password=$('newPassword').value;
