@@ -71,7 +71,14 @@
         <div><label>Password awal</label><input id="newPassword" type="password" placeholder="Minimal 8 karakter"></div>
       </div><p><button id="createAccount">Buat akun</button></p><div id="createdResult" class="muted"></div>
     </div>
-    <div id="scannerPanel" class="panel hidden">
+    
+    <div id="pesertaPanel" class="panel hidden">
+      <h2>Data Seluruh Peserta</h2>
+      <p class="muted">Daftar dan biodata peserta seleksi futsal.</p>
+      <input id="cariPeserta" type="search" placeholder="Cari nama, ID, kelas, atau posisi...">
+      <div id="daftarPeserta" class="muted">Memuat data peserta...</div>
+    </div>
+<div id="scannerPanel" class="panel hidden">
       <h2>Scan QR Code peserta</h2><label>Pilih jadwal</label><select id="scanSchedule"></select>
       <button id="startScan">Mulai kamera</button> <button id="stopScan" class="secondary">Hentikan</button>
       <div id="reader"></div><p id="scanMsg" class="muted"></p>
@@ -127,6 +134,66 @@ async function render(){
  $('newRole').onchange=()=>{const p=$('newRole').value==='peserta';show('classWrap',p);show('positionWrap',p);show('coachEmailWrap',!p)};
  await refreshSchedules();await refreshRecap();
 }
+async function refreshParticipants() {
+  if (!profile || !["admin", "pelatih"].includes(profile.role)) return;
+
+  const { data, error } = await sb
+    .from("profiles")
+    .select("full_name, participant_id, class_name, position")
+    .eq("role", "peserta")
+    .order("full_name", { ascending: true });
+
+  if (error) {
+    $("daftarPeserta").textContent =
+      "Gagal memuat peserta: " + error.message;
+    return;
+  }
+
+  const keyword = $("cariPeserta").value.trim().toLowerCase();
+
+  const filtered = (data || []).filter(p =>
+    [
+      p.full_name,
+      p.participant_id,
+      p.class_name,
+      p.position
+    ].some(value => String(value || "").toLowerCase().includes(keyword))
+  );
+
+  if (!filtered.length) {
+    $("daftarPeserta").textContent = "Belum ada peserta yang cocok.";
+    return;
+  }
+
+  $("daftarPeserta").innerHTML = `
+    <p class="muted">Jumlah peserta: ${filtered.length}</p>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Nama</th>
+            <th>ID Peserta</th>
+            <th>Kelas</th>
+            <th>Posisi</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filtered.map(p => `
+            <tr>
+              <td>${escapeHtml(p.full_name)}</td>
+              <td>${escapeHtml(p.participant_id)}</td>
+              <td>${escapeHtml(p.class_name)}</td>
+              <td>${escapeHtml(p.position)}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+$("cariPeserta").oninput = refreshParticipants;
+
 async function refreshSchedules(){
  const {data,error}=await sb.from('schedules').select('*').order('schedule_date',{ascending:true});
  if(error){msg('globalMsg','Gagal memuat jadwal: '+error.message,'error');return}
@@ -149,7 +216,15 @@ $('addSchedule').onclick=async()=>{
  if(!payload.title||!payload.schedule_date||!payload.start_time||!payload.end_time||!payload.location){msg('globalMsg','Lengkapi data jadwal.','error');return}
  const {error}=await sb.from('schedules').insert(payload);
  if(error){msg('globalMsg','Gagal menambah jadwal: '+error.message,'error');return}
- msg('globalMsg','Jadwal berhasil ditambahkan.','success');await refreshSchedules();await refreshRecap();
+ msg('globalMsg','Jadwal berhasil ditambahkan.','success');await refreshSchedules();
+await refreshRecap();
+
+if (profile.role === "admin" || profile.role === "pelatih") {
+  show("pesertaPanel");
+  await refreshParticipants();
+} else {
+  show("pesertaPanel", false);
+}
 };
 $('createAccount').onclick=async()=>{
  const role=$('newRole').value,name=$('newName').value.trim(),password=$('newPassword').value;
