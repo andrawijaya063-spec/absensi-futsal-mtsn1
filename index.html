@@ -1,1691 +1,207 @@
-
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0f766e">
-  <title>Absensi Seleksi Futsal — MTsN 1 Murung Raya</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <style>
-    :root{font-family:Inter,system-ui,sans-serif;color:#172b2a;background:#f3f7f6;font-synthesis:none}
-    *{box-sizing:border-box}
-    body{margin:0}
-    button,input,select,textarea{font:inherit}
-    header{background:#0f766e;color:white;padding:18px max(18px,calc((100vw - 1080px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}
-    header strong{font-size:16px}
-    header small{display:block;opacity:.85;margin-top:4px}
-    main{max-width:1080px;margin:28px auto;padding:0 16px}
-    .panel{background:white;border:1px solid #dce8e5;border-radius:16px;padding:20px;margin:0 0 16px;box-shadow:0 4px 18px #0b42340a}
-    h1{font-size:25px;margin:0 0 8px}
-    h2{font-size:18px;margin:0 0 14px}
-    h3{font-size:15px;margin:0 0 8px}
-    p{line-height:1.6;color:#526562}
-    .muted{color:#6b7c79;font-size:13px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-    label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
-    input,select,textarea{width:100%;padding:12px;border:1px solid #cbd8d5;border-radius:10px;background:#fff;color:#172b2a}
-    button{border:0;border-radius:10px;padding:11px 15px;background:#0f766e;color:white;font-weight:700;cursor:pointer}
-    button.secondary{background:#e5f2ef;color:#115e59}
-    button.danger{background:#b42318}
-    button:disabled{opacity:.5;cursor:not-allowed}
-    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-    .row>*{flex:1}
-    .row button{flex:0 0 auto}
-    .hidden{display:none!important}
-    .stat{background:#eff8f6;border-radius:12px;padding:15px}
-    .stat b{display:block;font-size:25px;color:#0f766e;margin-top:6px}
-    .item{border:1px solid #e0e9e6;border-radius:12px;padding:14px;margin:10px 0}
-    .pill{display:inline-block;padding:4px 8px;background:#e7f4f1;color:#0f766e;border-radius:99px;font-size:12px;font-weight:700}
-    .notice{padding:12px;border-radius:10px;background:#fff7e6;color:#805b13;font-size:13px}
-    .success{background:#e8f7ee;color:#176b3a}
-    .error{background:#fff0ef;color:#a52a20}
-    #reader{max-width:480px;margin-top:12px}
-    table{width:100%;border-collapse:collapse;font-size:13px}
-    td,th{text-align:left;padding:9px;border-bottom:1px solid #e6eeeb}
-    .recapScheduleButton{width:100%;text-align:left;white-space:normal}
-    .tableWrap{overflow-x:auto}
-    footer{text-align:center;padding:25px;color:#71817e;font-size:12px}
-    @media(max-width:600px){
-      main{margin:16px auto}
-      header{align-items:flex-start}
-      .panel{padding:16px}
-      h1{font-size:21px}
-    }
-  </style>
-</head>
-
-<body>
-<header>
-  <div>
-    <strong>⚽ ABSENSI SELEKSI FUTSAL</strong>
-    <small>MTsN 1 Murung Raya</small>
-    <small id="wibClock">Waktu Indonesia Barat: memuat...</small>
-  </div>
-  <button id="logout" class="secondary hidden">Keluar</button>
-</header>
-
-<main>
-  <section id="setup" class="panel hidden">
-    <h1>Konfigurasi website</h1>
-    <p>Masukkan Project URL dan Publishable Key Supabase.</p>
-    <label>Project URL</label>
-    <input id="projectUrl" placeholder="https://project-id.supabase.co">
-    <label>Publishable Key</label>
-    <input id="publishableKey" placeholder="sb_publishable_...">
-    <button id="saveConfig">Simpan konfigurasi</button>
-  </section>
-
-  <section id="login" class="panel hidden">
-    <h1>Selamat datang!</h1>
-    <p>Masuk menggunakan ID peserta atau email akun pelatih/admin.</p>
-    <label>ID peserta atau email</label>
-    <input id="loginId" autocomplete="username" placeholder="Contoh: 26012345 atau admin@email.com">
-    <label>Password</label>
-    <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Masukkan password">
-    <button id="loginBtn">Masuk</button>
-    <p id="loginMsg" class="muted"></p>
-  </section>
-
-  <section id="app" class="hidden">
-
-    <div class="panel">
-      <div class="row">
-        <div>
-          <span class="pill" id="rolePill">Pengguna</span>
-          <h1 id="welcome">Dashboard</h1>
-          <p id="profileLine" class="muted"></p>
-        </div>
-        <div id="myQr" class="muted"></div>
-      </div>
-    </div>
-
-    <div id="myScheduleHistory" class="panel hidden">
-      <h2>Rekap Kehadiran Saya</h2>
-      <p class="muted">
-        Persentase dihitung dari jadwal yang sudah selesai berdasarkan waktu WIB.
-        Jadwal yang belum selesai tidak dihitung sebagai tidak hadir.
-      </p>
-
-      <div id="myAttendanceStats" class="grid">
-        <div class="stat">Memuat statistik...</div>
-      </div>
-
-      <h2 style="margin-top:22px">Riwayat Jadwal Saya</h2>
-      <div class="grid">
-        <div class="item">
-          <h3>Jadwal yang Diikuti</h3>
-          <div id="myAttendedSchedules" class="muted">Memuat jadwal...</div>
-        </div>
-        <div class="item">
-          <h3>Jadwal yang Tidak Diikuti</h3>
-          <div id="myAbsentSchedules" class="muted">Memuat jadwal...</div>
-        </div>
-      </div>
-    </div>
-
-    <div id="stats" class="grid hidden"></div>
-
-    <div class="panel">
-      <h2>Jadwal Seleksi dan Latihan</h2>
-      <h3>Jadwal Aktif</h3>
-      <div id="activeScheduleList">
-        <p class="muted">Memuat jadwal aktif...</p>
-      </div>
-      <h3 style="margin-top:22px">Jadwal Telah Selesai</h3>
-      <div id="completedScheduleList">
-        <p class="muted">Memuat jadwal selesai...</p>
-      </div>
-    </div>
-
-    <div id="staffPanel" class="panel hidden">
-      <h2>Kelola Jadwal</h2>
-      <div class="grid">
-        <div>
-          <label>Nama kegiatan</label>
-          <input id="sTitle" placeholder="Latihan dasar dan seleksi">
-        </div>
-        <div>
-          <label>Tanggal</label>
-          <input id="sDate" type="date">
-        </div>
-        <div>
-          <label>Mulai (WIB)</label>
-          <input id="sStart" type="time">
-        </div>
-        <div>
-          <label>Selesai (WIB)</label>
-          <input id="sEnd" type="time">
-        </div>
-        <div>
-          <label>Lokasi</label>
-          <input id="sLocation" value="Lapangan MTsN 1 Murung Raya">
-        </div>
-      </div>
-      <label>Catatan (opsional)</label>
-      <textarea id="sNotes" rows="2"></textarea>
-      <p><button id="addSchedule">Tambah jadwal</button></p>
-    </div>
-
-    <div id="adminPanel" class="panel hidden">
-      <h2>Buat Akun Peserta / Pelatih</h2>
-      <div class="grid">
-        <div>
-          <label>Nama lengkap</label>
-          <input id="newName" placeholder="Nama lengkap">
-        </div>
-        <div>
-          <label>Peran</label>
-          <select id="newRole">
-            <option value="peserta">Peserta</option>
-            <option value="pelatih">Pelatih</option>
-          </select>
-        </div>
-        <div id="classWrap">
-          <label>Kelas</label>
-          <select id="newClass">
-            <option>7A</option><option>7B</option><option>7C</option><option>7D</option>
-            <option>7E</option><option>7F</option><option>7G</option><option>7H</option>
-            <option>8A</option><option>8B</option><option>8C</option><option>8D</option>
-            <option>8E</option><option>8F</option><option>8G</option>
-            <option>9A</option><option>9B</option><option>9C</option><option>9D</option>
-            <option>9E</option><option>9F</option><option>9G</option>
-          </select>
-        </div>
-        <div id="positionWrap">
-          <label>Posisi</label>
-          <select id="newPosition">
-            <option>FLANK</option>
-            <option>anchor</option>
-            <option>pivot</option>
-            <option>kiper</option>
-          </select>
-        </div>
-        <div id="coachEmailWrap" class="hidden">
-          <label>Email pelatih</label>
-          <input id="coachEmail" type="email" placeholder="pelatih@email.com">
-        </div>
-        <div>
-          <label>Password awal</label>
-          <input id="newPassword" type="password" placeholder="Minimal 8 karakter">
-        </div>
-      </div>
-      <p><button id="createAccount">Buat akun</button></p>
-      <div id="createdResult" class="muted"></div>
-    </div>
-
-    <!-- DATA SELURUH PESERTA DAN CETAK KARTU -->
-    <div id="pesertaPanel" class="panel hidden">
-      <h2>Data Seluruh Peserta</h2>
-      <p class="muted">Daftar dan biodata peserta seleksi futsal.</p>
-
-      <!-- Tombol ini hanya ditampilkan untuk Admin -->
-      <div id="printCardsAdminOnly" class="item hidden">
-        <h3>Cetak Kartu Peserta</h3>
-        <p class="muted">
-          Cetak seluruh kartu peserta dalam PDF ukuran A4.
-          Setiap halaman berisi 8 kartu dengan QR Code unik.
-        </p>
-        <button type="button" id="printParticipantCards">
-          Cetak Semua Kartu Peserta (PDF)
-        </button>
-        <p id="printCardsMsg" class="muted"></p>
-      </div>
-
-      <input id="cariPeserta" type="search" placeholder="Cari nama, ID, kelas, atau posisi...">
-      <div id="daftarPeserta" class="muted">Memuat data peserta...</div>
-    </div>
-
-    <div id="scannerPanel" class="panel hidden">
-      <h2>Scan QR Code Peserta</h2>
-      <label>Pilih jadwal aktif</label>
-      <select id="scanSchedule"></select>
-      <button id="startScan">Mulai kamera</button>
-      <button id="stopScan" class="secondary">Hentikan</button>
-      <div id="reader"></div>
-      <p id="scanMsg" class="muted"></p>
-      <h2 style="margin-top:20px">Daftar Hadir Jadwal Terpilih</h2>
-      <div id="attendeeList"></div>
-    </div>
-
-    <div id="recap" class="panel hidden">
-      <h2>Rekap Kehadiran Seluruh Peserta</h2>
-      <p class="muted">
-        Admin dan pelatih dapat mengeklik jadwal untuk melihat daftar hadir dan tidak hadir.
-      </p>
-      <div id="recapList" class="muted">Memuat rekap...</div>
-    </div>
-
-    <div id="scheduleAttendanceDetail" class="panel hidden">
-      <h2 id="attendanceDetailTitle">Detail Kehadiran Jadwal</h2>
-      <p id="attendanceDetailInfo" class="muted"></p>
-      <div id="attendanceDetailStats" class="grid"></div>
-
-      <h2 style="margin-top:22px">Peserta yang Hadir</h2>
-      <div id="schedulePresentList">
-        <p class="muted">Memuat peserta hadir...</p>
-      </div>
-
-      <h2 style="margin-top:22px">Peserta yang Tidak Hadir</h2>
-      <div id="scheduleAbsentList">
-        <p class="muted">Memuat peserta tidak hadir...</p>
-      </div>
-
-      <p>
-        <button type="button" class="secondary" id="closeAttendanceDetail">
-          Tutup Detail
-        </button>
-      </p>
-    </div>
-  </section>
-
-  <div id="globalMsg" class="muted"></div>
-</main>
-
-<footer>Absensi Seleksi Futsal MTsN 1 Murung Raya — Waktu Indonesia Barat (WIB)</footer>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f766e">
+<title>Absensi Seleksi Futsal — MTsN 1 Murung Raya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/html5-qrcode"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--teal:#0f766e;--teal2:#14b8a6;--ink:#102a2a;--muted:#64748b;--bg:#f3f7f7;--line:#dce8e7;--white:#fff;--red:#b91c1c;--shadow:0 12px 35px #0f766e12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:11px 15px;background:var(--teal);color:white;font-weight:700}button:hover{filter:brightness(.95)}button.secondary{background:#e5f3f1;color:var(--teal)}button.danger{background:#fee2e2;color:#991b1b}button.small{padding:7px 10px;font-size:12px}.hidden{display:none!important}.muted{color:var(--muted)}.tiny{font-size:12px}.wrap{max-width:1200px;margin:auto;padding:22px}.top{background:linear-gradient(120deg,#064e4b,#0f766e 60%,#14b8a6);color:white;padding:22px 0}.top-inner{max-width:1200px;margin:auto;padding:0 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand h1{font-size:21px;margin:0 0 5px}.brand p{margin:0;color:#d1fae5;font-size:13px}.clock{font-size:13px;text-align:right}.auth{max-width:480px;margin:55px auto;padding:28px}.card,.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow);margin-bottom:18px}.auth h2{margin-top:0}.field{display:flex;flex-direction:column;gap:7px;margin:13px 0}.field label{font-size:13px;font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:12px;background:white;min-width:0}.field textarea{min-height:110px;resize:vertical}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.app-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;max-width:1400px;margin:auto;padding:22px}.sidebar{background:white;border:1px solid var(--line);border-radius:18px;padding:15px;height:max-content;position:sticky;top:15px}.user-mini{padding:10px;border-bottom:1px solid var(--line);margin-bottom:10px}.user-mini strong{display:block}.nav{display:flex;flex-direction:column;gap:5px}.nav button{background:transparent;color:#334155;text-align:left;font-weight:600}.nav button.active,.nav button:hover{background:#e5f3f1;color:var(--teal)}.main{min-width:0}.page-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:2px 0 18px}.page-head h2{margin:0;font-size:23px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.stat{background:#f0fdfa;border:1px solid #ccfbf1;padding:17px;border-radius:14px}.stat b{font-size:27px;display:block;color:var(--teal)}.stat span{font-size:12px;color:var(--muted)}.list{display:flex;flex-direction:column;gap:10px}.item{border:1px solid var(--line);padding:14px;border-radius:13px;background:white}.item h3{margin:0 0 7px;font-size:16px}.item p{margin:5px 0}.pill{display:inline-block;padding:4px 9px;border-radius:99px;background:#e0f2fe;color:#075985;font-size:11px;font-weight:700}.pill.green{background:#dcfce7;color:#166534}.pill.red{background:#fee2e2;color:#991b1b}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f8fafc;color:#475569} .table-wrap{overflow:auto}.notice{padding:12px;border-radius:11px;margin:12px 0;background:#eff6ff;color:#1e40af;font-size:13px}.error{background:#fef2f2;color:#991b1b}.success{background:#ecfdf5;color:#065f46}.qrbox{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.qr{background:white;padding:10px;border:1px solid var(--line);border-radius:12px;min-height:120px;min-width:120px}.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed #cbd5e1;border-radius:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}.mobile-title{display:none}.subnav{display:none}#reader{max-width:520px;width:100%;margin:12px auto}.footer{font-size:12px;color:var(--muted);text-align:center;padding:20px}
+@media(max-width:800px){.app-layout{display:block;padding:12px}.sidebar{position:static;margin-bottom:12px;padding:10px}.user-mini{display:none}.nav{flex-direction:row;overflow:auto;padding-bottom:3px}.nav button{white-space:nowrap;font-size:12px;padding:9px 11px}.top-inner{padding:0 14px}.wrap{padding:14px}.grid{grid-template-columns:1fr}.card,.panel{padding:16px}.page-head h2{font-size:20px}.clock{font-size:11px}.brand h1{font-size:17px}.auth{margin:25px 12px;padding:20px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="top-inner">
+  <div class="brand"><h1>⚽ Absensi Seleksi Futsal</h1><p>MTsN 1 Murung Raya</p></div>
+  <div class="clock"><div id="wibClock">Memuat waktu WIB...</div><div>Zona waktu: WIB (Asia/Jakarta)</div></div>
+ </div>
+</header>
 
-<script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+<section id="loginView" class="auth card">
+ <h2>Masuk ke Sistem</h2>
+ <p class="muted">Peserta masuk menggunakan ID peserta. Admin dan pelatih menggunakan email.</p>
+ <form id="loginForm">
+  <div class="field"><label for="loginId">ID Peserta / Email</label><input id="loginId" autocomplete="username" required placeholder="Masukkan ID peserta atau email"></div>
+  <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Masukkan password"></div>
+  <button type="submit" style="width:100%">Masuk</button>
+ </form>
+ <div id="loginMessage" class="notice hidden"></div>
+</section>
 
-const $ = id => document.getElementById(id);
+<section id="appView" class="hidden">
+ <div class="app-layout">
+  <aside class="sidebar">
+   <div class="user-mini"><strong id="sideName">Pengguna</strong><span id="sideRole" class="muted tiny"></span></div>
+   <nav id="navigation" class="nav"></nav>
+   <button class="secondary" style="width:100%;margin-top:12px" onclick="goHome()">⌂ Dashboard</button>
+   <button class="danger" style="width:100%;margin-top:8px" onclick="logout()">Keluar</button>
+  </aside>
+  <main class="main">
+   <section class="page" id="page-dashboard">
+    <div class="page-head"><h2>Dashboard</h2><span class="pill green" id="rolePill"></span></div>
+    <div class="panel"><h3 id="welcomeTitle">Selamat datang</h3><p id="welcomeText" class="muted">Ringkasan kegiatan seleksi futsal.</p><div class="grid" id="dashboardStats"></div></div>
+    <div class="panel"><h3>Jadwal Terdekat</h3><div id="dashboardSchedules" class="list">Memuat jadwal...</div></div>
+    <div class="panel"><h3>Pengumuman Terbaru</h3><div id="dashboardAnnouncements" class="list">Memuat pengumuman...</div></div>
+   </section>
 
-let sb = null;
-let user = null;
-let profile = null;
-let scanner = null;
-let schedules = [];
-let refreshInProgress = false;
-let sessionLoadInProgress = false;
+   <section class="page hidden" id="page-announcements">
+    <div class="page-head"><h2>Pengumuman</h2></div>
+    <div id="announcementFormPanel" class="panel hidden">
+     <h3 id="announcementFormTitle">Buat Pengumuman</h3>
+     <form id="announcementForm">
+      <input type="hidden" id="announcementId">
+      <div class="field"><label>Judul</label><input id="announcementTitle" required maxlength="150"></div>
+      <div class="field"><label>Isi Pengumuman</label><textarea id="announcementContent" required></textarea></div>
+      <div class="actions"><button type="submit">Simpan Pengumuman</button><button type="button" class="secondary" onclick="resetAnnouncementForm()">Batal</button></div>
+     </form>
+    </div>
+    <div id="announcementsList" class="list">Memuat pengumuman...</div>
+   </section>
 
-const TIME_ZONE = 'Asia/Jakarta';
+   <section class="page hidden" id="page-schedules">
+    <div class="page-head"><h2>Jadwal Seleksi & Latihan</h2></div>
+    <div id="scheduleFormPanel" class="panel hidden">
+     <h3>Buat Jadwal Baru</h3>
+     <form id="scheduleForm">
+      <div class="field"><label>Nama Kegiatan</label><input id="scheduleTitle" required placeholder="Contoh: Seleksi Tahap 1"></div>
+      <div class="grid">
+       <div class="field"><label>Tanggal</label><input id="scheduleDate" type="date" required></div>
+       <div class="field"><label>Lokasi</label><input id="scheduleLocation" required placeholder="Lokasi kegiatan"></div>
+       <div class="field"><label>Waktu Mulai (WIB)</label><input id="scheduleStart" type="time" required></div>
+       <div class="field"><label>Waktu Selesai (WIB)</label><input id="scheduleEnd" type="time" required></div>
+      </div>
+      <div class="field"><label>Keterangan (opsional)</label><textarea id="scheduleDescription" placeholder="Informasi tambahan"></textarea></div>
+      <button type="submit">Simpan Jadwal</button>
+     </form>
+    </div>
+    <div id="schedulesList" class="list">Memuat jadwal...</div>
+   </section>
 
+   <section class="page hidden" id="page-myattendance">
+    <div class="page-head"><h2>Rekapan Kehadiran Saya</h2></div>
+    <div class="grid" id="myAttendanceStats"></div>
+    <div class="panel"><h3>Riwayat Jadwal Saya</h3><div id="myAttendanceList" class="list">Memuat riwayat...</div></div>
+   </section>
+
+   <section class="page hidden" id="page-profile">
+    <div class="page-head"><h2>Profil Saya</h2></div>
+    <div class="panel"><div class="qrbox"><div><h3 id="profileName">-</h3><div id="profileDetails" class="list"></div></div><div id="profileQr" class="qr"></div></div></div>
+   </section>
+
+   <section class="page hidden" id="page-participants">
+    <div class="page-head"><h2>Data Peserta</h2><div class="actions"><button class="secondary" onclick="loadParticipants()">Muat Ulang</button><button id="pdfButton" onclick="exportParticipantCards()">Cetak Kartu PDF</button></div></div>
+    <div class="panel"><div class="field"><label>Cari peserta</label><input id="participantSearch" placeholder="Cari nama, ID, kelas, atau posisi..." oninput="filterParticipants()"></div><div id="participantsList" class="table-wrap">Memuat data peserta...</div></div>
+   </section>
+
+   <section class="page hidden" id="page-scanner">
+    <div class="page-head"><h2>Scan QR Absensi</h2></div>
+    <div class="panel">
+     <div class="field"><label>Pilih Jadwal</label><select id="scanSchedule"></select></div>
+     <div class="actions"><button onclick="startScanner()">Mulai Kamera</button><button class="secondary" onclick="stopScanner()">Hentikan Kamera</button></div>
+     <div id="reader"></div><div id="scanMessage" class="notice hidden"></div>
+    </div>
+    <div class="panel"><h3>Peserta Hadir pada Jadwal Ini</h3><div id="scanAttendanceList">Pilih jadwal untuk melihat daftar.</div></div>
+   </section>
+
+   <section class="page hidden" id="page-recap">
+    <div class="page-head"><h2>Rekapan Kehadiran Peserta</h2></div>
+    <div class="panel"><div class="field"><label>Pilih Jadwal</label><select id="recapSchedule"></select></div><div id="scheduleRecap">Pilih jadwal untuk melihat rekap.</div></div>
+   </section>
+
+   <section class="page hidden" id="page-accounts">
+    <div class="page-head"><h2>Manajemen Akun</h2></div>
+    <div class="panel"><h3>Buat Akun Peserta atau Pelatih</h3>
+     <form id="accountForm">
+      <div class="field"><label>Jenis Akun</label><select id="accountRole"><option value="peserta">Peserta</option><option value="pelatih">Pelatih</option></select></div>
+      <div class="field"><label>Nama Lengkap</label><input id="accountName" required></div>
+      <div id="participantFields">
+       <div class="field"><label>Kelas</label><select id="accountClass"><option value="">Pilih kelas</option><optgroup label="Kelas 7"><option>7A</option><option>7B</option><option>7C</option><option>7D</option><option>7E</option><option>7F</option><option>7G</option><option>7H</option></optgroup><optgroup label="Kelas 8"><option>8A</option><option>8B</option><option>8C</option><option>8D</option><option>8E</option><option>8F</option><option>8G</option></optgroup><optgroup label="Kelas 9"><option>9A</option><option>9B</option><option>9C</option><option>9D</option><option>9E</option><option>9F</option><option>9G</option></optgroup></select></div>
+       <div class="field"><label>Posisi</label><select id="accountPosition"><option value="">Pilih posisi</option><option>FLANK</option><option>ANCHOR</option><option>PIVOT</option><option>KIPER</option></select></div>
+      </div>
+      <div id="coachEmailField" class="field hidden"><label>Email Pelatih</label><input id="accountEmail" type="email"></div>
+      <div class="field"><label>Password Awal</label><input id="accountPassword" type="password" minlength="6" required></div>
+      <button type="submit">Buat Akun</button>
+     </form><div id="accountMessage" class="notice hidden"></div>
+    </div>
+   </section>
+  </main>
+ </div>
+</section>
+<div class="footer">Sistem Absensi Seleksi Futsal — MTsN 1 Murung Raya</div>
+
+<script>
 const DEFAULT_URL = 'https://kbgrigjyrxzfmbcmbpes.supabase.co';
 const DEFAULT_KEY = 'sb_publishable_OMDGyBsuyzcJ60DP0EjB8Q_VmWMgC9H';
-
-const pseudoEmail = id =>
-  `${String(id).trim()}@login.absensifutsal.id`;
-
-// ==================================================
-// FUNGSI WAKTU WIB
-// ==================================================
-
-function getWibParts(date = new Date()) {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: TIME_ZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hourCycle: 'h23'
-  }).formatToParts(date);
-
-  const result = {};
-  parts.forEach(part => {
-    if (part.type !== 'literal') result[part.type] = part.value;
-  });
-  return result;
-}
-
-function getWibNowKey() {
-  const p = getWibParts();
-  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}`;
-}
-
-function getScheduleEndKey(schedule) {
-  if (!schedule?.schedule_date || !schedule?.end_time) return '';
-  const time = String(schedule.end_time).slice(0, 5);
-  return `${schedule.schedule_date}T${time}:00`;
-}
-
-function isScheduleFinished(schedule) {
-  const endKey = getScheduleEndKey(schedule);
-  return Boolean(endKey) && endKey <= getWibNowKey();
-}
-
-function formatWibDateTime(value) {
-  if (!value) return '-';
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '-';
-
-  return new Intl.DateTimeFormat('id-ID', {
-    timeZone: TIME_ZONE,
-    dateStyle: 'medium',
-    timeStyle: 'short'
-  }).format(date) + ' WIB';
-}
-
-function updateWibClock() {
-  $('wibClock').textContent =
-    'Waktu Indonesia Barat: ' +
-    new Intl.DateTimeFormat('id-ID', {
-      timeZone: TIME_ZONE,
-      dateStyle: 'full',
-      timeStyle: 'medium'
-    }).format(new Date()) + ' WIB';
-}
-
-updateWibClock();
-setInterval(updateWibClock, 1000);
-
-// ==================================================
-// FUNGSI UMUM
-// ==================================================
-
-function msg(el, text, kind = '') {
-  $(el).textContent = text;
-  $(el).className = kind || 'muted';
-}
-
-function show(id, on = true) {
-  $(id).classList.toggle('hidden', !on);
-}
-
-function cfg() {
-  return {
-    url: localStorage.getItem('supa_url') || DEFAULT_URL,
-    key: localStorage.getItem('supa_key') || DEFAULT_KEY
-  };
-}
-
-function escapeHtml(v) {
-  return String(v ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  }[c]));
-}
-
-function isStaff() {
-  return !!profile && ['admin', 'pelatih'].includes(profile.role);
-}
-
-// ==================================================
-// CETAK KARTU PESERTA PDF - KHUSUS ADMIN
-// ==================================================
-
-function wait(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-async function createQrDataUrl(value) {
-  const holder = document.createElement('div');
-  holder.style.position = 'fixed';
-  holder.style.left = '-10000px';
-  holder.style.top = '-10000px';
-  document.body.appendChild(holder);
-
-  try {
-    new QRCode(holder, {
-      text: String(value),
-      width: 300,
-      height: 300,
-      colorDark: '#000000',
-      colorLight: '#ffffff',
-      correctLevel: QRCode.CorrectLevel.M
-    });
-
-    let canvas = null;
-
-    for (let i = 0; i < 30; i++) {
-      canvas = holder.querySelector('canvas');
-      if (canvas) break;
-      await wait(100);
-    }
-
-    if (!canvas) {
-      const img = holder.querySelector('img');
-
-      if (img) {
-        if (!img.complete) {
-          await new Promise((resolve, reject) => {
-            img.onload = resolve;
-            img.onerror = reject;
-          });
-        }
-
-        const tempCanvas = document.createElement('canvas');
-        tempCanvas.width = 300;
-        tempCanvas.height = 300;
-
-        const context = tempCanvas.getContext('2d');
-        context.drawImage(img, 0, 0, 300, 300);
-        canvas = tempCanvas;
-      }
-    }
-
-    if (!canvas) {
-      throw new Error('QR Code gagal dibuat untuk ID ' + value);
-    }
-
-    return canvas.toDataURL('image/png');
-
-  } finally {
-    holder.remove();
-  }
-}
-
-function drawParticipantCard(doc, participant, x, y, width, height, qrData) {
-  const padding = 5;
-
-  // Bingkai kartu
-  doc.setDrawColor(15, 118, 110);
-  doc.setLineWidth(0.6);
-  doc.roundedRect(x, y, width, height, 3, 3, 'S');
-
-  // Bagian kepala kartu
-  doc.setFillColor(15, 118, 110);
-  doc.roundedRect(x, y, width, 12, 3, 3, 'F');
-  doc.rect(x, y + 7, width, 5, 'F');
-
-  doc.setTextColor(255, 255, 255);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8);
-  doc.text('MTsN 1 MURUNG RAYA', x + padding, y + 5);
-
-  doc.setFontSize(6.5);
-  doc.text('KARTU PESERTA SELEKSI FUTSAL', x + padding, y + 9);
-
-  // QR Code
-  const qrSize = 27;
-  const qrX = x + width - qrSize - padding;
-  const qrY = y + 17;
-
-  doc.addImage(qrData, 'PNG', qrX, qrY, qrSize, qrSize);
-
-  // Biodata peserta
-  const textX = x + padding;
-  const textWidth = width - qrSize - padding * 3;
-
-  doc.setTextColor(90, 105, 102);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(6.5);
-  doc.text('NAMA PESERTA', textX, y + 20);
-
-  doc.setTextColor(23, 43, 42);
-  doc.setFontSize(9);
-  doc.setFont('helvetica', 'bold');
-
-  const nameLines = doc.splitTextToSize(
-    String(participant.full_name || '-'),
-    textWidth
-  );
-
-  doc.text(nameLines.slice(0, 2), textX, y + 25);
-
-  const nextY = nameLines.length > 1 ? y + 34 : y + 30;
-
-  doc.setTextColor(90, 105, 102);
-  doc.setFontSize(6.5);
-  doc.setFont('helvetica', 'bold');
-  doc.text('ID PESERTA', textX, nextY);
-
-  doc.setTextColor(15, 118, 110);
-  doc.setFontSize(10);
-  doc.text(String(participant.participant_id || '-'), textX, nextY + 5);
-
-  doc.setTextColor(90, 105, 102);
-  doc.setFontSize(6.5);
-  doc.text('KELAS', textX, nextY + 12);
-
-  doc.setTextColor(23, 43, 42);
-  doc.setFontSize(8);
-  doc.text(String(participant.class_name || '-'), textX, nextY + 17);
-
-  doc.setTextColor(90, 105, 102);
-  doc.setFontSize(6.5);
-  doc.text('POSISI', textX + 27, nextY + 12);
-
-  doc.setTextColor(23, 43, 42);
-  doc.setFontSize(8);
-  doc.text(String(participant.position || '-'), textX + 27, nextY + 17);
-
-  // Garis dan petunjuk
-  doc.setDrawColor(220, 232, 229);
-  doc.setLineWidth(0.3);
-  doc.line(x + padding, y + height - 8, x + width - padding, y + height - 8);
-
-  doc.setTextColor(90, 105, 102);
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(5.5);
-  doc.text('Tunjukkan QR Code ini saat absensi.', x + padding, y + height - 3.5);
-
-  doc.setFont('helvetica', 'bold');
-  doc.text('KARTU PESERTA', x + width - padding, y + height - 3.5, {
-    align: 'right'
-  });
-}
-
-async function printAllParticipantCards() {
-  if (profile?.role !== 'admin') {
-    alert('Fitur cetak kartu hanya dapat digunakan oleh Admin.');
-    return;
-  }
-
-  const button = $('printParticipantCards');
-  const status = $('printCardsMsg');
-
-  if (!window.jspdf?.jsPDF) {
-    status.textContent = 'Library PDF belum termuat. Muat ulang halaman dan coba lagi.';
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = 'Sedang membuat PDF...';
-  status.textContent = 'Mengambil seluruh data peserta dari database...';
-
-  try {
-    // Mengambil seluruh peserta dari database, bukan hanya hasil pencarian.
-    const { data, error } = await sb
-      .from('profiles')
-      .select('full_name, participant_id, class_name, position')
-      .eq('role', 'peserta')
-      .order('class_name', { ascending: true })
-      .order('full_name', { ascending: true });
-
-    if (error) throw error;
-
-    const participants = data || [];
-
-    if (!participants.length) {
-      throw new Error('Belum ada peserta yang terdaftar.');
-    }
-
-    const missingId = participants.find(p => !p.participant_id);
-
-    if (missingId) {
-      throw new Error(
-        'Ada peserta yang belum memiliki ID peserta. Periksa data peserta terlebih dahulu.'
-      );
-    }
-
-    const { jsPDF } = window.jspdf;
-
-    const doc = new jsPDF({
-      orientation: 'portrait',
-      unit: 'mm',
-      format: 'a4'
-    });
-
-    const pageWidth = 210;
-    const pageHeight = 297;
-
-    const marginX = 8;
-    const marginY = 8;
-    const gapX = 4;
-    const gapY = 4;
-
-    const columns = 2;
-    const rows = 4;
-
-    const cardWidth =
-      (pageWidth - marginX * 2 - gapX) / columns;
-
-    const cardHeight =
-      (pageHeight - marginY * 2 - gapY * (rows - 1)) / rows;
-
-    const cardsPerPage = columns * rows;
-
-    for (let i = 0; i < participants.length; i++) {
-      if (i > 0 && i % cardsPerPage === 0) {
-        doc.addPage();
-      }
-
-      const positionOnPage = i % cardsPerPage;
-      const column = positionOnPage % columns;
-      const row = Math.floor(positionOnPage / columns);
-
-      const x = marginX + column * (cardWidth + gapX);
-      const y = marginY + row * (cardHeight + gapY);
-
-      const participant = participants[i];
-
-      status.textContent =
-        `Membuat QR Code ${i + 1} dari ${participants.length}: ${participant.full_name}`;
-
-      const qrData = await createQrDataUrl(participant.participant_id);
-
-      drawParticipantCard(
-        doc,
-        participant,
-        x,
-        y,
-        cardWidth,
-        cardHeight,
-        qrData
-      );
-    }
-
-    const dateName = getWibParts();
-    const fileDate =
-      `${dateName.year}-${dateName.month}-${dateName.day}`;
-
-    doc.save(`Kartu-Peserta-Futsal-MTsN1-${fileDate}.pdf`);
-
-    status.textContent =
-      `Berhasil membuat PDF berisi ${participants.length} kartu peserta.`;
-
-  } catch (error) {
-    console.error(error);
-    status.textContent = 'Gagal membuat PDF: ' + error.message;
-    alert('Gagal membuat PDF: ' + error.message);
-
-  } finally {
-    button.disabled = false;
-    button.textContent = 'Cetak Semua Kartu Peserta (PDF)';
-  }
-}
-
-$('printParticipantCards').onclick = printAllParticipantCards;
-
-// ==================================================
-// INISIALISASI
-// ==================================================
-
-function init() {
-  const c = cfg();
-
-  if (!c.url || !c.key) {
-    show('setup');
-    show('login', false);
-    return;
-  }
-
-  sb = createClient(c.url, c.key);
-
-  sb.auth.onAuthStateChange(() => {
-    setTimeout(() => loadSession(), 0);
-  });
-
-  loadSession();
-}
-
-$('saveConfig').onclick = () => {
-  const u = $('projectUrl').value.trim();
-  const k = $('publishableKey').value.trim();
-
-  if (!u.startsWith('https://') || !k) {
-    msg('globalMsg', 'Project URL atau Publishable Key belum benar.', 'error');
-    return;
-  }
-
-  localStorage.setItem('supa_url', u);
-  localStorage.setItem('supa_key', k);
-  location.reload();
-};
-
-// ==================================================
-// LOGIN DAN SESSION
-// ==================================================
-
-async function loadSession() {
-  if (!sb || sessionLoadInProgress) return;
-
-  sessionLoadInProgress = true;
-
-  try {
-    const { data: { session }, error: sessionError } =
-      await sb.auth.getSession();
-
-    if (sessionError) throw sessionError;
-
-    user = session?.user || null;
-
-    show('setup', false);
-    show('logout', !!user);
-    show('login', !user);
-    show('app', !!user);
-
-    if (!user) {
-      profile = null;
-      show('recap', false);
-      show('stats', false);
-      return;
-    }
-
-    const { data, error } = await sb
-      .from('profiles')
-      .select('*')
-      .eq('id', user.id)
-      .single();
-
-    if (error) {
-      msg('globalMsg', 'Profil belum tersedia: ' + error.message, 'error');
-      return;
-    }
-
-    profile = data;
-    await render();
-
-  } catch (error) {
-    msg('globalMsg', 'Gagal memuat sesi: ' + error.message, 'error');
-  } finally {
-    sessionLoadInProgress = false;
-  }
-}
-
-$('loginBtn').onclick = async () => {
-  const identity = $('loginId').value.trim();
-  const password = $('loginPassword').value;
-
-  if (!identity || !password) {
-    msg('loginMsg', 'Isi ID/email dan password.', 'error');
-    return;
-  }
-
-  const email = /^\d{8}$/.test(identity)
-    ? pseudoEmail(identity)
-    : identity;
-
-  $('loginBtn').disabled = true;
-  msg('loginMsg', 'Sedang masuk...');
-
-  const { error } = await sb.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  $('loginBtn').disabled = false;
-
-  if (error) {
-    msg('loginMsg', 'Login gagal: ' + error.message, 'error');
-  }
-};
-
-$('logout').onclick = async () => {
-  if (scanner && scanner.isScanning) {
-    await scanner.stop().catch(() => {});
-  }
-
-  await sb.auth.signOut();
-  location.reload();
-};
-
-// ==================================================
-// DASHBOARD DAN PROFIL
-// ==================================================
-
-async function render() {
-  $('welcome').textContent = `Halo, ${profile.full_name}`;
-  $('rolePill').textContent = profile.role;
-
-  $('profileLine').textContent = [
-    profile.participant_id,
-    profile.class_name,
-    profile.position
-  ].filter(Boolean).join(' • ') || user.email;
-
-  $('myQr').innerHTML = '';
-
-  if (profile.role === 'peserta' && profile.participant_id) {
-    new QRCode($('myQr'), {
-      text: profile.participant_id,
-      width: 90,
-      height: 90
-    });
-    $('myQr').title = 'QR Code peserta';
-  }
-
-  const staff = isStaff();
-  const admin = profile.role === 'admin';
-
-  show('staffPanel', staff);
-  show('scannerPanel', staff);
-  show('adminPanel', admin);
-  show('pesertaPanel', staff);
-
-  // Tombol PDF hanya terlihat oleh Admin.
-  show('printCardsAdminOnly', admin);
-
-  show('myScheduleHistory', profile.role === 'peserta');
-  show('recap', staff);
-  show('stats', staff);
-  show('scheduleAttendanceDetail', false);
-
-  $('newRole').onchange = () => {
-    const isParticipant = $('newRole').value === 'peserta';
-    show('classWrap', isParticipant);
-    show('positionWrap', isParticipant);
-    show('coachEmailWrap', !isParticipant);
-  };
-
-  await refreshSchedules();
-
-  if (staff) {
-    await refreshRecap();
-    await refreshParticipants();
-  } else if (profile.role === 'peserta') {
-    await refreshMyScheduleHistory();
-  }
-}
-
-// ==================================================
-// DATA SELURUH PESERTA
-// ==================================================
-
-async function refreshParticipants() {
-  if (!isStaff()) return;
-
-  const { data, error } = await sb
-    .from('profiles')
-    .select('id, full_name, participant_id, class_name, position')
-    .eq('role', 'peserta')
-    .order('full_name', { ascending: true });
-
-  if (error) {
-    $('daftarPeserta').textContent =
-      'Gagal memuat peserta: ' + error.message;
-    return;
-  }
-
-  const keyword = $('cariPeserta').value.trim().toLowerCase();
-
-  const filtered = (data || []).filter(p =>
-    [p.full_name, p.participant_id, p.class_name, p.position]
-      .some(value => String(value || '').toLowerCase().includes(keyword))
-  );
-
-  if (!filtered.length) {
-    $('daftarPeserta').textContent = 'Belum ada peserta yang cocok.';
-    return;
-  }
-
-  const admin = profile.role === 'admin';
-
-  $('daftarPeserta').innerHTML = `
-    <p class="muted">Jumlah peserta: ${filtered.length}</p>
-    <div class="tableWrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Nama</th>
-            <th>ID Peserta</th>
-            <th>Kelas</th>
-            <th>Posisi</th>
-            ${admin ? '<th>Aksi</th>' : ''}
-          </tr>
-        </thead>
-        <tbody>
-          ${filtered.map(p => `
-            <tr>
-              <td>${escapeHtml(p.full_name)}</td>
-              <td>${escapeHtml(p.participant_id)}</td>
-              <td>${escapeHtml(p.class_name)}</td>
-              <td>${escapeHtml(p.position)}</td>
-              ${admin ? `
-                <td>
-                  <button type="button"
-                    class="danger deleteParticipant"
-                    data-user-id="${escapeHtml(p.id)}">
-                    Hapus
-                  </button>
-                </td>
-              ` : ''}
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    </div>
-  `;
-
-  if (admin) {
-    document.querySelectorAll('.deleteParticipant').forEach(button => {
-      button.onclick = async () => {
-        const id = button.dataset.userId;
-
-        if (!confirm(
-          'Yakin ingin menghapus peserta ini? Akun dan riwayat kehadirannya juga akan dihapus permanen.'
-        )) return;
-
-        button.disabled = true;
-        button.textContent = 'Menghapus...';
-
-        try {
-          const { data: sessionData, error: sessionError } =
-            await sb.auth.getSession();
-
-          const session = sessionData?.session;
-
-          if (sessionError || !session?.access_token) {
-            throw new Error('Sesi Admin tidak ditemukan. Silakan login kembali.');
-          }
-
-          const config = cfg();
-
-          const response = await fetch(
-            `${config.url}/functions/v1/admin-delete-participant`,
-            {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'apikey': config.key,
-                'Authorization': `Bearer ${session.access_token}`
-              },
-              body: JSON.stringify({ user_id: id })
-            }
-          );
-
-          const result = await response.json().catch(() => ({}));
-
-          if (!response.ok) {
-            throw new Error(
-              result.error || result.message || `HTTP ${response.status}`
-            );
-          }
-
-          alert('Peserta berhasil dihapus.');
-
-          await refreshParticipants();
-          await refreshRecap();
-
-        } catch (error) {
-          alert('Gagal menghapus peserta: ' + error.message);
-          button.disabled = false;
-          button.textContent = 'Hapus';
-        }
-      };
-    });
-  }
-}
-
-$('cariPeserta').oninput = refreshParticipants;
-
-// ==================================================
-// MEMUAT DAN MEMISAHKAN JADWAL
-// ==================================================
-
-async function refreshSchedules() {
-  const { data, error } = await sb
-    .from('schedules')
-    .select('*')
-    .order('schedule_date', { ascending: true })
-    .order('start_time', { ascending: true });
-
-  if (error) {
-    msg('globalMsg', 'Gagal memuat jadwal: ' + error.message, 'error');
-    return;
-  }
-
-  schedules = data || [];
-
-  const activeSchedules = schedules.filter(s => !isScheduleFinished(s));
-  const completedSchedules = schedules.filter(s => isScheduleFinished(s));
-
-  function renderSchedule(s, finished) {
-    return `
-      <div class="item">
-        <h3>${escapeHtml(s.title)}</h3>
-        <div class="muted">
-          ${escapeHtml(s.schedule_date)}
-          • ${escapeHtml(String(s.start_time).slice(0, 5))}
-          – ${escapeHtml(String(s.end_time).slice(0, 5))}
-          WIB • ${escapeHtml(s.location || '')}
-        </div>
-        ${s.notes ? `<p>${escapeHtml(s.notes)}</p>` : ''}
-        <p><span class="pill">${finished ? 'Jadwal telah selesai' : 'Jadwal aktif'}</span></p>
-      </div>
-    `;
-  }
-
-  $('activeScheduleList').innerHTML = activeSchedules.length
-    ? activeSchedules.map(s => renderSchedule(s, false)).join('')
-    : '<p class="muted">Tidak ada jadwal aktif saat ini.</p>';
-
-  $('completedScheduleList').innerHTML = completedSchedules.length
-    ? completedSchedules.map(s => renderSchedule(s, true)).join('')
-    : '<p class="muted">Belum ada jadwal yang selesai.</p>';
-
-  const previousSchedule = $('scanSchedule').value;
-
-  $('scanSchedule').innerHTML = activeSchedules.map(s => `
-    <option value="${escapeHtml(s.id)}">
-      ${escapeHtml(s.title)} — ${escapeHtml(s.schedule_date)}
-    </option>
-  `).join('');
-
-  if (activeSchedules.some(s => s.id === previousSchedule)) {
-    $('scanSchedule').value = previousSchedule;
-  }
-
-  if (activeSchedules.length) {
-    await loadAttendees();
-  } else {
-    $('attendeeList').innerHTML =
-      '<p class="muted">Tidak ada jadwal aktif untuk dipindai.</p>';
-
-    if (scanner && scanner.isScanning) {
-      await scanner.stop().catch(() => {});
-      msg('scanMsg', 'Semua jadwal telah selesai. Kamera dihentikan.');
-    }
-  }
-}
-
-// ==================================================
-// RIWAYAT DAN PERSENTASE KEHADIRAN PESERTA
-// ==================================================
-
-async function refreshMyScheduleHistory() {
-  if (!profile || profile.role !== 'peserta') return;
-
-  const attendedBox = $('myAttendedSchedules');
-  const absentBox = $('myAbsentSchedules');
-  const statsBox = $('myAttendanceStats');
-
-  const { data, error } = await sb
-    .from('attendance')
-    .select('schedule_id, attended_at')
-    .eq('participant_id', profile.id);
-
-  if (error) {
-    attendedBox.textContent = 'Gagal memuat riwayat: ' + error.message;
-    absentBox.textContent = 'Riwayat tidak dapat dimuat.';
-    statsBox.textContent = 'Statistik tidak dapat dimuat: ' + error.message;
-    return;
-  }
-
-  const attendanceRows = data || [];
-  const attendedMap = new Map(
-    attendanceRows.map(row => [row.schedule_id, row])
-  );
-  const attendedIds = new Set(attendedMap.keys());
-
-  const attended = schedules.filter(s => attendedIds.has(s.id));
-  const finishedSchedules = schedules.filter(s => isScheduleFinished(s));
-  const absent = finishedSchedules.filter(s => !attendedIds.has(s.id));
-
-  const attendedFinished = finishedSchedules.filter(s =>
-    attendedIds.has(s.id)
-  ).length;
-
-  const totalFinished = finishedSchedules.length;
-  const totalAttended = attended.length;
-  const totalAbsent = absent.length;
-
-  const percentage = totalFinished > 0
-    ? Math.round((attendedFinished / totalFinished) * 100)
-    : null;
-
-  statsBox.innerHTML = `
-    <div class="stat"><span class="muted">Jadwal diikuti</span><b>${totalAttended}</b></div>
-    <div class="stat"><span class="muted">Tidak hadir</span><b>${totalAbsent}</b></div>
-    <div class="stat"><span class="muted">Jadwal sudah selesai</span><b>${totalFinished}</b></div>
-    <div class="stat">
-      <span class="muted">Persentase kehadiran</span>
-      <b>${percentage === null ? '—' : percentage + '%'}</b>
-      <span class="muted">
-        ${percentage === null ? 'Belum ada jadwal yang selesai' : `${attendedFinished} dari ${totalFinished} jadwal selesai`}
-      </span>
-    </div>
-  `;
-
-  function renderScheduleItems(items, isAttended) {
-    return items.map(s => {
-      const attendance = attendedMap.get(s.id);
-
-      return `
-        <div class="item">
-          <b>${escapeHtml(s.title)}</b>
-          <p class="muted">
-            ${escapeHtml(s.schedule_date)}
-            • ${escapeHtml(String(s.start_time).slice(0, 5))}
-            – ${escapeHtml(String(s.end_time).slice(0, 5))} WIB
-          </p>
-          <p class="muted">${escapeHtml(s.location || '')}</p>
-          ${isAttended && attendance?.attended_at ? `
-            <p class="muted">Dicatat hadir: ${escapeHtml(formatWibDateTime(attendance.attended_at))}</p>
-          ` : ''}
-          <span class="pill">${isAttended ? 'Hadir' : 'Tidak hadir'}</span>
-        </div>
-      `;
-    }).join('');
-  }
-
-  attendedBox.innerHTML =
-    renderScheduleItems(attended, true) ||
-    '<p class="muted">Belum ada jadwal yang diikuti.</p>';
-
-  absentBox.innerHTML =
-    renderScheduleItems(absent, false) ||
-    '<p class="muted">Belum ada jadwal yang tidak diikuti.</p>';
-}
-
-// ==================================================
-// REKAP KEHADIRAN UMUM
-// ==================================================
-
-async function refreshRecap() {
-  if (!isStaff()) {
-    show('recap', false);
-    show('stats', false);
-    return;
-  }
-
-  show('recap', true);
-  show('stats', true);
-
-  const [
-    { data: participants, error: participantError },
-    { data: attendanceRows, error: attendanceError }
-  ] = await Promise.all([
-    sb.from('profiles').select('id').eq('role', 'peserta'),
-    sb.from('attendance').select('schedule_id, participant_id')
-  ]);
-
-  if (participantError || attendanceError) {
-    $('recapList').textContent =
-      'Gagal memuat rekap: ' +
-      (participantError?.message || attendanceError?.message);
-    return;
-  }
-
-  const participantList = participants || [];
-  const attendanceList = attendanceRows || [];
-  const participantTotal = participantList.length;
-
-  const attendanceBySchedule = new Map();
-
-  attendanceList.forEach(row => {
-    if (!attendanceBySchedule.has(row.schedule_id)) {
-      attendanceBySchedule.set(row.schedule_id, new Set());
-    }
-    attendanceBySchedule.get(row.schedule_id).add(row.participant_id);
-  });
-
-  const finishedSchedules = schedules.filter(s => isScheduleFinished(s));
-
-  const totalPresent = finishedSchedules.reduce((sum, s) => {
-    const presentSet = attendanceBySchedule.get(s.id) || new Set();
-    return sum + presentSet.size;
-  }, 0);
-
-  const totalAbsent = finishedSchedules.reduce((sum, s) => {
-    const presentSet = attendanceBySchedule.get(s.id) || new Set();
-    return sum + Math.max(0, participantTotal - presentSet.size);
-  }, 0);
-
-  $('stats').innerHTML = '';
-
-  [
-    ['Peserta terdaftar', participantTotal],
-    ['Total kehadiran', totalPresent],
-    ['Total tidak hadir', totalAbsent]
-  ].forEach(([title, number]) => {
-    const div = document.createElement('div');
-    div.className = 'stat';
-    div.innerHTML = `<span class="muted">${title}</span><b>${number}</b>`;
-    $('stats').append(div);
-  });
-
-  $('recapList').innerHTML = schedules.map(s => {
-    const presentSet = attendanceBySchedule.get(s.id) || new Set();
-    const present = presentSet.size;
-    const finished = isScheduleFinished(s);
-    const absent = finished ? Math.max(0, participantTotal - present) : null;
-    const percentage = participantTotal > 0
-      ? Math.round((present / participantTotal) * 100)
-      : 0;
-
-    return `
-      <div class="item">
-        <button type="button" class="secondary recapScheduleButton"
-          data-schedule-id="${escapeHtml(s.id)}">
-          ${escapeHtml(s.title)}
-        </button>
-        <p class="muted">
-          ${escapeHtml(s.schedule_date)}
-          • ${escapeHtml(String(s.start_time).slice(0, 5))}
-          – ${escapeHtml(String(s.end_time).slice(0, 5))} WIB
-        </p>
-        <p class="muted">
-          Hadir ${present}
-          • ${finished ? `Tidak hadir ${absent}` : 'Belum selesai'}
-          • Kehadiran ${percentage}%
-        </p>
-        <span class="pill">${finished ? 'Jadwal telah selesai' : 'Jadwal aktif'}</span>
-      </div>
-    `;
-  }).join('') || 'Belum ada jadwal untuk direkap.';
-
-  document.querySelectorAll('.recapScheduleButton').forEach(button => {
-    button.onclick = () => showScheduleAttendance(button.dataset.scheduleId);
-  });
-}
-
-// ==================================================
-// DETAIL KEHADIRAN PER JADWAL
-// ==================================================
-
-async function showScheduleAttendance(scheduleId) {
-  if (!isStaff()) return;
-
-  const schedule = schedules.find(s => s.id === scheduleId);
-
-  if (!schedule) {
-    alert('Jadwal tidak ditemukan. Silakan muat ulang halaman.');
-    return;
-  }
-
-  show('scheduleAttendanceDetail');
-  $('attendanceDetailTitle').textContent = 'Detail Kehadiran: ' + schedule.title;
-  $('attendanceDetailTitle').dataset.scheduleId = scheduleId;
-
-  $('attendanceDetailInfo').textContent =
-    `${schedule.schedule_date} • ${String(schedule.start_time).slice(0, 5)}–${String(schedule.end_time).slice(0, 5)} WIB • ${schedule.location || ''}`;
-
-  $('attendanceDetailStats').innerHTML = '<div class="stat">Memuat statistik...</div>';
-  $('schedulePresentList').innerHTML = '<p class="muted">Memuat peserta hadir...</p>';
-  $('scheduleAbsentList').innerHTML = '<p class="muted">Memuat peserta tidak hadir...</p>';
-
-  $('scheduleAttendanceDetail').scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-  const [
-    { data: participants, error: participantError },
-    { data: attendanceRows, error: attendanceError }
-  ] = await Promise.all([
-    sb.from('profiles')
-      .select('id, full_name, participant_id, class_name, position')
-      .eq('role', 'peserta')
-      .order('full_name', { ascending: true }),
-
-    sb.from('attendance')
-      .select('participant_id, attended_at')
-      .eq('schedule_id', scheduleId)
-      .order('attended_at', { ascending: true })
-  ]);
-
-  if (participantError || attendanceError) {
-    $('schedulePresentList').textContent =
-      'Gagal memuat data: ' + (participantError?.message || attendanceError?.message);
-    $('scheduleAbsentList').textContent = 'Daftar tidak hadir tidak dapat dimuat.';
-    return;
-  }
-
-  const allParticipants = participants || [];
-  const allAttendance = attendanceRows || [];
-
-  const attendanceMap = new Map(
-    allAttendance.map(row => [row.participant_id, row])
-  );
-
-  const present = allParticipants.filter(p => attendanceMap.has(p.id));
-  const absent = allParticipants.filter(p => !attendanceMap.has(p.id));
-  const finished = isScheduleFinished(schedule);
-
-  const percentage = allParticipants.length
-    ? Math.round((present.length / allParticipants.length) * 100)
-    : 0;
-
-  $('attendanceDetailStats').innerHTML = `
-    <div class="stat"><span class="muted">Total peserta terdaftar</span><b>${allParticipants.length}</b></div>
-    <div class="stat"><span class="muted">Peserta hadir</span><b>${present.length}</b></div>
-    <div class="stat"><span class="muted">${finished ? 'Peserta tidak hadir' : 'Belum hadir'}</span><b>${absent.length}</b></div>
-    <div class="stat"><span class="muted">Persentase kehadiran</span><b>${percentage}%</b></div>
-  `;
-
-  $('schedulePresentList').innerHTML = present.length
-    ? `
-      <p class="muted">Jumlah peserta hadir: <b>${present.length} orang</b></p>
-      <div class="tableWrap">
-        <table>
-          <thead><tr>
-            <th>No.</th><th>Nama Peserta</th><th>ID Peserta</th>
-            <th>Kelas</th><th>Posisi</th><th>Waktu Hadir (WIB)</th>
-          </tr></thead>
-          <tbody>
-            ${present.map((p, index) => {
-              const attendance = attendanceMap.get(p.id);
-              return `
-                <tr>
-                  <td>${index + 1}</td>
-                  <td>${escapeHtml(p.full_name)}</td>
-                  <td>${escapeHtml(p.participant_id || '-')}</td>
-                  <td>${escapeHtml(p.class_name || '-')}</td>
-                  <td>${escapeHtml(p.position || '-')}</td>
-                  <td>${escapeHtml(formatWibDateTime(attendance.attended_at))}</td>
-                </tr>
-              `;
-            }).join('')}
-          </tbody>
-        </table>
-      </div>
-    `
-    : '<p class="muted">Belum ada peserta yang tercatat hadir.</p>';
-
-  if (!finished) {
-    $('scheduleAbsentList').innerHTML = `
-      <div class="notice">
-        Jadwal ini belum selesai. Peserta yang belum tercatat hadir
-        belum dapat dinyatakan tidak hadir. Daftar tidak hadir akan
-        ditetapkan setelah waktu selesai jadwal.
-      </div>
-    `;
-  } else {
-    $('scheduleAbsentList').innerHTML = absent.length
-      ? `
-        <p class="muted">Jumlah peserta tidak hadir: <b>${absent.length} orang</b></p>
-        <div class="tableWrap">
-          <table>
-            <thead><tr>
-              <th>No.</th><th>Nama Peserta</th><th>ID Peserta</th>
-              <th>Kelas</th><th>Posisi</th><th>Status</th>
-            </tr></thead>
-            <tbody>
-              ${absent.map((p, index) => `
-                <tr>
-                  <td>${index + 1}</td>
-                  <td>${escapeHtml(p.full_name)}</td>
-                  <td>${escapeHtml(p.participant_id || '-')}</td>
-                  <td>${escapeHtml(p.class_name || '-')}</td>
-                  <td>${escapeHtml(p.position || '-')}</td>
-                  <td><span class="pill">Tidak hadir</span></td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      `
-      : '<p class="notice success">Semua peserta tercatat hadir.</p>';
-  }
-}
-
-$('closeAttendanceDetail').onclick = () => {
-  show('scheduleAttendanceDetail', false);
-};
-
-// ==================================================
-// TAMBAH JADWAL
-// ==================================================
-
-$('addSchedule').onclick = async () => {
-  if (!isStaff()) return;
-
-  const payload = {
-    title: $('sTitle').value.trim(),
-    schedule_date: $('sDate').value,
-    start_time: $('sStart').value,
-    end_time: $('sEnd').value,
-    location: $('sLocation').value.trim(),
-    notes: $('sNotes').value.trim(),
-    created_by: user.id
-  };
-
-  if (!payload.title || !payload.schedule_date || !payload.start_time ||
-      !payload.end_time || !payload.location) {
-    msg('globalMsg', 'Lengkapi data jadwal.', 'error');
-    return;
-  }
-
-  if (payload.end_time <= payload.start_time) {
-    msg('globalMsg', 'Waktu selesai harus lebih besar dari waktu mulai.', 'error');
-    return;
-  }
-
-  $('addSchedule').disabled = true;
-  const { error } = await sb.from('schedules').insert(payload);
-  $('addSchedule').disabled = false;
-
-  if (error) {
-    msg('globalMsg', 'Gagal menambah jadwal: ' + error.message, 'error');
-    return;
-  }
-
-  msg('globalMsg', 'Jadwal berhasil ditambahkan.', 'success');
-  $('sTitle').value = '';
-  $('sNotes').value = '';
-
-  await refreshSchedules();
-  await refreshRecap();
-};
-
-// ==================================================
-// BUAT AKUN PESERTA DAN PELATIH
-// ==================================================
-
-$('createAccount').onclick = async () => {
-  if (profile?.role !== 'admin') return;
-
-  const role = $('newRole').value;
-  const name = $('newName').value.trim();
-  const password = $('newPassword').value;
-
-  if (!name || password.length < 8) {
-    msg('createdResult', 'Isi nama dan password minimal 8 karakter.', 'error');
-    return;
-  }
-
-  const body = { role, full_name: name, password };
-
-  if (role === 'peserta') {
-    body.class_name = $('newClass').value;
-    body.position = $('newPosition').value;
-  } else {
-    body.email = $('coachEmail').value.trim();
-
-    if (!body.email) {
-      msg('createdResult', 'Isi email pelatih.', 'error');
-      return;
-    }
-  }
-
-  $('createAccount').disabled = true;
-
-  const { data, error } = await sb.functions.invoke(
-    'admin-create-user',
-    { body }
-  );
-
-  $('createAccount').disabled = false;
-
-  if (error) {
-    msg('createdResult',
-      'Gagal membuat akun. Periksa Edge Function admin-create-user. ' + error.message,
-      'error');
-    return;
-  }
-
-  msg('createdResult',
-    role === 'peserta'
-      ? `Akun dibuat. ID peserta: ${data.participant_id}. Simpan ID dan password untuk diberikan kepada peserta.`
-      : `Akun pelatih berhasil dibuat: ${data.email}`,
-    'success');
-
-  $('newName').value = '';
-  $('newPassword').value = '';
-
-  if (role === 'peserta') {
-    await refreshParticipants();
-    await refreshRecap();
-  }
-};
-
-// ==================================================
-// SCAN QR CODE
-// ==================================================
-
-$('startScan').onclick = async () => {
-  const selectedSchedule = schedules.find(s => s.id === $('scanSchedule').value);
-
-  if (!selectedSchedule || isScheduleFinished(selectedSchedule)) {
-    msg('scanMsg', 'Pilih jadwal yang masih aktif.', 'error');
-    await refreshSchedules();
-    return;
-  }
-
-  if (!window.Html5Qrcode) {
-    msg('scanMsg', 'Pustaka pemindai belum termuat. Periksa koneksi internet.', 'error');
-    return;
-  }
-
-  if (!scanner) scanner = new Html5Qrcode('reader');
-
-  try {
-    await scanner.start(
-      { facingMode: 'environment' },
-      { fps: 10, qrbox: { width: 230, height: 230 } },
-
-      async decoded => {
-        await scanner.pause(true);
-
-        try {
-          const id = decoded.trim();
-
-          const { data: p, error: participantError } = await sb
-            .from('profiles')
-            .select('id,full_name,participant_id')
-            .eq('participant_id', id)
-            .maybeSingle();
-
-          if (participantError || !p) {
-            msg('scanMsg', 'QR tidak dikenal: ' + id, 'error');
-            await scanner.resume();
-            return;
-          }
-
-          const currentSchedule = schedules.find(s => s.id === $('scanSchedule').value);
-
-          if (!currentSchedule || isScheduleFinished(currentSchedule)) {
-            msg('scanMsg', 'Jadwal sudah selesai. Absensi tidak dapat ditambahkan.', 'error');
-            await refreshSchedules();
-            await scanner.stop().catch(() => {});
-            return;
-          }
-
-          const { error } = await sb.from('attendance').insert({
-            schedule_id: currentSchedule.id,
-            participant_id: p.id,
-            recorded_by: user.id
-          });
-
-          msg('scanMsg',
-            error
-              ? (error.code === '23505' ? 'Peserta sudah tercatat hadir.' : error.message)
-              : `${p.full_name} berhasil dicatat hadir.`,
-            error ? 'error' : 'success');
-
-          await loadAttendees();
-          await refreshRecap();
-
-          if (!$('scheduleAttendanceDetail').classList.contains('hidden')) {
-            await showScheduleAttendance(currentSchedule.id);
-          }
-
-          setTimeout(() => {
-            if (scanner?.isScanning) scanner.resume().catch(() => {});
-          }, 1200);
-
-        } catch (error) {
-          msg('scanMsg', 'Terjadi kesalahan saat mencatat absensi: ' + error.message, 'error');
-          if (scanner?.isScanning) await scanner.resume().catch(() => {});
-        }
-      },
-      () => {}
-    );
-
-  } catch (e) {
-    msg('scanMsg', 'Kamera tidak dapat dibuka: ' + e, 'error');
-  }
-};
-
-$('stopScan').onclick = async () => {
-  if (scanner && scanner.isScanning) await scanner.stop();
-  msg('scanMsg', 'Pemindaian dihentikan.');
-};
-
-$('scanSchedule').onchange = loadAttendees;
-
-// ==================================================
-// DAFTAR PESERTA YANG HADIR PADA SCANNER
-// ==================================================
-
-async function loadAttendees() {
-  if (!isStaff()) return;
-
-  const sid = $('scanSchedule').value;
-
-  if (!sid) {
-    $('attendeeList').innerHTML =
-      '<p class="muted">Pilih jadwal aktif terlebih dahulu.</p>';
-    return;
-  }
-
-  const { data, error } = await sb
-    .from('attendance')
-    .select('attended_at,profiles(full_name,participant_id,class_name,position)')
-    .eq('schedule_id', sid)
-    .order('attended_at');
-
-  if (error) {
-    $('attendeeList').textContent = error.message;
-    return;
-  }
-
-  $('attendeeList').innerHTML = (data || []).map(a => `
-    <div class="item">
-      <b>${escapeHtml(a.profiles?.full_name)}</b>
-      — ${escapeHtml(a.profiles?.participant_id)}
-      <p class="muted">
-        Kelas: ${escapeHtml(a.profiles?.class_name || '-')}
-        • Posisi: ${escapeHtml(a.profiles?.position || '-')}
-      </p>
-      <p class="muted">
-        Waktu tercatat: ${escapeHtml(formatWibDateTime(a.attended_at))}
-      </p>
-    </div>
-  `).join('') || '<p class="muted">Belum ada peserta hadir.</p>';
-}
-
-// ==================================================
-// PEMBARUAN OTOMATIS SETIAP 15 DETIK
-// ==================================================
-
-setInterval(async () => {
-  if (!sb || !user || !profile || refreshInProgress) return;
-
-  refreshInProgress = true;
-
-  try {
-    await refreshSchedules();
-
-    if (isStaff()) {
-      await refreshRecap();
-      await refreshParticipants();
-
-      const detailId = $('attendanceDetailTitle').dataset.scheduleId;
-
-      if (
-        !$('scheduleAttendanceDetail').classList.contains('hidden') &&
-        detailId
-      ) {
-        await showScheduleAttendance(detailId);
-      }
-
-    } else if (profile.role === 'peserta') {
-      await refreshMyScheduleHistory();
-    }
-
-  } catch (error) {
-    console.error('Pembaruan otomatis gagal:', error);
-  } finally {
-    refreshInProgress = false;
-  }
-}, 15000);
-
-// ==================================================
-// MULAI WEBSITE
-// ==================================================
-
-init();
-
+const sb = window.supabase.createClient(DEFAULT_URL, DEFAULT_KEY);
+let user=null, profile=null, schedules=[], participants=[], announcements=[], scanner=null, currentPage='dashboard', currentScanSchedule=null;
+
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isStaff = () => ['admin','pelatih'].includes(profile?.role);
+const isAdmin = () => profile?.role === 'admin';
+const fmtDate = value => value ? new Intl.DateTimeFormat('id-ID',{dateStyle:'full',timeZone:'Asia/Jakarta'}).format(new Date(value+'T00:00:00+07:00')) : '-';
+const fmtStamp = value => value ? new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'}).format(new Date(value))+' WIB' : '-';
+const timeNow = () => new Intl.DateTimeFormat('id-ID',{dateStyle:'full',timeStyle:'medium',timeZone:'Asia/Jakarta'}).format(new Date());
+function tickClock(){ $('wibClock').textContent=timeNow(); }
+tickClock(); setInterval(tickClock,1000);
+
+function showMessage(id,text,type=''){const el=$(id);el.textContent=text;el.className='notice'+(type?' '+type:'');el.classList.remove('hidden');}
+function hideMessage(id){$(id).classList.add('hidden');}
+function roleName(role){return ({admin:'Administrator',pelatih:'Pelatih',peserta:'Peserta'})[role]||role||'-';}
+function pageTitle(p){return ({dashboard:'Dashboard',announcements:'Pengumuman',schedules:'Jadwal Seleksi & Latihan',myattendance:'Rekapan Kehadiran Saya',profile:'Profil Saya',participants:'Data Peserta',scanner:'Scan QR Absensi',recap:'Rekapan Kehadiran',accounts:'Manajemen Akun'})[p]||p;}
+function allowedPages(){if(profile?.role==='peserta')return ['dashboard','announcements','schedules','myattendance','profile'];if(profile?.role==='pelatih')return ['dashboard','announcements','schedules','participants','scanner','recap','profile'];return ['dashboard','announcements','schedules','participants','scanner','recap','accounts','profile'];}
+function navItems(){return [{id:'dashboard',label:'⌂ Dashboard'},{id:'announcements',label:'▤ Pengumuman'},{id:'schedules',label:'▦ Jadwal'},...(profile?.role==='peserta'?[{id:'myattendance',label:'◷ Rekap Saya'}]:[]),...(isStaff()?[{id:'participants',label:'♙ Data Peserta'},{id:'scanner',label:'▣ Scan QR'},{id:'recap',label:'▤ Rekap Kehadiran'}]:[]),...(isAdmin()?[{id:'accounts',label:'＋ Manajemen Akun'}]:[]),{id:'profile',label:'◎ Profil'}];}
+function navigate(page){if(!allowedPages().includes(page))page='dashboard';currentPage=page;document.querySelectorAll('.page').forEach(el=>el.classList.add('hidden'));$('page-'+page).classList.remove('hidden');document.querySelectorAll('#navigation button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='scanner')loadScanAttendance();if(page==='recap')loadScheduleRecap();if(page==='myattendance')loadMyAttendance();}
+function goHome(){navigate('dashboard');}
+function buildNavigation(){$('navigation').innerHTML=navItems().map(n=>`<button data-page="${n.id}" class="${currentPage===n.id?'active':''}" onclick="navigate('${n.id}')">${n.label}</button>`).join('');}
+async function loadProfile(){const {data,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error)throw error;profile=data;}
+async function login(e){e.preventDefault();hideMessage('loginMessage');let identity=$('loginId').value.trim();const password=$('loginPassword').value;const email=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identity)?identity:`${identity}@login.absensifutsal.id`;const {error}=await sb.auth.signInWithPassword({email,password});if(error){showMessage('loginMessage','Login gagal: '+error.message,'error');return;}const {data}=await sb.auth.getUser();user=data.user;try{await loadProfile();await startApp();}catch(err){await sb.auth.signOut();showMessage('loginMessage','Gagal memuat profil: '+err.message,'error');}}
+async function logout(){await stopScanner();await sb.auth.signOut();user=null;profile=null;$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');$('loginForm').reset();}
+async function startApp(){$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('sideName').textContent=profile.full_name||user.email;$('sideRole').textContent=roleName(profile.role);$('rolePill').textContent=roleName(profile.role);$('welcomeTitle').textContent='Selamat datang, '+(profile.full_name||'Pengguna');$('welcomeText').textContent=profile.role==='peserta'?'Pantau jadwal seleksi, pengumuman, dan kehadiran Anda.':'Kelola jadwal, peserta, dan absensi kegiatan futsal.';$('scheduleFormPanel').classList.toggle('hidden',!isStaff());$('announcementFormPanel').classList.toggle('hidden',!isStaff());$('pdfButton').classList.toggle('hidden',!isAdmin());$('page-accounts').classList.toggle('hidden',!isAdmin());buildNavigation();await Promise.all([loadSchedules(),loadAnnouncements()]);if(isStaff())await loadParticipants();await renderProfile();await renderDashboard();navigate('dashboard');}
+async function loadSchedules(){const {data,error}=await sb.from('schedules').select('*').order('schedule_date',{ascending:true}).order('start_time',{ascending:true});if(error)throw error;schedules=data||[];renderSchedules();fillScheduleSelectors();}
+function scheduleTime(s){return `${esc(s.start_time?.slice(0,5)||'--:--')}–${esc(s.end_time?.slice(0,5)||'--:--')} WIB`;}
+function scheduleCard(s){return `<article class="item"><h3>${esc(s.title||s.name||'Jadwal')}</h3><p>📅 ${fmtDate(s.schedule_date||s.date)} · ${scheduleTime(s)}</p><p>📍 ${esc(s.location||'-')}</p>${s.description?`<p class="muted">${esc(s.description)}</p>`:''}</article>`;}
+function renderSchedules(){const html=schedules.length?schedules.map(scheduleCard).join(''):'<div class="empty">Belum ada jadwal.</div>';$('schedulesList').innerHTML=html;$('dashboardSchedules').innerHTML=schedules.slice(0,3).map(scheduleCard).join('')||'<div class="empty">Belum ada jadwal terdekat.</div>';}
+function fillScheduleSelectors(){const opts=schedules.map(s=>`<option value="${esc(s.id)}">${esc(s.title||s.name)} — ${fmtDate(s.schedule_date||s.date)}</option>`).join('');$('scanSchedule').innerHTML=opts||'<option value="">Belum ada jadwal</option>';$('recapSchedule').innerHTML=opts||'<option value="">Belum ada jadwal</option>';currentScanSchedule=$('scanSchedule').value;}
+async function loadAnnouncements(){const {data,error}=await sb.from('announcements').select('*').order('created_at',{ascending:false});if(error)throw error;announcements=data||[];renderAnnouncements();}
+function announcementCard(a,manage=false){return `<article class="item"><h3>${esc(a.title)}</h3><p class="tiny muted">${fmtStamp(a.created_at)}</p><p style="white-space:pre-wrap">${esc(a.content)}</p>${manage?`<div class="actions"><button class="secondary small" onclick="editAnnouncement('${a.id}')">Edit</button><button class="danger small" onclick="deleteAnnouncement('${a.id}')">Hapus</button></div>`:''}</article>`;}
+function renderAnnouncements(){$('announcementsList').innerHTML=announcements.length?announcements.map(a=>announcementCard(a,isStaff())).join(''):'<div class="empty">Belum ada pengumuman.</div>';$('dashboardAnnouncements').innerHTML=announcements.slice(0,2).map(a=>announcementCard(a,false)).join('')||'<div class="empty">Belum ada pengumuman.</div>';}
+function resetAnnouncementForm(){$('announcementForm').reset();$('announcementId').value='';$('announcementFormTitle').textContent='Buat Pengumuman';}
+function editAnnouncement(id){const a=announcements.find(x=>x.id===id);if(!a)return;$('announcementId').value=a.id;$('announcementTitle').value=a.title;$('announcementContent').value=a.content;$('announcementFormTitle').textContent='Edit Pengumuman';navigate('announcements');$('announcementFormPanel').scrollIntoView({behavior:'smooth'});}
+async function saveAnnouncement(e){e.preventDefault();if(!isStaff())return;const id=$('announcementId').value;const payload={title:$('announcementTitle').value.trim(),content:$('announcementContent').value.trim()};let result=id?await sb.from('announcements').update({...payload,updated_at:new Date().toISOString()}).eq('id',id):await sb.from('announcements').insert({...payload,created_by:user.id});if(result.error){alert('Gagal menyimpan pengumuman: '+result.error.message);return;}resetAnnouncementForm();await loadAnnouncements();alert('Pengumuman berhasil disimpan.');}
+async function deleteAnnouncement(id){if(!isStaff()||!confirm('Hapus pengumuman ini?'))return;const {error}=await sb.from('announcements').delete().eq('id',id);if(error){alert('Gagal menghapus: '+error.message);return;}await loadAnnouncements();}
+async function renderProfile(){const p=profile;$('profileName').textContent=p.full_name||'-';const fields=[['Nama lengkap',p.full_name],['Peran',roleName(p.role)],['ID Peserta',p.participant_id],['Kelas',p.class_name],['Posisi',p.position],['Email akun',user.email]];$('profileDetails').innerHTML=fields.filter(x=>x[1]).map(x=>`<div class="item"><span class="muted tiny">${esc(x[0])}</span><div><b>${esc(x[1])}</b></div></div>`).join('');$('profileQr').innerHTML='';if(p.role==='peserta'&&p.participant_id)new QRCode($('profileQr'),{text:String(p.participant_id),width:120,height:120});else $('profileQr').innerHTML='<span class="muted tiny">QR khusus peserta</span>';}
+async function renderDashboard(){let stats='';if(profile.role==='peserta'){const {data}=await sb.from('attendance').select('id',{count:'exact',head:true}).eq('participant_id',profile.id);stats=`<div class="stat"><b>${data?.length||0}</b><span>Absensi tercatat</span></div><div class="stat"><b>${schedules.length}</b><span>Total jadwal</span></div>`;}else{stats=`<div class="stat"><b>${participants.length}</b><span>Jumlah peserta</span></div><div class="stat"><b>${schedules.length}</b><span>Total jadwal</span></div><div class="stat"><b>${announcements.length}</b><span>Pengumuman</span></div>`;}$('dashboardStats').innerHTML=stats;}
+async function loadParticipants(){if(!isStaff())return;const {data,error}=await sb.from('profiles').select('id,full_name,role,participant_id,class_name,position').eq('role','peserta').order('full_name');if(error){$('participantsList').textContent='Gagal memuat peserta: '+error.message;return;}participants=data||[];filterParticipants();await renderDashboard();}
+function filterParticipants(){const q=($('participantSearch')?.value||'').toLowerCase();const rows=participants.filter(p=>[p.full_name,p.participant_id,p.class_name,p.position].some(v=>String(v||'').toLowerCase().includes(q)));$('participantsList').innerHTML=rows.length?`<table><thead><tr><th>Nama</th><th>ID</th><th>Kelas</th><th>Posisi</th>${isAdmin()?'<th>Aksi</th>':''}</tr></thead><tbody>${rows.map(p=>`<tr><td>${esc(p.full_name)}</td><td>${esc(p.participant_id)}</td><td>${esc(p.class_name)}</td><td>${esc(p.position)}</td>${isAdmin()?`<td><button class="danger small" onclick="deleteParticipant('${p.id}','${esc(p.full_name)}')">Hapus</button></td>`:''}</tr>`).join('')}</tbody></table>`:'<div class="empty">Peserta tidak ditemukan.</div>';}
+async function deleteParticipant(id,name){if(!isAdmin()||!confirm(`Hapus akun peserta ${name}? Tindakan ini tidak dapat dibatalkan.`))return;const {data:sessionData}=await sb.auth.getSession();const token=sessionData.session?.access_token;if(!token){alert('Sesi login berakhir. Silakan masuk kembali.');return;}const response=await fetch(DEFAULT_URL+'/functions/v1/admin-delete-participant',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,'apikey':DEFAULT_KEY},body:JSON.stringify({participant_id:id,profile_id:id})});const result=await response.json().catch(()=>({}));if(!response.ok){alert('Gagal menghapus peserta: '+(result.error||result.message||response.status));return;}await loadParticipants();alert('Peserta berhasil dihapus.');}
+async function createSchedule(e){e.preventDefault();if(!isStaff())return;const payload={title:$('scheduleTitle').value.trim(),schedule_date:$('scheduleDate').value,start_time:$('scheduleStart').value,end_time:$('scheduleEnd').value,location:$('scheduleLocation').value.trim(),description:$('scheduleDescription').value.trim(),created_by:user.id};const {error}=await sb.from('schedules').insert(payload);if(error){alert('Gagal membuat jadwal: '+error.message);return;} $('scheduleForm').reset();await loadSchedules();await renderDashboard();alert('Jadwal berhasil dibuat.');}
+async function createAccount(e){e.preventDefault();if(!isAdmin())return;const role=$('accountRole').value;const body={role,full_name:$('accountName').value.trim(),password:$('accountPassword').value};if(role==='peserta'){body.class_name=$('accountClass').value;body.position=$('accountPosition').value;if(!body.class_name||!body.position){showMessage('accountMessage','Kelas dan posisi wajib dipilih.','error');return;}}else{body.email=$('accountEmail').value.trim();if(!body.email){showMessage('accountMessage','Email pelatih wajib diisi.','error');return;}}const {data,error}=await sb.functions.invoke('admin-create-user',{body});if(error){showMessage('accountMessage','Gagal membuat akun: '+error.message,'error');return;}const result=data||{};const accountId=result.participant_id||result.user?.email||body.email||'Akun berhasil dibuat';showMessage('accountMessage',(role==='peserta'?'Akun peserta berhasil dibuat. ID Peserta: ':'Akun pelatih berhasil dibuat: ')+accountId,'success');$('accountForm').reset();toggleAccountFields();}
+function toggleAccountFields(){const participant=$('accountRole').value==='peserta';$('participantFields').classList.toggle('hidden',!participant);$('coachEmailField').classList.toggle('hidden',participant);}
+async function loadMyAttendance(){if(profile.role!=='peserta')return;const [{data:att,error:aerr},{data:allSchedules,error:serr}]=await Promise.all([sb.from('attendance').select('schedule_id,created_at').eq('participant_id',profile.id),sb.from('schedules').select('*').order('schedule_date')]);if(aerr||serr){$('myAttendanceList').textContent='Gagal memuat rekap: '+(aerr||serr).message;return;}const attended=att||[];const attendedIds=new Set(attended.map(a=>a.schedule_id));const total=(allSchedules||[]).length;const present=attendedIds.size;const rate=total?Math.round(present/total*100):0;$('myAttendanceStats').innerHTML=`<div class="stat"><b>${present}</b><span>Jadwal dihadiri</span></div><div class="stat"><b>${Math.max(0,total-present)}</b><span>Jadwal belum dihadiri</span></div><div class="stat"><b>${rate}%</b><span>Persentase kehadiran</span></div>`;$('myAttendanceList').innerHTML=total?(allSchedules||[]).map(s=>{const hit=attendedIds.has(s.id);const record=attended.find(a=>a.schedule_id===s.id);return `<article class="item"><h3>${esc(s.title||s.name)}</h3><p>${fmtDate(s.schedule_date||s.date)} · ${scheduleTime(s)}</p><span class="pill ${hit?'green':'red'}">${hit?'Hadir':'Belum tercatat hadir'}</span>${record?`<p class="tiny muted">Dicatat: ${fmtStamp(record.created_at)}</p>`:''}</article>`}).join(''):'<div class="empty">Belum ada jadwal.</div>';}
+async function loadScanAttendance(){if(!isStaff())return;const id=$('scanSchedule').value;if(!id){$('scanAttendanceList').textContent='Belum ada jadwal.';return;}const {data,error}=await sb.from('attendance').select('participant_id,created_at,profiles:participant_id(full_name,participant_id,class_name)').eq('schedule_id',id).order('created_at',{ascending:false});if(error){$('scanAttendanceList').textContent='Gagal memuat daftar: '+error.message;return;}const rows=data||[];$('scanAttendanceList').innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>Nama</th><th>ID</th><th>Kelas</th><th>Waktu tercatat</th></tr></thead><tbody>${rows.map(a=>`<tr><td>${esc(a.profiles?.full_name||'-')}</td><td>${esc(a.profiles?.participant_id||'-')}</td><td>${esc(a.profiles?.class_name||'-')}</td><td>${fmtStamp(a.created_at)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada peserta hadir.</div>';}
+async function startScanner(){if(!isStaff())return;const scheduleId=$('scanSchedule').value;if(!scheduleId){showMessage('scanMessage','Buat atau pilih jadwal terlebih dahulu.','error');return;}await stopScanner();scanner=new Html5Qrcode('reader');try{await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:230,height:230}},onQrDecoded);showMessage('scanMessage','Kamera aktif. Arahkan QR peserta ke kamera.','success');}catch(err){showMessage('scanMessage','Tidak dapat membuka kamera: '+err,'error');}}
+async function stopScanner(){if(scanner){try{if(scanner.isScanning)await scanner.stop();await scanner.clear();}catch(e){}scanner=null;}}
+let lastScanned='',lastScanAt=0;
+async function onQrDecoded(decoded){const id=String(decoded).trim();if(id===lastScanned&&Date.now()-lastScanAt<4000)return;lastScanned=id;lastScanAt=Date.now();const {data:p,error}=await sb.from('profiles').select('id,full_name,participant_id,role').eq('participant_id',id).eq('role','peserta').maybeSingle();if(error||!p){showMessage('scanMessage','ID peserta tidak ditemukan: '+id,'error');return;}const scheduleId=$('scanSchedule').value;const {error:insertError}=await sb.from('attendance').insert({schedule_id:scheduleId,participant_id:p.id,recorded_by:user.id});if(insertError){showMessage('scanMessage',insertError.code==='23505'?'Peserta ini sudah tercatat hadir pada jadwal tersebut.':'Gagal mencatat kehadiran: '+insertError.message,'error');}else{showMessage('scanMessage','Berhasil! '+p.full_name+' ('+p.participant_id+') tercatat HADIR.','success');}await loadScanAttendance();}
+async function loadScheduleRecap(){if(!isStaff())return;const id=$('recapSchedule').value;if(!id){$('scheduleRecap').textContent='Belum ada jadwal.';return;}const schedule=schedules.find(s=>s.id===id);const [{data:att,error:aerr},{data:all,error:perr}]=await Promise.all([sb.from('attendance').select('participant_id,created_at').eq('schedule_id',id),sb.from('profiles').select('id,full_name,participant_id,class_name,position').eq('role','peserta').order('full_name')]);if(aerr||perr){$('scheduleRecap').textContent='Gagal memuat rekap: '+(aerr||perr).message;return;}const attended=new Map((att||[]).map(a=>[a.participant_id,a]));const present=attended.size;const total=(all||[]).length;const absent=Math.max(0,total-present);$('scheduleRecap').innerHTML=`<h3>${esc(schedule?.title||'Jadwal')}</h3><p>${fmtDate(schedule?.schedule_date)} · ${scheduleTime(schedule||{})}</p><div class="grid"><div class="stat"><b>${present}</b><span>Hadir</span></div><div class="stat"><b>${absent}</b><span>Belum hadir</span></div><div class="stat"><b>${total?Math.round(present/total*100):0}%</b><span>Persentase hadir</span></div></div><div class="table-wrap"><table><thead><tr><th>Peserta</th><th>ID</th><th>Kelas</th><th>Status</th></tr></thead><tbody>${(all||[]).map(p=>`<tr><td>${esc(p.full_name)}</td><td>${esc(p.participant_id)}</td><td>${esc(p.class_name)}</td><td><span class="pill ${attended.has(p.id)?'green':'red'}">${attended.has(p.id)?'Hadir':'Belum hadir'}</span></td></tr>`).join('')}</tbody></table></div>`;}
+async function exportParticipantCards(){if(!isAdmin())return;if(!participants.length)await loadParticipants();if(!window.jspdf){alert('Library PDF belum termuat. Muat ulang halaman dan coba lagi.');return;}const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});const cardW=91,cardH=65,startX=10,startY=10,gapX=8,gapY=4;for(let i=0;i<participants.length;i++){const p=participants[i];const page=Math.floor(i/8),slot=i%8;if(page>0&&slot===0)doc.addPage();const x=startX+(slot%2)*(cardW+gapX),y=startY+Math.floor(slot/2)*(cardH+gapY);doc.setDrawColor(15,118,110);doc.roundedRect(x,y,cardW,cardH,3,3);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('MTsN 1 MURUNG RAYA',x+5,y+8);doc.setFontSize(8);doc.setFont('helvetica','normal');doc.text('KARTU PESERTA SELEKSI FUTSAL',x+5,y+14);doc.setFontSize(10);doc.setFont('helvetica','bold');doc.text(String(p.full_name||'-').slice(0,32),x+5,y+25);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('ID: '+(p.participant_id||'-'),x+5,y+32);doc.text('Kelas: '+(p.class_name||'-'),x+5,y+38);doc.text('Posisi: '+(p.position||'-'),x+5,y+44);const qr=document.createElement('div');new QRCode(qr,{text:String(p.participant_id||p.id),width:100,height:100});const canvas=qr.querySelector('canvas');if(canvas)doc.addImage(canvas.toDataURL('image/png'),'PNG',x+cardW-30,y+17,24,24);}doc.save('Kartu-Peserta-Futsal-MTsN1-Murung-Raya.pdf');}
+$('loginForm').addEventListener('submit',login);
+$('scheduleForm').addEventListener('submit',createSchedule);
+$('announcementForm').addEventListener('submit',saveAnnouncement);
+$('accountForm').addEventListener('submit',createAccount);
+$('accountRole').addEventListener('change',toggleAccountFields);
+$('scanSchedule').addEventListener('change',()=>{currentScanSchedule=$('scanSchedule').value;loadScanAttendance();});
+$('recapSchedule').addEventListener('change',loadScheduleRecap);
+(async()=>{const {data}=await sb.auth.getSession();if(data.session){user=data.session.user;try{await loadProfile();await startApp();}catch(e){console.error(e);await sb.auth.signOut();}}})();
 </script>
 </body>
 </html>
