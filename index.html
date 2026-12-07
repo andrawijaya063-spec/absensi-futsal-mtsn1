@@ -43,7 +43,14 @@
 'use strict';
 const DEFAULT_URL='https://kbgrigjyrxzfmbcmbpes.supabase.co';
 const DEFAULT_KEY='sb_publishable_OMDGyBsuyzcJ60DP0EjB8Q_VmWMgC9H';
-const sb=window.supabase.createClient(DEFAULT_URL,DEFAULT_KEY);
+const sb = window.supabase.createClient(DEFAULT_URL, DEFAULT_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+    storage: window.localStorage
+  }
+});
 let user=null,profile=null,schedules=[],participants=[],announcements=[],scanner=null,currentPage='dashboard',lastScanned='',lastScanAt=0;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
