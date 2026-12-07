@@ -131,7 +131,7 @@ tbody tr:last-child td{border-bottom:0}
 <section class="page hidden" id="page-selection"><div class="page-head"><h2>Tahap Seleksi</h2></div>
 <div id="selectionStageFormPanel" class="panel"><h3>Buat Tahap Seleksi</h3><form id="selectionStageForm"><div class="grid"><div class="field"><label>Nomor Tahap</label><input id="selectionStageNumber" type="number" min="1" step="1" required placeholder="1"></div><div class="field"><label>Nama Tahap</label><input id="selectionStageTitle" required maxlength="120" placeholder="Contoh: Seleksi Tahap 1"></div></div><div class="field"><label>Keterangan Tahap (opsional)</label><textarea id="selectionStageDescription" placeholder="Contoh: Tes fisik dan teknik dasar"></textarea></div><button type="submit">Simpan Tahap Seleksi</button></form><div id="selectionStageMessage" class="notice hidden"></div></div>
 <div class="panel"><h3>Daftar Tahap Seleksi</h3><div id="selectionStagesList" class="list">Memuat tahap seleksi...</div></div>
-<div class="panel"><h3>Scan QR untuk Penilaian Seleksi</h3><div class="field"><label>Pilih Tahap Seleksi</label><select id="selectionStageSelect"><option value="">Memuat tahap...</option></select></div><div class="actions"><button type="button" onclick="startSelectionScanner()">Mulai Kamera Seleksi</button><button type="button" class="secondary" onclick="stopSelectionScanner()">Hentikan Kamera</button></div><div id="selectionReader"></div><div id="selectionScanMessage" class="notice hidden"></div><div id="selectionCurrentPanel" class="selection-current hidden"><h3>Peserta Terpindai</h3><div id="selectionCurrentParticipant"></div><form id="selectionResultForm"><div class="field"><label>Hasil Seleksi</label><select id="selectionResultStatus" required><option value="">Pilih hasil</option><option value="LOLOS">LOLOS</option><option value="TIDAK LOLOS">TIDAK LOLOS</option><option value="MENGULANG">MENGULANG</option></select></div><div class="field"><label>Keterangan / Catatan Pelatih</label><textarea id="selectionResultNotes" placeholder="Tuliskan hasil pengamatan atau alasan penilaian..."></textarea></div><div class="actions"><button type="submit">Simpan Hasil Seleksi</button><button type="button" class="secondary" onclick="clearSelectionCurrent()">Batal</button></div></form></div></div>
+<div class="panel"><h3>Scan QR untuk Penilaian Seleksi</h3><div class="field"><label>Pilih Tahap Seleksi</label><select id="selectionStageSelect"><option value="">Memuat tahap...</option></select></div><div class="field"><label>Pilih Status Penilaian Sebelum Scan</label><div class="actions selection-status-options"><button type="button" id="selectionStatusLOLOS" class="status-lolos" onclick="setSelectionStatus('LOLOS')">✓ LOLOS</button><button type="button" id="selectionStatusMENGULANG" class="status-mengulang" onclick="setSelectionStatus('MENGULANG')">↻ MENGULANG</button><button type="button" id="selectionStatusTIDAK" class="status-tidak" onclick="setSelectionStatus('TIDAK LOLOS')">✕ TIDAK LOLOS</button></div><div id="selectionActiveStatus" class="selection-current">Pilih salah satu status di atas sebelum memulai scan.</div></div><div class="field"><label>Catatan Penilaian (opsional)</label><textarea id="selectionResultNotes" placeholder="Catatan ini akan disimpan untuk peserta yang dipindai berikutnya..."></textarea><p class="tiny muted">Catatan akan dikosongkan setelah satu peserta berhasil dinilai.</p></div><div class="actions"><button type="button" onclick="startSelectionScanner()">Mulai Kamera Seleksi</button><button type="button" class="secondary" onclick="stopSelectionScanner()">Hentikan Kamera</button></div><div id="selectionReader"></div><div id="selectionScanMessage" class="notice hidden"></div><div id="selectionCurrentPanel" class="selection-current hidden"><h3>Peserta Terakhir Dipindai</h3><div id="selectionCurrentParticipant"></div></div></div>
 <div class="panel"><div class="row"><div style="flex:1"><h3>Rekap Hasil Tahap</h3><p class="tiny muted">Menampilkan hasil terbaru peserta pada tahap yang dipilih. Scan ulang akan memperbarui status terbaru dan tetap menyimpan riwayat.</p></div><button type="button" class="secondary" onclick="loadSelectionResults()">Muat Ulang</button></div><div id="selectionResultsList">Pilih tahap seleksi untuk melihat hasil.</div></div></section>
 <section class="page hidden" id="page-recap"><div class="page-head"><h2>Rekapan Kehadiran Peserta</h2></div><div class="panel"><div class="field"><label>Pilih Jadwal</label><select id="recapSchedule"></select></div><div id="scheduleRecap">Pilih jadwal untuk melihat rekap.</div></div></section>
 <section class="page hidden" id="page-accounts"><div class="page-head"><h2>Manajemen Akun</h2></div><div class="panel"><h3>Buat Akun Peserta atau Pelatih</h3><form id="accountForm"><div class="field"><label>Jenis Akun</label><select id="accountRole"><option value="peserta">Peserta</option><option value="pelatih">Pelatih</option></select></div><div class="field"><label>Nama Lengkap</label><input id="accountName" required></div><div id="participantFields"><div class="field"><label>Kelas</label><select id="accountClass"><option value="">Pilih kelas</option><optgroup label="Kelas 7"><option>7A</option><option>7B</option><option>7C</option><option>7D</option><option>7E</option><option>7F</option><option>7G</option><option>7H</option></optgroup><optgroup label="Kelas 8"><option>8A</option><option>8B</option><option>8C</option><option>8D</option><option>8E</option><option>8F</option><option>8G</option></optgroup><optgroup label="Kelas 9"><option>9A</option><option>9B</option><option>9C</option><option>9D</option><option>9E</option><option>9F</option><option>9G</option></optgroup></select></div><div class="field"><label>Posisi</label><select id="accountPosition"><option value="">Pilih posisi</option><option>FLANK</option><option>ANCHOR</option><option>PIVOT</option><option>KIPER</option></select></div></div><div id="coachEmailField" class="field hidden"><label>Email Pelatih</label><input id="accountEmail" type="email"></div><div class="field"><label>Password Awal</label><input id="accountPassword" type="password" minlength="6" required></div><button type="submit">Buat Akun</button></form><div id="accountMessage" class="notice hidden"></div></div></section>
@@ -142,7 +142,7 @@ tbody tr:last-child td{border-bottom:0}
 const DEFAULT_URL='https://kbgrigjyrxzfmbcmbpes.supabase.co';
 const DEFAULT_KEY='sb_publishable_OMDGyBsuyzcJ60DP0EjB8Q_VmWMgC9H';
 const sb=window.supabase.createClient(DEFAULT_URL,DEFAULT_KEY);
-let user=null,profile=null,schedules=[],participants=[],announcements=[],scanner=null,selectionScanner=null,currentPage='dashboard',lastScanned='',lastScanAt=0,selectionLastScanned='',selectionLastScanAt=0,selectionCurrentParticipant=null,selectionStages=[];
+let user=null,profile=null,schedules=[],participants=[],announcements=[],scanner=null,selectionScanner=null,currentPage='dashboard',lastScanned='',lastScanAt=0,selectionLastScanned='',selectionLastScanAt=0,selectionCurrentParticipant=null,selectionStages=[],selectionActiveStatus='';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isStaff=()=>['admin','pelatih'].includes(profile?.role);
@@ -207,30 +207,48 @@ async function loadSelectionStages(){
   $('selectionStagesList').innerHTML=selectionStages.length?selectionStages.map(st=>`<article class="item"><h3>Tahap ${esc(st.sort_order)} — ${esc(st.name)}</h3>${st.description?`<p>${esc(st.description)}</p>`:''}</article>`).join(''):'<div class="empty">Belum ada tahap seleksi. Buat tahap pertama melalui formulir di atas.</div>';
   await loadSelectionResults();
 }
+function setSelectionStatus(status){
+  if(!['LOLOS','TIDAK LOLOS','MENGULANG'].includes(status))return;
+  selectionActiveStatus=status;
+  const labels={LOLOS:'✓ STATUS AKTIF: LOLOS',MENGULANG:'↻ STATUS AKTIF: MENGULANG', 'TIDAK LOLOS':'✕ STATUS AKTIF: TIDAK LOLOS'};
+  $('selectionActiveStatus').textContent=labels[status]+' — setiap peserta yang dipindai akan otomatis mendapat status ini.';
+  $('selectionActiveStatus').className='selection-current '+(status==='LOLOS'?'status-lolos':status==='MENGULANG'?'status-mengulang':'status-tidak');
+  ['LOLOS','MENGULANG','TIDAK'].forEach(k=>{const b=$('selectionStatus'+k);if(b)b.style.outline=(k===status.replace(' LOLOS',''))?'3px solid #0f766e':'none';});
+}
 async function startSelectionScanner(){
   if(!isStaff())return;
   if(!$('selectionStageSelect').value){showMessage('selectionScanMessage','Buat atau pilih tahap seleksi terlebih dahulu.','error');return;}
+  if(!selectionActiveStatus){showMessage('selectionScanMessage','Pilih status LOLOS, MENGULANG, atau TIDAK LOLOS terlebih dahulu.','error');return;}
   if(!window.Html5Qrcode){showMessage('selectionScanMessage','Library pemindai QR belum termuat. Muat ulang halaman.','error');return;}
   await stopSelectionScanner();selectionScanner=new Html5Qrcode('selectionReader');
-  try{await selectionScanner.start({facingMode:'environment'},{fps:10,qrbox:{width:230,height:230}},onSelectionQrDecoded);showMessage('selectionScanMessage','Kamera seleksi aktif. Arahkan QR peserta ke kamera.','success');}
+  try{await selectionScanner.start({facingMode:'environment'},{fps:10,qrbox:{width:230,height:230}},onSelectionQrDecoded);showMessage('selectionScanMessage','Kamera seleksi aktif. Status '+selectionActiveStatus+' sedang dipilih. Arahkan QR peserta ke kamera.','success');}
   catch(err){selectionScanner=null;showMessage('selectionScanMessage','Tidak dapat membuka kamera. Pastikan memakai HTTPS dan izinkan akses kamera. '+err,'error');}
 }
 async function stopSelectionScanner(){if(selectionScanner){const old=selectionScanner;selectionScanner=null;try{if(old.isScanning)await old.stop();await old.clear();}catch(e){console.warn(e);}}}
 async function onSelectionQrDecoded(decoded){
   const id=String(decoded).trim(),now=Date.now();if(!id||(id===selectionLastScanned&&now-selectionLastScanAt<3500))return;selectionLastScanned=id;selectionLastScanAt=now;
+  const stageId=$('selectionStageSelect').value,status=selectionActiveStatus;
+  if(!stageId||!status){showMessage('selectionScanMessage','Pilih tahap dan status penilaian terlebih dahulu.','error');return;}
   const{data:p,error}=await sb.from('profiles').select('id,full_name,participant_id,class_name,position,role').eq('participant_id',id).eq('role','peserta').maybeSingle();
   if(error||!p){showMessage('selectionScanMessage','ID peserta tidak ditemukan: '+id,'error');return;}
-  selectionCurrentParticipant=p;$('selectionCurrentParticipant').innerHTML=`<div class="profile-grid"><div class="profile-field"><small>Nama peserta</small><b>${esc(p.full_name)}</b></div><div class="profile-field"><small>ID peserta</small><b>${esc(p.participant_id)}</b></div><div class="profile-field"><small>Kelas</small><b>${esc(p.class_name||'-')}</b></div><div class="profile-field"><small>Posisi</small><b>${esc(p.position||'-')}</b></div></div>`;
-  $('selectionResultForm').reset();$('selectionCurrentPanel').classList.remove('hidden');$('selectionResultStatus').focus();showMessage('selectionScanMessage','Peserta ditemukan. Silakan tentukan hasil seleksi dan isi keterangan.','success');
-}
-function clearSelectionCurrent(){selectionCurrentParticipant=null;$('selectionCurrentPanel').classList.add('hidden');$('selectionResultForm').reset();}
-async function saveSelectionResult(e){
-  e.preventDefault();if(!isStaff())return;
-  const stageId=$('selectionStageSelect').value,p=selectionCurrentParticipant,status=$('selectionResultStatus').value,notes=$('selectionResultNotes').value.trim();
-  if(!stageId||!p||!['LOLOS','TIDAK LOLOS','MENGULANG'].includes(status)){showMessage('selectionScanMessage','Pilih tahap, scan peserta, dan tentukan hasil seleksi.','error');return;}
-  const{error}=await sb.from('selection_results').insert({stage_id:stageId,participant_id:p.id,status,note:notes||null,scanned_by:user.id});
-  if(error){showMessage('selectionScanMessage','Gagal menyimpan hasil seleksi: '+error.message,'error');return;}
-  showMessage('selectionScanMessage',`Hasil ${status} untuk ${p.full_name} berhasil disimpan. Riwayat penilaian sebelumnya tetap tersimpan.`,'success');clearSelectionCurrent();await loadSelectionResults();
+  // Peserta yang sudah berstatus LOLOS pada tahap ini tidak boleh dinilai atau dipindai ulang.
+  const{data:previous,error:previousError}=await sb.from('selection_results').select('status,created_at').eq('stage_id',stageId).eq('participant_id',p.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
+  if(previousError){showMessage('selectionScanMessage','Gagal memeriksa hasil penilaian sebelumnya: '+previousError.message,'error');return;}
+  if(previous?.status==='LOLOS'){
+    const stage=selectionStages.find(x=>x.id===stageId);
+    showMessage('selectionScanMessage',`DITOLAK: ${p.full_name} telah LOLOS di Tahap ${stage?.sort_order||''} — ${stage?.name||'ini'}. QR peserta ini tidak dapat dinilai ulang pada tahap tersebut.`,'error');
+    $('selectionCurrentParticipant').innerHTML=`<div class="profile-grid"><div class="profile-field"><small>Nama peserta</small><b>${esc(p.full_name)}</b></div><div class="profile-field"><small>Status</small><b>${selectionStatusPill('LOLOS')}</b></div><div class="profile-field"><small>Keterangan</small><b>Peserta ini telah lolos di tahap ini.</b></div></div>`;
+    $('selectionCurrentPanel').classList.remove('hidden');
+    return;
+  }
+  const notes=$('selectionResultNotes').value.trim();
+  const{error:insertError}=await sb.from('selection_results').insert({stage_id:stageId,participant_id:p.id,status,note:notes||null,scanned_by:user.id});
+  if(insertError){showMessage('selectionScanMessage','Gagal menyimpan hasil seleksi: '+insertError.message,'error');return;}
+  selectionCurrentParticipant=p;
+  $('selectionCurrentParticipant').innerHTML=`<div class="profile-grid"><div class="profile-field"><small>Nama peserta</small><b>${esc(p.full_name)}</b></div><div class="profile-field"><small>ID peserta</small><b>${esc(p.participant_id)}</b></div><div class="profile-field"><small>Kelas</small><b>${esc(p.class_name||'-')}</b></div><div class="profile-field"><small>Hasil tersimpan</small><b>${selectionStatusPill(status)}</b></div><div class="profile-field"><small>Catatan</small><b>${esc(notes||'Tidak ada catatan')}</b></div></div>`;
+  $('selectionCurrentPanel').classList.remove('hidden');$('selectionResultNotes').value='';
+  showMessage('selectionScanMessage',`Berhasil! ${p.full_name} otomatis tercatat ${status}. Riwayat penilaian sebelumnya tetap tersimpan.`,'success');
+  await loadSelectionResults();
 }
 async function loadSelectionResults(){
   if(!isStaff())return;const stageId=$('selectionStageSelect').value;
@@ -402,7 +420,7 @@ async function exportParticipantCards(){
   });
   doc.save('Kartu-Peserta-Futsal-MTsN1-Murung-Raya.pdf');
 }
-$('loginForm').addEventListener('submit',login);$('scheduleForm').addEventListener('submit',createSchedule);$('scheduleStart').addEventListener('change',updateScheduleEndMinimum);$('scheduleEnd').addEventListener('change',()=>validateScheduleTime(true));$('announcementForm').addEventListener('submit',saveAnnouncement);$('accountForm').addEventListener('submit',createAccount);$('changePasswordForm').addEventListener('submit',changeOwnPassword);$('accountRole').addEventListener('change',toggleAccountFields);$('scanSchedule').addEventListener('change',loadScanAttendance);$('recapSchedule').addEventListener('change',loadScheduleRecap);$('selectionStageForm').addEventListener('submit',createSelectionStage);$('selectionStageSelect').addEventListener('change',loadSelectionResults);$('selectionResultForm').addEventListener('submit',saveSelectionResult);toggleAccountFields();
+$('loginForm').addEventListener('submit',login);$('scheduleForm').addEventListener('submit',createSchedule);$('scheduleStart').addEventListener('change',updateScheduleEndMinimum);$('scheduleEnd').addEventListener('change',()=>validateScheduleTime(true));$('announcementForm').addEventListener('submit',saveAnnouncement);$('accountForm').addEventListener('submit',createAccount);$('changePasswordForm').addEventListener('submit',changeOwnPassword);$('accountRole').addEventListener('change',toggleAccountFields);$('scanSchedule').addEventListener('change',loadScanAttendance);$('recapSchedule').addEventListener('change',loadScheduleRecap);$('selectionStageForm').addEventListener('submit',createSelectionStage);$('selectionStageSelect').addEventListener('change',loadSelectionResults);toggleAccountFields();
 (async()=>{const{data,error}=await sb.auth.getSession();if(error){console.warn(error);return;}if(data.session){user=data.session.user;try{await loadProfile();await startApp();}catch(e){console.error(e);await sb.auth.signOut();user=null;profile=null;}}})();
 </script>
 </body>
