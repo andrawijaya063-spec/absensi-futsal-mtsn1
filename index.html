@@ -164,7 +164,7 @@ async function login(e){e.preventDefault();hideMessage('loginMessage');const ide
 async function logout(){await stopScanner();await stopSelectionScanner();await sb.auth.signOut();user=null;profile=null;schedules=[];participants=[];announcements=[];$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');$('loginForm').reset();}
 async function startApp(){$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('sideName').textContent=profile.full_name||user.email;$('sideRole').textContent=roleName(profile.role);$('rolePill').textContent=roleName(profile.role);$('welcomeTitle').textContent='Selamat datang, '+(profile.full_name||'Pengguna');$('welcomeText').textContent=profile.role==='peserta'?'Pantau jadwal seleksi, pengumuman, dan kehadiran Anda.':'Kelola jadwal, peserta, dan absensi kegiatan futsal.';$('scheduleFormPanel').classList.toggle('hidden',!isStaff());$('announcementFormPanel').classList.toggle('hidden',!isStaff());$('pdfButton').classList.toggle('hidden',!isAdmin());$('changePasswordPanel').classList.toggle('hidden',profile.role!=='peserta');$('mySelectionResultsPanel').classList.toggle('hidden',profile.role!=='peserta');buildNavigation();await Promise.all([loadSchedules(),loadAnnouncements()]);if(isStaff())await loadParticipants();await renderProfile();await renderDashboard();navigate('dashboard');}
 function scheduleTime(s){return`${esc(String(s?.start_time||'').slice(0,5)||'--:--')}–${esc(String(s?.end_time||'').slice(0,5)||'--:--')} WIB`;}
-function scheduleCard(s){return`<article class="item"><h3>${esc(s.title||s.name||'Jadwal')}</h3><p>📅 ${fmtDate(s.schedule_date||s.date)} · ${scheduleTime(s)}</p><p>📍 ${esc(s.location||'-')}</p>${s.description?`<p class="muted">${esc(s.description)}</p>`:''}</article>`;}
+function scheduleCard(s){return`<article class="item"><div class="row" style="align-items:flex-start;justify-content:space-between;gap:12px"><div style="flex:1"><h3>${esc(s.title||s.name||'Jadwal')}</h3><p>📅 ${fmtDate(s.schedule_date||s.date)} · ${scheduleTime(s)}</p><p>📍 ${esc(s.location||'-')}</p>${s.description?`<p class="muted">${esc(s.description)}</p>`:''}</div>${isStaff()?`<button type="button" class="danger small" onclick="deleteSchedule('${s.id}')">Hapus Jadwal</button>`:''}</div></article>`;}
 async function loadSchedules(){const{data,error}=await sb.from('schedules').select('*').order('schedule_date',{ascending:true}).order('start_time',{ascending:true});if(error)throw error;schedules=data||[];renderSchedules();fillScheduleSelectors();}
 function renderSchedules(){const html=schedules.length?schedules.map(scheduleCard).join(''):'<div class="empty">Belum ada jadwal.</div>';$('schedulesList').innerHTML=html;$('dashboardSchedules').innerHTML=schedules.slice(0,3).map(scheduleCard).join('')||'<div class="empty">Belum ada jadwal terdekat.</div>';}
 function fillScheduleSelectors(){const oldScan=$('scanSchedule').value,oldRecap=$('recapSchedule').value;const opts=schedules.map(s=>`<option value="${esc(s.id)}">${esc(s.title||s.name||'Jadwal')} — ${fmtDate(s.schedule_date||s.date)}</option>`).join('');$('scanSchedule').innerHTML=opts||'<option value="">Belum ada jadwal</option>';$('recapSchedule').innerHTML=opts||'<option value="">Belum ada jadwal</option>';if(oldScan&&schedules.some(s=>s.id===oldScan))$('scanSchedule').value=oldScan;if(oldRecap&&schedules.some(s=>s.id===oldRecap))$('recapSchedule').value=oldRecap;}
@@ -204,8 +204,34 @@ async function loadSelectionStages(){
   selectionStages=data||[];
   $('selectionStageSelect').innerHTML=selectionStages.length?selectionStages.map(st=>`<option value="${esc(st.id)}">Tahap ${esc(st.sort_order)} — ${esc(st.name)}</option>`).join(''):'<option value="">Belum ada tahap seleksi</option>';
   if(old&&selectionStages.some(st=>st.id===old))$('selectionStageSelect').value=old;
-  $('selectionStagesList').innerHTML=selectionStages.length?selectionStages.map(st=>`<article class="item"><h3>Tahap ${esc(st.sort_order)} — ${esc(st.name)}</h3>${st.description?`<p>${esc(st.description)}</p>`:''}</article>`).join(''):'<div class="empty">Belum ada tahap seleksi. Buat tahap pertama melalui formulir di atas.</div>';
+  $('selectionStagesList').innerHTML=selectionStages.length?selectionStages.map(st=>`<article class="item"><div class="row" style="align-items:flex-start;justify-content:space-between;gap:12px"><div style="flex:1"><h3>Tahap ${esc(st.sort_order)} — ${esc(st.name)}</h3>${st.description?`<p>${esc(st.description)}</p>`:''}</div>${isStaff()?`<button type="button" class="danger small" onclick="deleteSelectionStage('${st.id}')">Hapus Tahap</button>`:''}</div></article>`).join(''):'<div class="empty">Belum ada tahap seleksi. Buat tahap pertama melalui formulir di atas.</div>';
   await loadSelectionResults();
+}
+async function deleteSchedule(id){
+  if(!isStaff())return;
+  const s=schedules.find(x=>x.id===id);if(!s)return;
+  const title=s.title||s.name||'Jadwal ini';
+  if(!confirm(`HAPUS JADWAL?\n\n${title}\n\nSemua data absensi peserta pada jadwal ini juga akan dihapus. Tindakan ini tidak dapat dibatalkan.`))return;
+  const attendanceDelete=await sb.from('attendance').delete().eq('schedule_id',id);
+  if(attendanceDelete.error){alert('Gagal menghapus data absensi: '+attendanceDelete.error.message);return;}
+  const scheduleDelete=await sb.from('schedules').delete().eq('id',id);
+  if(scheduleDelete.error){alert('Data absensi terkait sudah dihapus, tetapi jadwal gagal dihapus: '+scheduleDelete.error.message+'\nHubungi admin sistem untuk memeriksa izin database.');await loadSchedules();return;}
+  if($('scanSchedule').value===id){await stopScanner();}
+  await loadSchedules();await loadParticipants();await renderDashboard();
+  if(currentPage==='recap')await loadScheduleRecap();
+  alert('Jadwal dan seluruh data absensi terkait berhasil dihapus. Tampilan data telah diperbarui.');
+}
+async function deleteSelectionStage(id){
+  if(!isStaff())return;
+  const st=selectionStages.find(x=>x.id===id);if(!st)return;
+  if(!confirm(`HAPUS TAHAP SELEKSI?\n\nTahap ${st.sort_order} — ${st.name}\n\nSemua hasil penilaian dan riwayat scan peserta pada tahap ini juga akan dihapus. Tindakan ini tidak dapat dibatalkan.`))return;
+  const resultsDelete=await sb.from('selection_results').delete().eq('stage_id',id);
+  if(resultsDelete.error){alert('Gagal menghapus hasil/riwayat penilaian: '+resultsDelete.error.message);return;}
+  const stageDelete=await sb.from('selection_stages').delete().eq('id',id);
+  if(stageDelete.error){alert('Riwayat hasil terkait sudah dihapus, tetapi tahap gagal dihapus: '+stageDelete.error.message+'\nPeriksa izin database.');return;}
+  if($('selectionStageSelect').value===id){await stopSelectionScanner();selectionActiveStatus='';}
+  await loadSelectionStages();
+  alert('Tahap seleksi dan seluruh hasil serta riwayat penilaiannya berhasil dihapus. Tampilan data telah diperbarui.');
 }
 function setSelectionStatus(status){
   if(!['LOLOS','TIDAK LOLOS','MENGULANG'].includes(status))return;
