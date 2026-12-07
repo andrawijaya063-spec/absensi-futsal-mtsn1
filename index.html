@@ -98,7 +98,81 @@ async function startScanner(){if(!isStaff())return;const scheduleId=$('scanSched
 async function stopScanner(){if(scanner){const old=scanner;scanner=null;try{if(old.isScanning)await old.stop();await old.clear();}catch(e){console.warn(e);}}}
 async function onQrDecoded(decoded){const id=String(decoded).trim();if(!id||id===lastScanned&&Date.now()-lastScanAt<4000)return;lastScanned=id;lastScanAt=Date.now();const{data:p,error}=await sb.from('profiles').select('id,full_name,participant_id,role').eq('participant_id',id).eq('role','peserta').maybeSingle();if(error||!p){showMessage('scanMessage','ID peserta tidak ditemukan: '+id,'error');return;}const scheduleId=$('scanSchedule').value;if(!scheduleId){showMessage('scanMessage','Pilih jadwal terlebih dahulu.','error');return;}const{error:insertError}=await sb.from('attendance').insert({schedule_id:scheduleId,participant_id:p.id,recorded_by:user.id});if(insertError){showMessage('scanMessage',insertError.code==='23505'?'Peserta ini sudah tercatat hadir pada jadwal tersebut.':'Gagal mencatat kehadiran: '+insertError.message,'error');}else{showMessage('scanMessage','Berhasil! '+p.full_name+' ('+p.participant_id+') tercatat HADIR.','success');}await loadScanAttendance();}
 async function loadScheduleRecap(){if(!isStaff())return;const id=$('recapSchedule').value;if(!id){$('scheduleRecap').textContent='Belum ada jadwal.';return;}const schedule=schedules.find(s=>s.id===id);const[{data:att,error:aerr},{data:all,error:perr}]=await Promise.all([sb.from('attendance').select('participant_id').eq('schedule_id',id),sb.from('profiles').select('id,full_name,participant_id,class_name,position').eq('role','peserta').order('full_name')]);if(aerr||perr){$('scheduleRecap').textContent='Gagal memuat rekap: '+(aerr||perr).message;return;}const attended=new Map((att||[]).map(a=>[a.participant_id,a])),present=attended.size,total=(all||[]).length,absent=Math.max(0,total-present);$('scheduleRecap').innerHTML=`<h3>${esc(schedule?.title||'Jadwal')}</h3><p>${fmtDate(schedule?.schedule_date)} · ${scheduleTime(schedule||{})}</p><div class="grid"><div class="stat"><b>${present}</b><span>Hadir</span></div><div class="stat"><b>${absent}</b><span>Belum hadir</span></div><div class="stat"><b>${total?Math.round(present/total*100):0}%</b><span>Persentase hadir</span></div></div><div class="table-wrap"><table><thead><tr><th>Peserta</th><th>ID</th><th>Kelas</th><th>Status</th></tr></thead><tbody>${(all||[]).map(p=>{const record=attended.get(p.id);return`<tr><td>${esc(p.full_name)}</td><td>${esc(p.participant_id)}</td><td>${esc(p.class_name)}</td><td><span class="pill ${record?'green':'red'}">${record?'Hadir':'Belum hadir'}</span></td></tr>`}).join('')}</tbody></table></div>`;}
-async function exportParticipantCards(){if(!isAdmin())return;if(!participants.length)await loadParticipants();if(!participants.length){alert('Belum ada data peserta untuk dicetak.');return;}if(!window.jspdf||!window.QRCode){alert('Library PDF/QR belum termuat. Muat ulang halaman dan coba lagi.');return;}const{jsPDF}=window.jspdf,doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'}),cardW=91,cardH=65,startX=10,startY=10,gapX=8,gapY=4;for(let i=0;i<participants.length;i++){const p=participants[i],page=Math.floor(i/8),slot=i%8;if(page>0&&slot===0)doc.addPage();const x=startX+(slot%2)*(cardW+gapX),y=startY+Math.floor(slot/2)*(cardH+gapY);doc.setDrawColor(15,118,110);doc.roundedRect(x,y,cardW,cardH,3,3);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('MTsN 1 MURUNG RAYA',x+5,y+8);doc.setFontSize(8);doc.setFont('helvetica','normal');doc.text('KARTU PESERTA SELEKSI FUTSAL',x+5,y+14);doc.setFontSize(10);doc.setFont('helvetica','bold');doc.text(String(p.full_name||'-').slice(0,32),x+5,y+25);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('ID: '+(p.participant_id||'-'),x+5,y+32);doc.text('Kelas: '+(p.class_name||'-'),x+5,y+38);doc.text('Posisi: '+(p.position||'-'),x+5,y+44);const qr=document.createElement('div');new QRCode(qr,{text:String(p.participant_id||p.id),width:120,height:120});const canvas=qr.querySelector('canvas');if(canvas)doc.addImage(canvas.toDataURL('image/png'),'PNG',x+cardW-30,y+17,24,24);}doc.save('Kartu-Peserta-Futsal-MTsN1-Murung-Raya.pdf');}
+async function exportParticipantCards(){
+  if(!isAdmin())return;
+  if(!participants.length)await loadParticipants();
+  if(!participants.length){alert('Belum ada data peserta untuk dicetak.');return;}
+  if(!window.jspdf||!window.QRCode){alert('Library PDF/QR belum termuat. Muat ulang halaman dan coba lagi.');return;}
+
+  const{jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const cardW=91,cardH=65,startX=10,startY=10,gapX=8,gapY=4;
+  const C={deep:[7,56,54],teal:[15,118,110],mint:[20,184,166],pale:[230,249,246],gold:[220,177,86],ink:[20,48,48],muted:[100,116,139],white:[255,255,255],line:[207,229,224]};
+
+  participants.forEach((p,i)=>{
+    const page=Math.floor(i/8),slot=i%8;
+    if(page>0&&slot===0)doc.addPage();
+    const x=startX+(slot%2)*(cardW+gapX),y=startY+Math.floor(slot/2)*(cardH+gapY);
+
+    // Kartu dasar dan bingkai premium
+    doc.setFillColor(...C.white);doc.setDrawColor(...C.line);doc.setLineWidth(.35);
+    doc.roundedRect(x,y,cardW,cardH,3,3,'FD');
+
+    // Header hijau gelap dengan aksen emas
+    doc.setFillColor(...C.deep);doc.roundedRect(x,y,cardW,19,3,3,'F');
+    doc.setFillColor(...C.deep);doc.rect(x,y+15,cardW,4,'F');
+    doc.setFillColor(...C.gold);doc.rect(x,y+18.2,cardW,1.1,'F');
+
+    // Ornamen lingkaran di sisi kanan header
+    doc.setDrawColor(34,105,98);doc.setLineWidth(.7);doc.circle(x+cardW-8,y+7,8,'S');
+    doc.setDrawColor(44,132,122);doc.circle(x+cardW-8,y+7,5.5,'S');
+    doc.setFillColor(...C.gold);doc.circle(x+cardW-8,y+7,1.2,'F');
+
+    // Identitas sekolah
+    doc.setTextColor(...C.white);doc.setFont('helvetica','bold');doc.setFontSize(9.2);
+    doc.text('MTsN 1 MURUNG RAYA',x+5,y+7.5);
+    doc.setFont('helvetica','normal');doc.setFontSize(6.2);doc.setTextColor(207,244,235);
+    doc.text('KARTU PESERTA SELEKSI FUTSAL',x+5,y+13);
+
+    // Label dan nama peserta
+    doc.setTextColor(...C.muted);doc.setFont('helvetica','bold');doc.setFontSize(5.8);
+    doc.text('NAMA PESERTA',x+5,y+25);
+    doc.setTextColor(...C.ink);doc.setFont('helvetica','bold');doc.setFontSize(10.2);
+    const nameLines=doc.splitTextToSize(String(p.full_name||'-').toUpperCase(),52).slice(0,2);
+    doc.text(nameLines,x+5,y+31);
+
+    // Nomor peserta dalam bidang beraksen
+    doc.setFillColor(...C.pale);doc.roundedRect(x+5,y+39,48,10,2,2,'F');
+    doc.setTextColor(...C.teal);doc.setFont('helvetica','bold');doc.setFontSize(5.5);
+    doc.text('ID PESERTA',x+7,y+43);
+    doc.setTextColor(...C.deep);doc.setFontSize(8.2);
+    doc.text(String(p.participant_id||'-'),x+7,y+47.2);
+
+    // Kelas dan posisi
+    doc.setTextColor(...C.muted);doc.setFont('helvetica','normal');doc.setFontSize(6.1);
+    doc.text('KELAS',x+5,y+55);
+    doc.text('POSISI',x+31,y+55);
+    doc.setTextColor(...C.ink);doc.setFont('helvetica','bold');doc.setFontSize(7.3);
+    doc.text(String(p.class_name||'-'),x+5,y+60);
+    doc.text(String(p.position||'-').toUpperCase(),x+31,y+60);
+
+    // QR Code di dalam bingkai putih
+    const qrBoxX=x+cardW-31,qrBoxY=y+24;
+    doc.setFillColor(...C.white);doc.setDrawColor(...C.line);doc.roundedRect(qrBoxX,qrBoxY,26,29,2,2,'FD');
+    const qr=document.createElement('div');
+    new QRCode(qr,{text:String(p.participant_id||p.id),width:180,height:180,correctLevel:QRCode.CorrectLevel.H});
+    const canvas=qr.querySelector('canvas');
+    if(canvas)doc.addImage(canvas.toDataURL('image/png'),'PNG',qrBoxX+2,qrBoxY+1.5,22,22);
+    doc.setTextColor(...C.teal);doc.setFont('helvetica','bold');doc.setFontSize(5.2);
+    doc.text('SCAN UNTUK ABSENSI',qrBoxX+13,qrBoxY+26.5,{align:'center'});
+
+    // Footer tipis
+    doc.setDrawColor(...C.line);doc.setLineWidth(.25);doc.line(x+5,y+62,x+cardW-5,y+62);
+    doc.setTextColor(...C.muted);doc.setFont('helvetica','normal');doc.setFontSize(4.8);
+    doc.text('SELEKSI & LATIHAN FUTSAL  •  MTsN 1 MURUNG RAYA',x+cardW/2,y+64,{align:'center'});
+  });
+  doc.save('Kartu-Peserta-Futsal-MTsN1-Murung-Raya.pdf');
+}
 $('loginForm').addEventListener('submit',login);$('scheduleForm').addEventListener('submit',createSchedule);$('announcementForm').addEventListener('submit',saveAnnouncement);$('accountForm').addEventListener('submit',createAccount);$('changePasswordForm').addEventListener('submit',changeOwnPassword);$('accountRole').addEventListener('change',toggleAccountFields);$('scanSchedule').addEventListener('change',loadScanAttendance);$('recapSchedule').addEventListener('change',loadScheduleRecap);toggleAccountFields();
 (async()=>{const{data,error}=await sb.auth.getSession();if(error){console.warn(error);return;}if(data.session){user=data.session.user;try{await loadProfile();await startApp();}catch(e){console.error(e);await sb.auth.signOut();user=null;profile=null;}}})();
 </script>
