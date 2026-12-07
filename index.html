@@ -84,7 +84,125 @@ async function loadParticipants(){if(!isStaff())return;const{data,error}=await s
 function filterParticipants(){const q=($('participantSearch')?.value||'').toLowerCase();const rows=participants.filter(p=>[p.full_name,p.participant_id,p.class_name,p.position].some(v=>String(v||'').toLowerCase().includes(q)));$('participantsList').innerHTML=rows.length?`<table><thead><tr><th>Nama</th><th>ID</th><th>Kelas</th><th>Posisi</th>${isAdmin()?'<th>Aksi</th>':''}</tr></thead><tbody>${rows.map(p=>`<tr><td>${esc(p.full_name)}</td><td>${esc(p.participant_id)}</td><td>${esc(p.class_name)}</td><td>${esc(p.position)}</td>${isAdmin()?`<td><button class="danger small" onclick="deleteParticipant('${p.id}')">Hapus</button></td>`:''}</tr>`).join('')}</tbody></table>`:'<div class="empty">Peserta tidak ditemukan.</div>';}
 async function deleteParticipant(id){const p=participants.find(x=>x.id===id);if(!isAdmin()||!confirm(`Hapus akun peserta ${p?.full_name||''}? Tindakan ini tidak dapat dibatalkan.`))return;const{data:sessionData}=await sb.auth.getSession();const token=sessionData.session?.access_token;if(!token){alert('Sesi login berakhir. Silakan masuk kembali.');return;}const response=await fetch(DEFAULT_URL+'/functions/v1/admin-delete-participant',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,'apikey':DEFAULT_KEY},body:JSON.stringify({participant_id:p?.participant_id,profile_id:id})});const result=await response.json().catch(()=>({}));if(!response.ok){alert('Gagal menghapus peserta: '+(result.error||result.message||response.status));return;}await loadParticipants();alert('Peserta berhasil dihapus.');}
 async function createSchedule(e){e.preventDefault();if(!isStaff())return;const payload={title:$('scheduleTitle').value.trim(),schedule_date:$('scheduleDate').value,start_time:$('scheduleStart').value,end_time:$('scheduleEnd').value,location:$('scheduleLocation').value.trim(),created_by:user.id};if(payload.end_time<=payload.start_time&&payload.schedule_date){/* Jadwal latihan biasa tidak melintasi tengah malam. */}const{error}=await sb.from('schedules').insert(payload);if(error){alert('Gagal membuat jadwal: '+error.message);return;}$('scheduleForm').reset();await loadSchedules();await renderDashboard();alert('Jadwal berhasil dibuat.');}
-async function createAccount(e){e.preventDefault();if(!isAdmin())return;const role=$('accountRole').value,body={role,full_name:$('accountName').value.trim(),password:$('accountPassword').value};if(role==='peserta'){body.class_name=$('accountClass').value;body.position=$('accountPosition').value;if(!body.class_name||!body.position){showMessage('accountMessage','Kelas dan posisi wajib dipilih.','error');return;}}else{body.email=$('accountEmail').value.trim();if(!body.email){showMessage('accountMessage','Email pelatih wajib diisi.','error');return;}}const button=$('accountForm').querySelector('button[type="submit"]');button.disabled=true;const{data,error}=await sb.functions.invoke('admin-create-user',{body});button.disabled=false;if(error){showMessage('accountMessage','Gagal membuat akun: '+error.message,'error');return;}const result=data||{};const accountId=result.participant_id||result.email||result.user?.email||body.email||'Akun berhasil dibuat';showMessage('accountMessage',(role==='peserta'?'Akun peserta berhasil dibuat. ID Peserta: ':'Akun pelatih berhasil dibuat: ')+accountId,'success');$('accountForm').reset();toggleAccountFields();}
+
+async function createAccount(e) {
+  e.preventDefault();
+
+  if (!isAdmin()) return;
+
+  const role = $('accountRole').value;
+
+  const body = {
+    role,
+    full_name: $('accountName').value.trim(),
+    password: $('accountPassword').value
+  };
+
+  if (role === 'peserta') {
+    body.class_name = $('accountClass').value;
+    body.position = $('accountPosition').value;
+
+    if (!body.class_name || !body.position) {
+      showMessage(
+        'accountMessage',
+        'Kelas dan posisi wajib dipilih.',
+        'error'
+      );
+      return;
+    }
+  } else {
+    body.email = $('accountEmail').value.trim();
+
+    if (!body.email) {
+      showMessage(
+        'accountMessage',
+        'Email pelatih wajib diisi.',
+        'error'
+      );
+      return;
+    }
+  }
+
+  const button = $('accountForm').querySelector(
+    'button[type="submit"]'
+  );
+
+  button.disabled = true;
+
+  try {
+    // Ambil sesi login Admin
+    const {
+      data: sessionData,
+      error: sessionError
+    } = await sb.auth.getSession();
+
+    const session = sessionData?.session;
+
+    if (sessionError || !session?.access_token) {
+      showMessage(
+        'accountMessage',
+        'Sesi Admin tidak ditemukan. Silakan logout dan login kembali.',
+        'error'
+      );
+      return;
+    }
+
+    // Kirim token Admin secara eksplisit
+    const { data, error } = await sb.functions.invoke(
+      'admin-create-user',
+      {
+        body,
+        headers: {
+          Authorization: `Bearer ${session.access_token}`
+        }
+      }
+    );
+
+    if (error) {
+      console.error('CREATE_ACCOUNT_ERROR:', error);
+
+      showMessage(
+        'accountMessage',
+        'Gagal membuat akun: ' + error.message,
+        'error'
+      );
+      return;
+    }
+
+    const result = data || {};
+
+    const accountId =
+      result.participant_id ||
+      result.email ||
+      result.user?.email ||
+      body.email ||
+      'Akun berhasil dibuat';
+
+    showMessage(
+      'accountMessage',
+      role === 'peserta'
+        ? 'Akun peserta berhasil dibuat. ID Peserta: ' + accountId
+        : 'Akun pelatih berhasil dibuat: ' + accountId,
+      'success'
+    );
+
+    $('accountForm').reset();
+    toggleAccountFields();
+
+  } catch (error) {
+    console.error('CREATE_ACCOUNT_FATAL:', error);
+
+    showMessage(
+      'accountMessage',
+      'Terjadi kesalahan: ' + error.message,
+      'error'
+    );
+
+  } finally {
+    button.disabled = false;
+  }
+}
+
 function toggleAccountFields(){const participant=$('accountRole').value==='peserta';$('participantFields').classList.toggle('hidden',!participant);$('coachEmailField').classList.toggle('hidden',participant);$('accountClass').required=participant;$('accountPosition').required=participant;$('accountEmail').required=!participant;}
 async function loadMyAttendance(){if(profile.role!=='peserta')return;const[{data:att,error:aerr},{data:allSchedules,error:serr}]=await Promise.all([sb.from('attendance').select('schedule_id').eq('participant_id',profile.id),sb.from('schedules').select('*').order('schedule_date',{ascending:true}).order('start_time',{ascending:true})]);if(aerr||serr){$('myAttendanceList').textContent='Gagal memuat rekap: '+(aerr||serr).message;return;}const attended=att||[],attendedIds=new Set(attended.map(a=>a.schedule_id)),total=(allSchedules||[]).length,present=attendedIds.size,rate=total?Math.round(present/total*100):0;$('myAttendanceStats').innerHTML=`<div class="stat"><b>${present}</b><span>Jadwal dihadiri</span></div><div class="stat"><b>${Math.max(0,total-present)}</b><span>Jadwal belum dihadiri</span></div><div class="stat"><b>${rate}%</b><span>Persentase kehadiran</span></div>`;$('myAttendanceList').innerHTML=total?(allSchedules||[]).map(s=>{const hit=attendedIds.has(s.id);return`<article class="item"><h3>${esc(s.title||s.name||'Jadwal')}</h3><p>${fmtDate(s.schedule_date||s.date)} · ${scheduleTime(s)}</p><span class="pill ${hit?'green':'red'}">${hit?'Hadir':'Belum tercatat hadir'}</span></article>`}).join(''):'<div class="empty">Belum ada jadwal.</div>';}
 async function loadScanAttendance(){if(!isStaff())return;const id=$('scanSchedule').value;if(!id){$('scanAttendanceList').textContent='Belum ada jadwal.';return;}const{data,error}=await sb.from('attendance').select('participant_id').eq('schedule_id',id);if(error){$('scanAttendanceList').textContent='Gagal memuat daftar hadir: '+error.message;return;}const attendanceRows=data||[],ids=[...new Set(attendanceRows.map(a=>a.participant_id).filter(Boolean))];if(!ids.length){$('scanAttendanceList').innerHTML='<div class="empty">Belum ada peserta hadir.</div>';return;}const{data:people,error:peopleError}=await sb.from('profiles').select('full_name,participant_id,class_name').in('id',ids).order('full_name');if(peopleError){$('scanAttendanceList').textContent='Gagal memuat biodata peserta: '+peopleError.message;return;}$('scanAttendanceList').innerHTML=(people||[]).length?`<div class="table-wrap"><table><thead><tr><th>Nama</th><th>ID</th><th>Kelas</th><th>Status</th></tr></thead><tbody>${people.map(p=>`<tr><td>${esc(p.full_name||'-')}</td><td>${esc(p.participant_id||'-')}</td><td>${esc(p.class_name||'-')}</td><td><span class="pill green">Hadir</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada peserta hadir.</div>';}
