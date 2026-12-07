@@ -103,51 +103,36 @@ async function createAccount(e) {
     body.position = $('accountPosition').value;
 
     if (!body.class_name || !body.position) {
-      showMessage(
-        'accountMessage',
-        'Kelas dan posisi wajib dipilih.',
-        'error'
-      );
+      showMessage('accountMessage', 'Kelas dan posisi wajib dipilih.', 'error');
       return;
     }
   } else {
     body.email = $('accountEmail').value.trim();
 
     if (!body.email) {
-      showMessage(
-        'accountMessage',
-        'Email pelatih wajib diisi.',
-        'error'
-      );
+      showMessage('accountMessage', 'Email pelatih wajib diisi.', 'error');
       return;
     }
   }
 
-  const button = $('accountForm').querySelector(
-    'button[type="submit"]'
-  );
-
+  const button = $('accountForm').querySelector('button[type="submit"]');
   button.disabled = true;
 
   try {
-    // Ambil sesi login Admin
-    const {
-      data: sessionData,
-      error: sessionError
-    } = await sb.auth.getSession();
+    const { data: sessionData, error: sessionError } =
+      await sb.auth.getSession();
 
     const session = sessionData?.session;
 
     if (sessionError || !session?.access_token) {
       showMessage(
         'accountMessage',
-        'Sesi Admin tidak ditemukan. Silakan logout dan login kembali.',
+        'Sesi Admin tidak ditemukan. Silakan login kembali.',
         'error'
       );
       return;
     }
 
-    // Kirim token Admin secara eksplisit
     const { data, error } = await sb.functions.invoke(
       'admin-create-user',
       {
@@ -159,11 +144,28 @@ async function createAccount(e) {
     );
 
     if (error) {
-      console.error('CREATE_ACCOUNT_ERROR:', error);
+      let detail = error.message;
+
+      if (error.context && typeof error.context.clone === 'function') {
+        try {
+          const response = error.context.clone();
+          const result = await response.json();
+
+          detail =
+            result.details ||
+            result.error ||
+            result.message ||
+            detail;
+        } catch (readError) {
+          console.error('Gagal membaca detail server:', readError);
+        }
+      }
+
+      console.error('CREATE_ACCOUNT_ERROR:', error, detail);
 
       showMessage(
         'accountMessage',
-        'Gagal membuat akun: ' + error.message,
+        'Gagal membuat akun: ' + detail,
         'error'
       );
       return;
