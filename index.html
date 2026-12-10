@@ -167,6 +167,19 @@ tbody tr:last-child td{border-bottom:0}
 <div class="panel"><div class="row"><div style="flex:1"><h3>Rekap Hasil Tahap</h3><p class="tiny muted">Menampilkan hasil terbaru peserta pada tahap yang dipilih. Scan ulang akan memperbarui status terbaru dan tetap menyimpan riwayat.</p></div><button type="button" class="secondary" onclick="loadSelectionResults()">Muat Ulang</button></div><div id="selectionResultsList">Pilih tahap seleksi untuk melihat hasil.</div></div></section>
 <section class="page hidden" id="page-recap"><div class="page-head"><h2>Rekapan Kehadiran Peserta</h2></div><div class="panel"><div class="field"><label>Pilih Jadwal</label><select id="recapSchedule"></select></div><div id="scheduleRecap">Pilih jadwal untuk melihat rekap.</div></div></section>
 <section class="page hidden" id="page-accounts"><div class="page-head"><h2>Manajemen Akun</h2></div><div class="panel"><h3>Buat Akun Peserta atau Pelatih</h3><form id="accountForm"><div class="field"><label>Jenis Akun</label><select id="accountRole"><option value="peserta">Peserta</option><option value="pelatih">Pelatih</option></select></div><div class="field"><label>Nama Lengkap</label><input id="accountName" required></div><div id="participantFields"><div class="field"><label>Email Pribadi Peserta</label><input id="participantEmail" type="email" autocomplete="email" placeholder="contoh@email.com" required></div><div class="field"><label>Kelas</label><select id="accountClass"><option value="">Pilih kelas</option><optgroup label="Kelas 7"><option>7A</option><option>7B</option><option>7C</option><option>7D</option><option>7E</option><option>7F</option><option>7G</option><option>7H</option></optgroup><optgroup label="Kelas 8"><option>8A</option><option>8B</option><option>8C</option><option>8D</option><option>8E</option><option>8F</option><option>8G</option></optgroup><optgroup label="Kelas 9"><option>9A</option><option>9B</option><option>9C</option><option>9D</option><option>9E</option><option>9F</option><option>9G</option></optgroup></select></div><div class="field"><label>Posisi</label><select id="accountPosition"><option value="">Pilih posisi</option><option>FLANK</option><option>ANCHOR</option><option>PIVOT</option><option>KIPER</option></select></div></div><div id="coachEmailField" class="field hidden"><label>Email Pelatih</label><input id="accountEmail" type="email"></div><div class="field"><label>Password Awal</label><input id="accountPassword" type="password" minlength="6" required></div><button type="submit">Buat Akun</button></form><div id="accountMessage" class="notice hidden"></div></div></section>
+<section class="page hidden" id="page-approvals">
+  <div class="page-head">
+    <h2>Persetujuan Pendaftaran</h2>
+    <button class="secondary" onclick="loadPendingRegistrations()">Muat Ulang</button>
+  </div>
+  <div class="panel">
+    <h3>Peserta Menunggu Persetujuan</h3>
+    <p class="muted">Periksa data peserta sebelum memberikan persetujuan.</p>
+    <div id="pendingRegistrationsList" class="table-wrap">
+      Memuat pendaftaran...
+    </div>
+  </div>
+</section>
 </main></div></section>
 <div class="footer">Sistem Absensi Seleksi Futsal — MTsN 1 Murung Raya</div>
 <script>
@@ -186,12 +199,51 @@ const timeNow=()=>new Intl.DateTimeFormat('id-ID',{dateStyle:'full',timeStyle:'m
 function tickClock(){$('wibClock').textContent=timeNow();}tickClock();setInterval(tickClock,1000);
 function showMessage(id,text,type=''){const el=$(id);el.textContent=text;el.className='notice'+(type?' '+type:'');el.classList.remove('hidden');}
 function hideMessage(id){$(id).classList.add('hidden');}
-function allowedPages(){if(profile?.role==='peserta')return['dashboard','announcements','schedules','myattendance','myscan','profile'];if(profile?.role==='pelatih')return['dashboard','announcements','schedules','participants','participant-detail','scanner','selection','recap','profile'];return['dashboard','announcements','schedules','participants','participant-detail','scanner','selection','recap','accounts','profile'];}
-function navItems(){return[{id:'dashboard',label:'⌂ Dashboard'},{id:'announcements',label:'▤ Pengumuman'},{id:'schedules',label:'▦ Jadwal'},...(profile?.role==='peserta'?[{id:'myattendance',label:'◷ Rekap Saya'},{id:'myscan',label:'▣ Scan Absen'}]:[]),...(isStaff()?[{id:'participants',label:'♙ Data Peserta'},{id:'scanner',label:'▣ Scan Absensi'},{id:'selection',label:'⚽ Tahap Seleksi'},{id:'recap',label:'▤ Rekap Kehadiran'}]:[]),...(isAdmin()?[{id:'accounts',label:'＋ Manajemen Akun'}]:[]),{id:'profile',label:'◎ Profil'}];}
-function navigate(page){if(!allowedPages().includes(page))page='dashboard';if(currentPage==='scanner'&&page!=='scanner')stopScanner();if(currentPage==='myscan'&&page!=='myscan')stopParticipantScanner();if(currentPage==='selection'&&page!=='selection')stopSelectionScanner();currentPage=page;document.querySelectorAll('.page').forEach(el=>el.classList.add('hidden'));$('page-'+page).classList.remove('hidden');document.querySelectorAll('#navigation button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='scanner'){loadScanAttendance();renderStaffScanMode();}if(page==='myscan')loadParticipantScanSchedules();if(page==='selection'){loadSelectionStages();}if(page==='profile'&&profile?.role==='peserta')loadMySelectionResults();if(page==='recap')loadScheduleRecap();if(page==='myattendance')loadMyAttendance();}
+
+function allowedPages(){
+  if(profile?.role==='peserta')
+    return ['dashboard','announcements','schedules','myattendance','myscan','profile'];
+
+  if(profile?.role==='pelatih')
+    return ['dashboard','announcements','schedules','participants','participant-detail','scanner','selection','recap','profile'];
+
+  return ['dashboard','announcements','schedules','participants','participant-detail','scanner','selection','recap','accounts','approvals','profile'];
+}
+
+function navItems(){return[{id:'dashboard',label:'⌂ Dashboard'},{id:'announcements',label:'▤ Pengumuman'},{id:'schedules',label:'▦ Jadwal'},...(profile?.role==='peserta'?[{id:'myattendance',label:'◷ Rekap Saya'},{id:'myscan',label:'▣ Scan Absen'}]:[]),...(isStaff()?[{id:'participants',label:'♙ Data Peserta'},{id:'scanner',label:'▣ Scan Absensi'},{id:'selection',label:'⚽ Tahap Seleksi'},{id:'recap',label:'▤ Rekap Kehadiran'}]:[]),...(isAdmin()?[
+{id:'accounts',label:'＋ Manajemen Akun'},
+{id:'approvals',label:'✓ Persetujuan Pendaftaran'}
+]:[]),{id:'profile',label:'◎ Profil'}];}
+function navigate(page){if(!allowedPages().includes(page))page='dashboard';if(currentPage==='scanner'&&page!=='scanner')stopScanner();if(currentPage==='myscan'&&page!=='myscan')stopParticipantScanner();if(currentPage==='selection'&&page!=='selection')stopSelectionScanner();currentPage=page;document.querySelectorAll('.page').forEach(el=>el.classList.add('hidden'));$('page-'+page).classList.remove('hidden');document.querySelectorAll('#navigation button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='scanner'){loadScanAttendance();renderStaffScanMode();}if(page==='myscan')loadParticipantScanSchedules();if(page==='selection'){loadSelectionStages();}if(page==='profile'&&profile?.role==='peserta')loadMySelectionResults();if(page==='recap')loadScheduleRecap();if(page==='myattendance')loadMyAttendance();
+if(page==='approvals')loadPendingRegistrations();
+}
 function goHome(){navigate('dashboard');}
 function buildNavigation(){$('navigation').innerHTML=navItems().map(n=>`<button data-page="${n.id}" class="${currentPage===n.id?'active':''}" onclick="navigate('${n.id}')">${n.label}</button>`).join('');}
-async function loadProfile(){const{data,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error)throw error;profile=data;}
+
+async function loadProfile(){
+  const{data,error}=await sb
+    .from('profiles')
+    .select('*')
+    .eq('id',user.id)
+    .single();
+
+  if(error)throw error;
+
+  if(data.approval_status!=='approved'){
+    await sb.auth.signOut();
+    user=null;
+    profile=null;
+
+    throw new Error(
+      data.approval_status==='pending'
+        ? 'Akun Anda masih menunggu persetujuan admin.'
+        : 'Akun Anda belum disetujui. Silakan hubungi admin.'
+    );
+  }
+
+  profile=data;
+}
+
 async function login(e){e.preventDefault();hideMessage('loginMessage');const identity=$('loginId').value.trim(),password=$('loginPassword').value;if(!identity||!password){showMessage('loginMessage','ID peserta/username atau email dan password wajib diisi.','error');return;}$('loginButton').disabled=true;try{const{data,error}=await sb.functions.invoke('login-by-identifier',{body:{identifier:identity,password}});if(error||!data?.session?.access_token||!data?.session?.refresh_token){showMessage('loginMessage',data?.error||error?.message||'Login gagal. Periksa ID/username dan password.','error');return;}const{error:sessionError}=await sb.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});if(sessionError){showMessage('loginMessage','Sesi login gagal dibuat: '+sessionError.message,'error');return;}const{data:authData,error:userError}=await sb.auth.getUser();if(userError||!authData?.user){showMessage('loginMessage','Tidak dapat memuat akun setelah login. Silakan coba lagi.','error');await sb.auth.signOut();return;}user=authData.user;try{await loadProfile();await startApp();}catch(err){await sb.auth.signOut();user=null;profile=null;showMessage('loginMessage','Gagal memuat profil: '+err.message,'error');}}catch(err){showMessage('loginMessage','Tidak dapat menghubungi layanan login: '+err.message,'error');}finally{$('loginButton').disabled=false;}}
 async function logout(){stopRealtime();await stopScanner();await stopParticipantScanner();await stopSelectionScanner();await sb.auth.signOut();user=null;profile=null;schedules=[];participants=[];announcements=[];$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');$('loginForm').reset();}
 function stopRealtime(){if(realtimeRefreshTimer){clearTimeout(realtimeRefreshTimer);realtimeRefreshTimer=null;}if(realtimeChannel){sb.removeChannel(realtimeChannel);realtimeChannel=null;}}
@@ -321,11 +373,142 @@ async function requestEmailChange(e){
 }
 
 async function changeOwnPassword(e){e.preventDefault();if(profile?.role!=='peserta'||!user?.email)return;hideMessage('changePasswordMessage');const oldPassword=$('oldPassword').value,newPassword=$('newPassword').value,confirmPassword=$('confirmNewPassword').value;if(newPassword.length<6){showMessage('changePasswordMessage','Password baru minimal 6 karakter.','error');return;}if(newPassword!==confirmPassword){showMessage('changePasswordMessage','Password baru dan ulanginya tidak sama.','error');return;}if(oldPassword===newPassword){showMessage('changePasswordMessage','Password baru harus berbeda dari password lama.','error');return;}const button=$('changePasswordButton');button.disabled=true;try{const{error:verifyError}=await sb.auth.signInWithPassword({email:user.email,password:oldPassword});if(verifyError){showMessage('changePasswordMessage','Password lama salah. Silakan periksa kembali.','error');return;}const{error:updateError}=await sb.auth.updateUser({password:newPassword});if(updateError){showMessage('changePasswordMessage','Gagal mengganti password: '+updateError.message,'error');return;}$('changePasswordForm').reset();showMessage('changePasswordMessage','Password berhasil diganti. Gunakan password baru saat login berikutnya.','success');}catch(err){showMessage('changePasswordMessage','Terjadi kesalahan: '+err.message,'error');}finally{button.disabled=false;}}
-async function renderDashboard(){let stats='';if(profile.role==='peserta'){const{count,error}=await sb.from('attendance').select('id',{count:'exact',head:true}).eq('participant_id',profile.id);if(error)console.warn('Gagal menghitung absensi:',error.message);const attended=count||0;stats=`<div class="stat"><b>${attended}</b><span>Jadwal dihadiri</span></div><div class="stat"><b>${schedules.length}</b><span>Total jadwal</span></div>`;}else{stats=`<div class="stat"><b>${participants.length}</b><span>Jumlah peserta</span></div><div class="stat"><b>${schedules.length}</b><span>Total jadwal</span></div><div class="stat"><b>${announcements.length}</b><span>Pengumuman</span></div>`;}$('dashboardStats').innerHTML=stats;}
+
+async function renderDashboard(){
+  let stats='';
+
+  if(profile.role==='peserta'){
+    const{count,error}=await sb
+      .from('attendance')
+      .select('id',{count:'exact',head:true})
+      .eq('participant_id',profile.id);
+
+    if(error)console.warn('Gagal menghitung absensi:',error.message);
+
+    const attended=count||0;
+
+    stats=`
+      <div class="stat"><b>${attended}</b><span>Jadwal dihadiri</span></div>
+      <div class="stat"><b>${schedules.length}</b><span>Total jadwal</span></div>
+    `;
+  }else{
+    stats=`
+      <div class="stat"><b>${participants.length}</b><span>Jumlah peserta</span></div>
+      <div class="stat"><b>${schedules.length}</b><span>Total jadwal</span></div>
+      <div class="stat"><b>${announcements.length}</b><span>Pengumuman</span></div>
+    `;
+
+    if(isAdmin()){
+      const{count,error}=await sb
+        .from('profiles')
+        .select('id',{count:'exact',head:true})
+        .eq('role','peserta')
+        .eq('approval_status','pending');
+
+      if(error){
+        console.warn('Gagal menghitung pendaftaran:',error.message);
+      }
+
+      stats+=`
+        <div class="stat">
+          <b>${count||0}</b>
+          <span>Pendaftaran Menunggu Persetujuan</span>
+        </div>
+      `;
+    }
+  }
+
+  $('dashboardStats').innerHTML=stats;
+}
+
 function todayWIB(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const v={};parts.forEach(x=>v[x.type]=x.value);return `${v.year}-${v.month}-${v.day}`;}
 function completedSchedules(){const today=todayWIB();return schedules.filter(s=>String(s.schedule_date||s.date||'').slice(0,10)<=today&&String(s.schedule_date||s.date||'').slice(0,10));}
 let attendanceByParticipant=new Map();
 async function loadParticipants(){if(!isStaff())return;const[{data,error},{data:attendance,error:attendanceError}]=await Promise.all([sb.from('profiles').select('id,full_name,role,participant_id,class_name,position').eq('role','peserta').order('full_name'),sb.from('attendance').select('participant_id,schedule_id')]);if(error){$('participantsList').textContent='Gagal memuat peserta: '+error.message;return;}if(attendanceError){$('participantsList').textContent='Gagal memuat data kehadiran: '+attendanceError.message;return;}participants=data||[];attendanceByParticipant=new Map();(attendance||[]).forEach(a=>{if(!attendanceByParticipant.has(a.participant_id))attendanceByParticipant.set(a.participant_id,new Set());attendanceByParticipant.get(a.participant_id).add(a.schedule_id);});filterParticipants();await renderDashboard();}
+
+
+async function loadPendingRegistrations(){
+  if(!isAdmin())return;
+
+  const list=$('pendingRegistrationsList');
+  list.textContent='Memuat pendaftaran...';
+
+  const {data,error}=await sb
+    .from('profiles')
+    .select('id,full_name,participant_id,class_name,position,created_at')
+    .eq('role','peserta')
+    .eq('approval_status','pending')
+    .order('created_at',{ascending:true});
+
+  if(error){
+    list.textContent='Gagal memuat pendaftaran: '+error.message;
+    return;
+  }
+
+  if(!data||data.length===0){
+    list.innerHTML='<div class="empty">Tidak ada pendaftaran yang menunggu persetujuan.</div>';
+    return;
+  }
+
+  list.innerHTML=`
+    <table>
+      <thead>
+        <tr>
+          <th>Nama Peserta</th>
+          <th>ID Peserta</th>
+          <th>Kelas</th>
+          <th>Posisi</th>
+          <th>Tanggal Daftar</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${data.map(p=>`
+          <tr>
+            <td>${esc(p.full_name||'-')}</td>
+            <td>${esc(p.participant_id||'-')}</td>
+            <td>${esc(p.class_name||'-')}</td>
+            <td>${esc(p.position||'-')}</td>
+            <td>${p.created_at?new Date(p.created_at).toLocaleString('id-ID'):'-'}</td>
+            <td>
+              <div class="actions">
+                <button class="small" onclick="reviewRegistration('${esc(p.id)}','approved')">Setujui</button>
+                <button class="danger small" onclick="reviewRegistration('${esc(p.id)}','rejected')">Tolak</button>
+              </div>
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+    <p class="tiny muted">Total ${data.length} pendaftaran menunggu persetujuan.</p>
+  `;
+}
+
+async function reviewRegistration(userId,decision){
+  if(!isAdmin())return;
+  if(!['approved','rejected'].includes(decision))return;
+
+  const question=decision==='approved'
+    ?'Apakah Anda yakin ingin menyetujui pendaftaran peserta ini?'
+    :'Apakah Anda yakin ingin menolak pendaftaran peserta ini?';
+
+  if(!confirm(question))return;
+
+  const {data,error}=await sb.functions.invoke(
+    'admin-review-registration',
+    {body:{user_id:userId,decision}}
+  );
+
+  if(error||!data?.success){
+    alert('Gagal memproses pendaftaran: '+(data?.error||error?.message||'Terjadi kesalahan.'));
+    return;
+  }
+
+  alert(data.message||'Pendaftaran berhasil diproses.');
+  await loadPendingRegistrations();
+}
+
+
 function participantStats(id){const done=completedSchedules(),attended=attendanceByParticipant.get(id)||new Set(),present=done.filter(s=>attended.has(s.id)).length,total=done.length;return{present,total,absent:Math.max(0,total-present),rate:total?Math.round(present/total*100):0};}
 function attendanceCount(id){return (attendanceByParticipant.get(id)||new Set()).size;}
 function sortParticipantsByAttendance(list){return [...(list||[])].sort((a,b)=>attendanceCount(b.id)-attendanceCount(a.id)||String(a.full_name||'').localeCompare(String(b.full_name||''),'id'));}
