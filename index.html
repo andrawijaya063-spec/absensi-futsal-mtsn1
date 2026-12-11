@@ -112,6 +112,71 @@ tbody tr:last-child td{border-bottom:0}
 #participantAccountPanel form,#participantAccountPanel .field,#participantAccountPanel label,#participantAccountPanel input,#participantAccountPanel button{pointer-events:auto!important}
 #participantAccountPanel input{position:relative;z-index:31;display:block;width:100%;min-height:46px;cursor:text;touch-action:manipulation;user-select:text;-webkit-user-select:text}
 #participantAccountPanel button{position:relative;z-index:31;cursor:pointer}
+
+/* ===== SIDEBAR RESPONSIF + TEMA GELAP/TERANG ===== */
+:root{color-scheme:light}
+body[data-theme="dark"]{color-scheme:dark;--teal:#2dd4bf;--teal2:#5eead4;--ink:#e5edf5;--muted:#a1b2c3;--bg:#0b1220;--line:#26364a;--white:#172438;--red:#f87171;--shadow:0 8px 28px rgba(0,0,0,.25);--shadow-hover:0 14px 34px rgba(0,0,0,.35)}
+body[data-theme="dark"]{background:linear-gradient(180deg,#0b1220 0%,#101b2d 100%);color:var(--ink)}
+body[data-theme="dark"] .sidebar,body[data-theme="dark"] .card,body[data-theme="dark"] .panel,body[data-theme="dark"] .item{background:#172438;color:var(--ink);border-color:var(--line)}
+body[data-theme="dark"] .sidebar{background:#111d2e;border-color:#26364a}
+body[data-theme="dark"] .user-mini{border-color:var(--line)}
+body[data-theme="dark"] .user-mini strong,body[data-theme="dark"] .page-head h2,body[data-theme="dark"] .card h2,body[data-theme="dark"] .panel h2,body[data-theme="dark"] .item h3,body[data-theme="dark"] .profile-field b{color:#e5edf5}
+body[data-theme="dark"] .nav button{color:#bdcbd9}
+body[data-theme="dark"] .nav button:hover{background:#20364a;color:#5eead4}
+body[data-theme="dark"] .nav button.active{background:#173c3b;color:#5eead4;box-shadow:inset 3px 0 #2dd4bf}
+body[data-theme="dark"] .field label{color:#c4d2df}
+body[data-theme="dark"] .field input,body[data-theme="dark"] .field select,body[data-theme="dark"] .field textarea,body[data-theme="dark"] input,body[data-theme="dark"] select,body[data-theme="dark"] textarea{background:#0f1b2b;color:#e5edf5;border-color:#34465c}
+body[data-theme="dark"] .field input:focus,body[data-theme="dark"] .field select:focus,body[data-theme="dark"] .field textarea:focus{background:#122238}
+body[data-theme="dark"] th{background:#1d2d42;color:#c5d2df}
+body[data-theme="dark"] td{border-color:#2a3a4e}
+body[data-theme="dark"] tbody tr:hover{background:#1b2d42}
+body[data-theme="dark"] .table-wrap{background:#172438;border-color:#2a3a4e}
+body[data-theme="dark"] .stat{background:#153334;border-color:#24504d}
+body[data-theme="dark"] .stat b{color:#5eead4}
+body[data-theme="dark"] .stat span{color:#b0c4cf}
+body[data-theme="dark"] .profile-field{background:#142238;border-color:#2a3a4e}
+body[data-theme="dark"] .selection-current{background:#153334;border-color:#24504d}
+body[data-theme="dark"] .selection-result-card{background:#172438;border-color:#2a3a4e}
+body[data-theme="dark"] .empty{background:#142238;border-color:#34465c;color:#b7c5d3}
+body[data-theme="dark"] .rate-track{background:#34465c}
+body[data-theme="dark"] .notice{background:#172d49;color:#bfdbfe;border-color:#29496d}
+body[data-theme="dark"] .notice.success{background:#12352d;color:#a7f3d0;border-color:#245c4c}
+body[data-theme="dark"] .notice.error{background:#3a2028;color:#fecaca;border-color:#69333d}
+body[data-theme="dark"] .pill{background:#203b52;color:#bae6fd}
+body[data-theme="dark"] .pill.green{background:#17402f;color:#bbf7d0}
+body[data-theme="dark"] .pill.red{background:#48252b;color:#fecaca}
+body[data-theme="dark"] button.secondary{background:#20384a;color:#8ce8dc}
+body[data-theme="dark"] button.danger{background:#48252b;color:#fecaca}
+body[data-theme="dark"] .login-logo{background:#fff}
+body[data-theme="dark"] .auth h2{color:#e5edf5}
+body[data-theme="dark"] .auth{background:#172438;border-color:#2a3a4e}
+body[data-theme="dark"] .footer{color:#8da0b5}
+.app-layout{position:relative}
+.sidebar-heading{display:flex;align-items:center;gap:10px;padding:8px 9px 14px;margin-bottom:8px;border-bottom:1px solid var(--line);font-weight:800;color:var(--ink);font-size:14px}
+.sidebar-heading-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#e4f5f1;color:#08776e;font-size:18px}
+body[data-theme="dark"] .sidebar-heading-mark{background:#173c3b;color:#5eead4}
+.sidebar-tools{display:grid;gap:8px;margin-top:12px}
+.sidebar-tools button{width:100%;margin:0!important;text-align:left}
+.mobile-menu-button,.sidebar-close,.sidebar-backdrop{display:none}
+@media(max-width:800px){
+ .app-layout{display:block;padding:12px}
+ .mobile-menu-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;min-height:42px}
+ .sidebar{position:fixed!important;top:0!important;left:0;bottom:0;width:min(300px,86vw);height:100dvh;max-height:100dvh;overflow-y:auto;z-index:1002;margin:0!important;padding:16px!important;border-radius:0 18px 18px 0!important;transform:translateX(-105%);transition:transform .25s ease;box-shadow:12px 0 35px rgba(0,0,0,.18)}
+ .sidebar.is-open{transform:translateX(0)}
+ .sidebar-close{display:inline-flex;align-items:center;justify-content:center;margin-left:auto;width:36px;min-height:36px;padding:5px;background:#edf3f5;color:#334155;box-shadow:none}
+ body[data-theme="dark"] .sidebar-close{background:#26364a;color:#e5edf5}
+ .sidebar-heading{padding-top:4px}
+ .user-mini{display:block!important;padding:12px 8px!important;margin-bottom:12px!important}
+ .nav{flex-direction:column!important;overflow:visible!important;gap:5px!important}
+ .nav button{width:100%!important;flex:initial!important;white-space:normal!important;min-height:43px!important;font-size:13px!important;padding:10px 12px!important}
+ .nav button.active{box-shadow:inset 3px 0 #0c9688!important}
+ .sidebar-tools{margin-top:14px}
+ .sidebar-backdrop{display:block;position:fixed;inset:0;background:rgba(3,10,20,.55);z-index:1001;opacity:0;pointer-events:none;transition:opacity .25s ease}
+ .sidebar-backdrop.is-visible{opacity:1;pointer-events:auto}
+ body.sidebar-open{overflow:hidden}
+}
+@media(prefers-reduced-motion:reduce){.sidebar,.sidebar-backdrop{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -214,8 +279,9 @@ tbody tr:last-child td{border-bottom:0}
   </button>
 </div>
 </section>
-<section id="appView" class="hidden"><div class="app-layout">
-<aside class="sidebar"><div class="user-mini"><strong id="sideName">Pengguna</strong><span id="sideRole" class="muted tiny"></span></div><nav id="navigation" class="nav"></nav><button class="secondary" style="width:100%;margin-top:12px" onclick="goHome()">⌂ Dashboard</button><button class="danger" style="width:100%;margin-top:8px" onclick="logout()">Keluar</button></aside>
+<section id="appView" class="hidden"><div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div><div class="app-layout">
+<button class="mobile-menu-button" type="button" onclick="openSidebar()" aria-label="Buka menu">☰ <span>Menu</span></button>
+<aside class="sidebar" id="appSidebar"><div class="sidebar-heading"><span class="sidebar-heading-mark">⚽</span><span>Menu Futsal</span><button class="sidebar-close" type="button" onclick="closeSidebar()" aria-label="Tutup menu">✕</button></div><div class="user-mini"><strong id="sideName">Pengguna</strong><span id="sideRole" class="muted tiny"></span></div><nav id="navigation" class="nav"></nav><div class="sidebar-tools"><button class="secondary" type="button" onclick="goHome()">⌂ Dashboard</button><button class="secondary" type="button" id="themeToggle" onclick="toggleTheme()">☾ Mode Gelap</button><button class="danger" type="button" onclick="logout()">↪ Keluar</button></div></aside>
 <main class="main">
 <section class="page" id="page-dashboard"><div class="page-head"><h2>Dashboard</h2><span class="pill green" id="rolePill"></span></div><div class="panel"><h3 id="welcomeTitle">Selamat datang</h3><p id="welcomeText" class="muted">Ringkasan kegiatan seleksi futsal.</p><div class="grid" id="dashboardStats"></div></div><div class="panel"><h3>Jadwal Terdekat</h3><div id="dashboardSchedules" class="list">Memuat jadwal...</div></div><div class="panel"><h3>Pengumuman Terbaru</h3><div id="dashboardAnnouncements" class="list">Memuat pengumuman...</div></div></section>
 <section class="page hidden" id="page-announcements"><div class="page-head"><h2>Pengumuman</h2></div><div id="announcementFormPanel" class="panel hidden"><h3 id="announcementFormTitle">Buat Pengumuman</h3><form id="announcementForm"><input type="hidden" id="announcementId"><div class="field"><label>Judul</label><input id="announcementTitle" required maxlength="150"></div><div class="field"><label>Isi Pengumuman</label><textarea id="announcementContent" required></textarea></div><div class="actions"><button type="submit">Simpan Pengumuman</button><button type="button" class="secondary" onclick="resetAnnouncementForm()">Batal</button></div></form></div><div id="announcementsList" class="list">Memuat pengumuman...</div></section>
@@ -416,10 +482,28 @@ function navItems(){return[{id:'dashboard',label:'⌂ Dashboard'},{id:'announcem
 {id:'accounts',label:'＋ Manajemen Akun'},
 {id:'approvals',label:'✓ Persetujuan Pendaftaran'}
 ]:[]),{id:'profile',label:'◎ Profil'}];}
-function navigate(page){if(!allowedPages().includes(page))page='dashboard';if(currentPage==='scanner'&&page!=='scanner')stopScanner();if(currentPage==='myscan'&&page!=='myscan')stopParticipantScanner();if(currentPage==='selection'&&page!=='selection')stopSelectionScanner();currentPage=page;document.querySelectorAll('.page').forEach(el=>el.classList.add('hidden'));$('page-'+page).classList.remove('hidden');document.querySelectorAll('#navigation button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='scanner'){loadScanAttendance();renderStaffScanMode();}if(page==='myscan')loadParticipantScanSchedules();if(page==='selection'){loadSelectionStages();}if(page==='profile'&&profile?.role==='peserta')loadMySelectionResults();if(page==='recap')loadScheduleRecap();if(page==='myattendance')loadMyAttendance();
+function navigate(page){if(!allowedPages().includes(page))page='dashboard';if(currentPage==='scanner'&&page!=='scanner')stopScanner();if(currentPage==='myscan'&&page!=='myscan')stopParticipantScanner();if(currentPage==='selection'&&page!=='selection')stopSelectionScanner();currentPage=page;closeSidebar();document.querySelectorAll('.page').forEach(el=>el.classList.add('hidden'));$('page-'+page).classList.remove('hidden');document.querySelectorAll('#navigation button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='scanner'){loadScanAttendance();renderStaffScanMode();}if(page==='myscan')loadParticipantScanSchedules();if(page==='selection'){loadSelectionStages();}if(page==='profile'&&profile?.role==='peserta')loadMySelectionResults();if(page==='recap')loadScheduleRecap();if(page==='myattendance')loadMyAttendance();
 if(page==='approvals')loadPendingRegistrations();
 }
-function goHome(){navigate('dashboard');}
+function applyTheme(theme){
+  const selected=theme==='dark'?'dark':'light';
+  document.body.dataset.theme=selected;
+  const button=$('themeToggle');
+  if(button)button.textContent=selected==='dark'?'☀ Mode Terang':'☾ Mode Gelap';
+  try{localStorage.setItem('futsal-theme',selected);}catch(e){}
+}
+function toggleTheme(){applyTheme(document.body.dataset.theme==='dark'?'light':'dark');}
+function openSidebar(){
+  $('appSidebar')?.classList.add('is-open');
+  $('sidebarBackdrop')?.classList.add('is-visible');
+  document.body.classList.add('sidebar-open');
+}
+function closeSidebar(){
+  $('appSidebar')?.classList.remove('is-open');
+  $('sidebarBackdrop')?.classList.remove('is-visible');
+  document.body.classList.remove('sidebar-open');
+}
+function goHome(){navigate('dashboard');closeSidebar();}
 function buildNavigation(){$('navigation').innerHTML=navItems().map(n=>`<button data-page="${n.id}" class="${currentPage===n.id?'active':''}" onclick="navigate('${n.id}')">${n.label}</button>`).join('');}
 
 async function loadProfile(){
@@ -1124,10 +1208,12 @@ async function exportParticipantCards(){
   });
   doc.save('Kartu-Peserta-Futsal-MTsN1-Murung-Raya.pdf');
 }
+try{applyTheme(localStorage.getItem('futsal-theme')||'light');}catch(e){applyTheme('light');}
 $('loginForm').addEventListener('submit',login);
 $('scheduleForm').addEventListener('submit',createSchedule);
 $('scheduleStart').addEventListener('change',updateScheduleEndMinimum);$('scheduleEnd').addEventListener('change',()=>validateScheduleTime(true));$('announcementForm').addEventListener('submit',saveAnnouncement);$('accountForm').addEventListener('submit',createAccount);$('changePasswordForm').addEventListener('submit',changeOwnPassword);$('usernameForm').addEventListener('submit',saveOwnUsername);$('emailChangeForm').addEventListener('submit',requestEmailChange);
 $('emailOtpForm').addEventListener('submit',verifyEmailChangeOtp);$('accountRole').addEventListener('change',toggleAccountFields);$('scanSchedule').addEventListener('change',()=>{loadScanAttendance();renderStaffScanMode();});$('recapSchedule').addEventListener('change',loadScheduleRecap);$('selectionStageForm').addEventListener('submit',createSelectionStage);$('selectionStageSelect').addEventListener('change',loadSelectionResults);toggleAccountFields();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSidebar();});
 (async()=>{const{data,error}=await sb.auth.getSession();if(error){console.warn(error);return;}if(data.session){user=data.session.user;try{await loadProfile();await startApp();}catch(e){console.error(e);await sb.auth.signOut();user=null;profile=null;}}})();
 </script>
 </body>
