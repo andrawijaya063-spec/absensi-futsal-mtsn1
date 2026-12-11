@@ -11,6 +11,7 @@
 <script src="https://unpkg.com/html5-qrcode"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--teal:#0f766e;--teal2:#14b8a6;--ink:#102a2a;--muted:#64748b;--bg:#f3f7f7;--line:#dce8e7;--white:#fff;--red:#b91c1c;--shadow:0 12px 35px #0f766e12}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:11px 15px;background:var(--teal);color:white;font-weight:700}button:hover{filter:brightness(.95)}button:disabled{opacity:.55;cursor:not-allowed}button.secondary{background:#e5f3f1;color:var(--teal)}button.danger{background:#fee2e2;color:#991b1b}.hidden{display:none!important}.muted{color:var(--muted)}.tiny{font-size:12px}.wrap{max-width:1200px;margin:auto;padding:22px}.top{background:linear-gradient(120deg,#064e4b,#0f766e 60%,#14b8a6);color:white;padding:22px 0}.top-inner{max-width:1200px;margin:auto;padding:0 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand h1{font-size:21px;margin:0 0 5px}.brand p{margin:0;color:#d1fae5;font-size:13px}.clock{font-size:13px;text-align:right}.auth{max-width:480px;margin:55px auto;padding:28px}.card,.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow);margin-bottom:18px}.auth h2{margin-top:0}.field{display:flex;flex-direction:column;gap:7px;margin:13px 0}.field label{font-size:13px;font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:12px;background:white;min-width:0}.field textarea{min-height:110px;resize:vertical}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.app-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;max-width:1400px;margin:auto;padding:22px}.sidebar{background:white;border:1px solid var(--line);border-radius:18px;padding:15px;height:max-content;position:sticky;top:15px}.user-mini{padding:10px;border-bottom:1px solid var(--line);margin-bottom:10px}.user-mini strong{display:block}.nav{display:flex;flex-direction:column;gap:5px}.nav button{background:transparent;color:#334155;text-align:left;font-weight:600}.nav button.active,.nav button:hover{background:#e5f3f1;color:var(--teal)}.main{min-width:0}.page-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:2px 0 18px}.page-head h2{margin:0;font-size:23px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.stat{background:#f0fdfa;border:1px solid #ccfbf1;padding:17px;border-radius:14px}.stat b{font-size:27px;display:block;color:var(--teal)}.stat span{font-size:12px;color:var(--muted)}.list{display:flex;flex-direction:column;gap:10px}.item{border:1px solid var(--line);padding:14px;border-radius:13px;background:white}.item h3{margin:0 0 7px;font-size:16px}.item p{margin:5px 0}.pill{display:inline-block;padding:4px 9px;border-radius:99px;background:#e0f2fe;color:#075985;font-size:11px;font-weight:700}.pill.green{background:#dcfce7;color:#166534}.pill.red{background:#fee2e2;color:#991b1b}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f8fafc;color:#475569}.table-wrap{overflow:auto}.notice{padding:12px;border-radius:11px;margin:12px 0;background:#eff6ff;color:#1e40af;font-size:13px}.error{background:#fef2f2;color:#991b1b}.success{background:#ecfdf5;color:#065f46}.qrbox{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.qr{background:white;padding:10px;border:1px solid var(--line);border-radius:12px;min-height:120px;min-width:120px}.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed #cbd5e1;border-radius:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}.footer{font-size:12px;color:var(--muted);text-align:center;padding:20px}#reader{max-width:520px;width:100%;margin:12px auto}.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.profile-field{padding:12px;border:1px solid var(--line);border-radius:12px}.profile-field small{display:block;color:var(--muted);margin-bottom:5px}.profile-field b{overflow-wrap:anywhere}.participant-link{padding:0;background:transparent;color:var(--teal);font-weight:800;text-align:left;border-radius:0;text-decoration:underline}.rate-cell{min-width:130px}.rate-track{height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:6px}.rate-fill{height:100%;background:var(--teal2);border-radius:99px}
@@ -331,6 +332,21 @@ body[data-theme="dark"] .dashboard-hero{background:linear-gradient(115deg,#143b3
 <div class="panel"><h3>Scan QR untuk Penilaian Seleksi</h3><div class="field"><label>Pilih Tahap Seleksi</label><select id="selectionStageSelect"><option value="">Memuat tahap...</option></select></div><div class="field"><label>Pilih Status Penilaian Sebelum Scan</label><div class="actions selection-status-options"><button type="button" id="selectionStatusLOLOS" class="status-lolos" onclick="setSelectionStatus('LOLOS')">✓ LOLOS</button><button type="button" id="selectionStatusMENGULANG" class="status-mengulang" onclick="setSelectionStatus('MENGULANG')">↻ MENGULANG</button><button type="button" id="selectionStatusTIDAK" class="status-tidak" onclick="setSelectionStatus('TIDAK LOLOS')">✕ TIDAK LOLOS</button></div><div id="selectionActiveStatus" class="selection-current">Pilih salah satu status di atas sebelum memulai scan.</div></div><div class="field"><label>Catatan Penilaian (opsional)</label><textarea id="selectionResultNotes" placeholder="Catatan ini akan disimpan untuk peserta yang dipindai berikutnya..."></textarea><p class="tiny muted">Catatan akan dikosongkan setelah satu peserta berhasil dinilai.</p></div><div class="actions"><button type="button" onclick="startSelectionScanner()">Mulai Kamera Seleksi</button><button type="button" class="secondary" onclick="stopSelectionScanner()">Hentikan Kamera</button></div><div id="selectionReader"></div><div id="selectionScanMessage" class="notice hidden"></div><div id="selectionCurrentPanel" class="selection-current hidden"><h3>Peserta Terakhir Dipindai</h3><div id="selectionCurrentParticipant"></div></div></div>
 <div class="panel"><div class="row"><div style="flex:1"><h3>Rekap Hasil Tahap</h3><p class="tiny muted">Menampilkan hasil terbaru peserta pada tahap yang dipilih. Scan ulang akan memperbarui status terbaru dan tetap menyimpan riwayat.</p></div><button type="button" class="secondary" onclick="loadSelectionResults()">Muat Ulang</button></div><div id="selectionResultsList">Pilih tahap seleksi untuk melihat hasil.</div></div></section>
 <section class="page hidden" id="page-recap"><div class="page-head"><h2>Rekapan Kehadiran Peserta</h2></div><div class="panel"><div class="field"><label>Pilih Jadwal</label><select id="recapSchedule"></select></div><div id="scheduleRecap">Pilih jadwal untuk melihat rekap.</div></div></section>
+<section class="page hidden" id="page-reports">
+  <div class="page-head"><h2>Laporan Absensi</h2></div>
+  <div class="panel">
+    <p class="muted">Laporan memuat seluruh peserta pada setiap jadwal dalam rentang tanggal. Peserta tanpa catatan absensi otomatis berstatus Tidak Hadir.</p>
+    <div class="grid">
+      <div class="field"><label for="reportStartDate">Dari Tanggal</label><input id="reportStartDate" type="date"></div>
+      <div class="field"><label for="reportEndDate">Sampai Tanggal</label><input id="reportEndDate" type="date"></div>
+      <div class="field"><label for="reportClass">Kelas</label><select id="reportClass"><option value="">Semua Kelas</option></select></div>
+      <div class="field"><label for="reportName">Nama Peserta</label><input id="reportName" type="search" placeholder="Cari nama atau ID peserta"></div>
+    </div>
+    <div class="actions"><button type="button" onclick="loadAttendanceReport()">Tampilkan Laporan</button><button type="button" class="secondary" onclick="exportAttendanceReport()">Unduh Excel</button></div>
+    <div id="attendanceReportMessage" class="notice hidden"></div>
+  </div>
+  <div class="panel"><div id="attendanceReportSummary" class="grid"></div><div id="attendanceReportTable" class="table-wrap"><div class="empty">Tentukan filter, lalu klik Tampilkan Laporan.</div></div></div>
+</section>
 <section class="page hidden" id="page-accounts"><div class="page-head"><h2>Manajemen Akun</h2></div><div class="panel"><h3>Buat Akun Peserta atau Pelatih</h3><form id="accountForm"><div class="field"><label>Jenis Akun</label><select id="accountRole"><option value="peserta">Peserta</option><option value="pelatih">Pelatih</option></select></div><div class="field"><label>Nama Lengkap</label><input id="accountName" required></div><div id="participantFields"><div class="field"><label>Email Pribadi Peserta</label><input id="participantEmail" type="email" autocomplete="email" placeholder="contoh@email.com" required></div><div class="field"><label>Kelas</label><select id="accountClass"><option value="">Pilih kelas</option><optgroup label="Kelas 7"><option>7A</option><option>7B</option><option>7C</option><option>7D</option><option>7E</option><option>7F</option><option>7G</option><option>7H</option></optgroup><optgroup label="Kelas 8"><option>8A</option><option>8B</option><option>8C</option><option>8D</option><option>8E</option><option>8F</option><option>8G</option></optgroup><optgroup label="Kelas 9"><option>9A</option><option>9B</option><option>9C</option><option>9D</option><option>9E</option><option>9F</option><option>9G</option></optgroup></select></div><div class="field"><label>Posisi</label><select id="accountPosition"><option value="">Pilih posisi</option><option>FLANK</option><option>ANCHOR</option><option>PIVOT</option><option>KIPER</option></select></div></div><div id="coachEmailField" class="field hidden"><label>Email Pelatih</label><input id="accountEmail" type="email"></div><div class="field"><label>Password Awal</label><input id="accountPassword" type="password" minlength="6" required></div><button type="submit">Buat Akun</button></form><div id="accountMessage" class="notice hidden"></div></div></section>
 <section class="page hidden" id="page-approvals">
   <div class="page-head">
@@ -352,7 +368,7 @@ body[data-theme="dark"] .dashboard-hero{background:linear-gradient(115deg,#143b3
 const DEFAULT_URL='https://kbgrigjyrxzfmbcmbpes.supabase.co';
 const DEFAULT_KEY='sb_publishable_OMDGyBsuyzcJ60DP0EjB8Q_VmWMgC9H';
 const sb=window.supabase.createClient(DEFAULT_URL,DEFAULT_KEY);
-let user=null,profile=null,schedules=[],participants=[],announcements=[],scanner=null,participantScanner=null,selectionScanner=null,currentPage='dashboard',lastScanned='',lastScanAt=0,selectionLastScanned='',selectionLastScanAt=0,participantScanBusy=false,selectionCurrentParticipant=null,selectionStages=[],selectionActiveStatus='',realtimeChannel=null,realtimeRefreshTimer=null;
+let user=null,profile=null,schedules=[],participants=[],announcements=[],scanner=null,participantScanner=null,selectionScanner=null,currentPage='dashboard',lastScanned='',lastScanAt=0,selectionLastScanned='',selectionLastScanAt=0,participantScanBusy=false,selectionCurrentParticipant=null,selectionStages=[],selectionActiveStatus='',realtimeChannel=null,realtimeRefreshTimer=null,attendanceReportRows=[];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isStaff=()=>['admin','pelatih'].includes(profile?.role);
@@ -479,16 +495,16 @@ function allowedPages(){
     return ['dashboard','announcements','schedules','myattendance','myscan','profile'];
 
   if(profile?.role==='pelatih')
-    return ['dashboard','announcements','schedules','participants','participant-detail','scanner','selection','recap','profile'];
+    return ['dashboard','announcements','schedules','participants','participant-detail','scanner','selection','recap','reports','profile'];
 
-  return ['dashboard','announcements','schedules','participants','participant-detail','scanner','selection','recap','accounts','approvals','profile'];
+  return ['dashboard','announcements','schedules','participants','participant-detail','scanner','selection','recap','reports','accounts','approvals','profile'];
 }
 
-function navItems(){return[{id:'dashboard',label:'⌂ Dashboard'},{id:'announcements',label:'▤ Pengumuman'},{id:'schedules',label:'▦ Jadwal'},...(profile?.role==='peserta'?[{id:'myattendance',label:'◷ Rekap Saya'},{id:'myscan',label:'▣ Scan Absen'}]:[]),...(isStaff()?[{id:'participants',label:'♙ Data Peserta'},{id:'scanner',label:'▣ Scan Absensi'},{id:'selection',label:'⚽ Tahap Seleksi'},{id:'recap',label:'▤ Rekap Kehadiran'}]:[]),...(isAdmin()?[
+function navItems(){return[{id:'dashboard',label:'⌂ Dashboard'},{id:'announcements',label:'▤ Pengumuman'},{id:'schedules',label:'▦ Jadwal'},...(profile?.role==='peserta'?[{id:'myattendance',label:'◷ Rekap Saya'},{id:'myscan',label:'▣ Scan Absen'}]:[]),...(isStaff()?[{id:'participants',label:'♙ Data Peserta'},{id:'scanner',label:'▣ Scan Absensi'},{id:'selection',label:'⚽ Tahap Seleksi'},{id:'recap',label:'▤ Rekap Kehadiran'},{id:'reports',label:'▧ Laporan Absensi'}]:[]),...(isAdmin()?[
 {id:'accounts',label:'＋ Manajemen Akun'},
 {id:'approvals',label:'✓ Persetujuan Pendaftaran'}
 ]:[]),{id:'profile',label:'◎ Profil'}];}
-function navigate(page){if(!allowedPages().includes(page))page='dashboard';if(currentPage==='scanner'&&page!=='scanner')stopScanner();if(currentPage==='myscan'&&page!=='myscan')stopParticipantScanner();if(currentPage==='selection'&&page!=='selection')stopSelectionScanner();currentPage=page;closeSidebar();document.querySelectorAll('.page').forEach(el=>el.classList.add('hidden'));$('page-'+page).classList.remove('hidden');document.querySelectorAll('#navigation button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='scanner'){loadScanAttendance();renderStaffScanMode();}if(page==='myscan')loadParticipantScanSchedules();if(page==='selection'){loadSelectionStages();}if(page==='profile'&&profile?.role==='peserta')loadMySelectionResults();if(page==='recap')loadScheduleRecap();if(page==='myattendance')loadMyAttendance();
+function navigate(page){if(!allowedPages().includes(page))page='dashboard';if(currentPage==='scanner'&&page!=='scanner')stopScanner();if(currentPage==='myscan'&&page!=='myscan')stopParticipantScanner();if(currentPage==='selection'&&page!=='selection')stopSelectionScanner();currentPage=page;closeSidebar();document.querySelectorAll('.page').forEach(el=>el.classList.add('hidden'));$('page-'+page).classList.remove('hidden');document.querySelectorAll('#navigation button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='scanner'){loadScanAttendance();renderStaffScanMode();}if(page==='myscan')loadParticipantScanSchedules();if(page==='selection'){loadSelectionStages();}if(page==='profile'&&profile?.role==='peserta')loadMySelectionResults();if(page==='recap')loadScheduleRecap();if(page==='reports')loadAttendanceReport();if(page==='myattendance')loadMyAttendance();
 if(page==='approvals')loadPendingRegistrations();
 }
 function applyTheme(theme){
@@ -1119,6 +1135,68 @@ async function changeAttendanceStatus(participantId,isPresent){if(!isStaff())ret
 // Ekspos fungsi ke window agar tombol HTML dapat memanggilnya dengan aman.
 window.changeAttendanceStatus = changeAttendanceStatus;
 
+async function loadAttendanceReport(){
+  if(!isStaff())return;
+  const today=new Date();
+  const localToday=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  const monthStart=localToday.slice(0,8)+'01';
+  if(!$('reportStartDate').value)$('reportStartDate').value=monthStart;
+  if(!$('reportEndDate').value)$('reportEndDate').value=localToday;
+  const start=$('reportStartDate').value,end=$('reportEndDate').value;
+  if(!start||!end||start>end){showMessage('attendanceReportMessage','Rentang tanggal tidak valid. Periksa tanggal awal dan akhir.','error');return;}
+  hideMessage('attendanceReportMessage');
+  $('attendanceReportTable').innerHTML='<div class="empty">Sedang memuat laporan...</div>';
+  const[{data:fetchedSchedules,error:scheduleError},{data:reportParticipants,error:participantError}]=await Promise.all([
+    sb.from('schedules').select('id,title,schedule_date,start_time,end_time').gte('schedule_date',start).lte('schedule_date',end).order('schedule_date',{ascending:true}).order('start_time',{ascending:true}),
+    sb.from('profiles').select('id,full_name,participant_id,class_name').eq('role','peserta').order('full_name',{ascending:true})
+  ]);
+  if(scheduleError||participantError){showMessage('attendanceReportMessage','Gagal memuat laporan: '+(scheduleError||participantError).message,'error');$('attendanceReportTable').innerHTML='';return;}
+  const reportSchedules=(fetchedSchedules||[]).filter(scheduleHasEndedWIB);
+  const classes=[...new Set((reportParticipants||[]).map(p=>p.class_name).filter(Boolean))].sort();
+  const oldClass=$('reportClass').value;
+  $('reportClass').innerHTML='<option value="">Semua Kelas</option>'+classes.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  if(classes.includes(oldClass))$('reportClass').value=oldClass;
+  const selectedClass=$('reportClass').value;
+  const query=$('reportName').value.trim().toLocaleLowerCase('id-ID');
+  const filteredParticipants=(reportParticipants||[]).filter(p=>(!selectedClass||p.class_name===selectedClass)&&(!query||[p.full_name,p.participant_id].some(v=>String(v||'').toLocaleLowerCase('id-ID').includes(query))));
+  const scheduleIds=(reportSchedules||[]).map(s=>s.id);
+  let attendance=[];
+  if(scheduleIds.length){const{data,error}=await sb.from('attendance').select('schedule_id,participant_id').in('schedule_id',scheduleIds);if(error){showMessage('attendanceReportMessage','Gagal memuat data kehadiran: '+error.message,'error');$('attendanceReportTable').innerHTML='';return;}attendance=data||[];}
+  const attended=new Set(attendance.map(a=>a.schedule_id+'|'+a.participant_id));
+  attendanceReportRows=[];
+  for(const schedule of (reportSchedules||[])){
+    for(const participant of filteredParticipants){
+      attendanceReportRows.push({
+        'Tanggal':schedule.schedule_date,
+        'Jadwal':schedule.title||'Jadwal Latihan',
+        'Waktu':String(schedule.start_time||'').slice(0,5)+' - '+String(schedule.end_time||'').slice(0,5),
+        'Nama Peserta':participant.full_name||'-',
+        'ID Peserta':participant.participant_id||'-',
+        'Kelas':participant.class_name||'-',
+        'Status':attended.has(schedule.id+'|'+participant.id)?'Hadir':'Tidak Hadir'
+      });
+    }
+  }
+  const present=attendanceReportRows.filter(r=>r.Status==='Hadir').length;
+  const absent=attendanceReportRows.length-present;
+  $('attendanceReportSummary').innerHTML=`<div class="stat"><b>${attendanceReportRows.length}</b><span>Total catatan peserta</span></div><div class="stat"><b>${present}</b><span>Hadir</span></div><div class="stat"><b>${absent}</b><span>Tidak Hadir</span></div><div class="stat"><b>${reportSchedules?.length||0}</b><span>Jadwal latihan</span></div>`;
+  if(!attendanceReportRows.length){$('attendanceReportTable').innerHTML='<div class="empty">Tidak ada data untuk filter yang dipilih.</div>';return;}
+  $('attendanceReportTable').innerHTML=`<table><thead><tr><th>Tanggal</th><th>Jadwal</th><th>Waktu</th><th>Nama Peserta</th><th>ID</th><th>Kelas</th><th>Status</th></tr></thead><tbody>${attendanceReportRows.map(r=>`<tr><td>${fmtDate(r.Tanggal)}</td><td>${esc(r.Jadwal)}</td><td>${esc(r.Waktu)}</td><td>${esc(r['Nama Peserta'])}</td><td>${esc(r['ID Peserta'])}</td><td>${esc(r.Kelas)}</td><td><span class="pill ${r.Status==='Hadir'?'green':'red'}">${r.Status}</span></td></tr>`).join('')}</tbody></table>`;
+  showMessage('attendanceReportMessage',`Laporan berhasil dimuat: ${attendanceReportRows.length} catatan dari ${reportSchedules.length} jadwal.`,'success');
+}
+function exportAttendanceReport(){
+  if(!isStaff())return;
+  if(!attendanceReportRows.length){alert('Belum ada data laporan. Klik Tampilkan Laporan terlebih dahulu.');return;}
+  if(!window.XLSX){alert('Fitur Excel belum termuat. Periksa koneksi internet, muat ulang halaman, lalu coba lagi.');return;}
+  const worksheet=XLSX.utils.json_to_sheet(attendanceReportRows);
+  worksheet['!cols']=[{wch:14},{wch:28},{wch:18},{wch:30},{wch:16},{wch:12},{wch:16}];
+  const workbook=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook,worksheet,'Laporan Absensi');
+  const start=$('reportStartDate').value||'semua-tanggal';
+  const end=$('reportEndDate').value||'sampai-sekarang';
+  XLSX.writeFile(workbook,`Laporan-Absensi-${start}-s.d-${end}.xlsx`);
+}
+
 async function exportParticipantCards(){
   if(!isAdmin())return;
   if(!participants.length)await loadParticipants();
@@ -1204,3 +1282,4 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSidebar();});
 </script>
 </body>
 </html>
+
