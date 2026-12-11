@@ -776,8 +776,29 @@ async function reviewRegistration(userId,decision){
 function participantStats(id){const done=completedSchedules(),attended=attendanceByParticipant.get(id)||new Set(),present=done.filter(s=>attended.has(s.id)).length,total=done.length;return{present,total,absent:Math.max(0,total-present),rate:total?Math.round(present/total*100):0};}
 function attendanceCount(id){return (attendanceByParticipant.get(id)||new Set()).size;}
 function sortParticipantsByAttendance(list){return [...(list||[])].sort((a,b)=>attendanceCount(b.id)-attendanceCount(a.id)||String(a.full_name||'').localeCompare(String(b.full_name||''),'id'));}
-function filterParticipants(){const q=($('participantSearch')?.value||'').toLowerCase();const rows=sortParticipantsByAttendance(participants.filter(p=>[p.full_name,p.participant_id,p.class_name,p.position].some(v=>String(v||'').toLowerCase().includes(q))));$('participantsList').innerHTML=rows.length?`<table><thead><tr><th>Nama (klik untuk profil)</th><th>ID</th><th>Kelas</th><th>Posisi</th><th>Kehadiran</th>${isAdmin()?'<th>Aksi</th>':''}</tr></thead><tbody>${rows.map(p=>{const st=participantStats(p.id);return`<tr><td><button class="participant-link" onclick="openParticipantDetail('${p.id}')">${esc(p.full_name)}</button></td><td>${esc(p.participant_id)}</td><td>${esc(p.class_name)}</td><td>${esc(p.position)}</td><td class="rate-cell"><strong>${st.rate}%</strong><div class="tiny muted">${st.present}/${st.total} jadwal</div><div class="rate-track"><div class="rate-fill" style="width:${st.rate}%"></div></div></td>${isAdmin()?`<td><div class="actions"><button class="secondary small" onclick="resetParticipantPassword('${p.id}')">Reset Password</button><button class="danger small" onclick="deleteParticipant('${p.id}')">Hapus</button></div></td>`:''}</tr>`}).join('')}</tbody></table><p class="tiny muted">Persentase dihitung dari jadwal yang tanggalnya sudah berlangsung (WIB).</p>`:'<div class="empty">Peserta tidak ditemukan.</div>';}
-async function openParticipantDetail(id){if(!isStaff())return;const p=participants.find(x=>x.id===id);if(!p)return;const stats=participantStats(id),attended=attendanceByParticipant.get(id)||new Set(),done=completedSchedules();const history=done.map(s=>({s,hit:attended.has(s.id)})).sort((a,b)=>String(b.s.schedule_date||'').localeCompare(String(a.s.schedule_date||'')));$('participantDetailContent').innerHTML=`<h2 style="margin-top:0">${esc(p.full_name||'-')}</h2><div class="profile-grid"><div class="profile-field"><small>Nama lengkap</small><b>${esc(p.full_name||'-')}</b></div><div class="profile-field"><small>ID Peserta</small><b>${esc(p.participant_id||'-')}</b></div><div class="profile-field"><small>Kelas</small><b>${esc(p.class_name||'-')}</b></div><div class="profile-field"><small>Posisi</small><b>${esc(p.position||'-')}</b></div></div><h3 style="margin-top:22px">Ringkasan Kehadiran</h3><div class="grid"><div class="stat"><b>${stats.present}</b><span>Jadwal dihadiri</span></div><div class="stat"><b>${stats.absent}</b><span>Jadwal tidak dihadiri</span></div><div class="stat"><b>${stats.rate}%</b><span>Persentase kehadiran</span></div></div><h3 style="margin-top:22px">Riwayat Absensi</h3>${history.length?`<div class="table-wrap"><table><thead><tr><th>Jadwal</th><th>Tanggal</th><th>Waktu</th><th>Status</th></tr></thead><tbody>${history.map(({s,hit})=>`<tr><td>${esc(s.title||s.name||'Jadwal')}</td><td>${fmtDate(s.schedule_date||s.date)}</td><td>${scheduleTime(s)}</td><td><span class="pill ${hit?'green':'red'}">${hit?'Hadir':'Tidak hadir'}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada jadwal yang berlangsung.</div>'}`;navigate('participant-detail');}
+function filterParticipants(){const q=($('participantSearch')?.value||'').toLowerCase();const rows=sortParticipantsByAttendance(participants.filter(p=>[p.full_name,p.participant_id,p.class_name,p.position].some(v=>String(v||'').toLowerCase().includes(q))));$('participantsList').innerHTML=rows.length?`<table><thead><tr><th>Nama (klik untuk profil)</th><th>ID</th><th>Kelas</th><th>Posisi</th><th>Kehadiran</th>${isAdmin()?'<th>Aksi</th>':''}</tr></thead><tbody>${rows.map(p=>{const st=participantStats(p.id);return`<tr><td><button class="participant-link" onclick="openParticipantDetail('${p.id}')">${esc(p.full_name)}</button></td><td>${esc(p.participant_id)}</td><td>${esc(p.class_name)}</td><td>${esc(p.position)}</td><td class="rate-cell"><strong>${st.rate}%</strong><div class="tiny muted">${st.present}/${st.total} jadwal</div><div class="rate-track"><div class="rate-fill" style="width:${st.rate}%"></div></div></td>${isAdmin()?`<td><div class="actions"><button class="danger small" onclick="deleteParticipant('${p.id}')">Hapus</button></div></td>`:''}</tr>`}).join('')}</tbody></table><p class="tiny muted">Persentase dihitung dari jadwal yang tanggalnya sudah berlangsung (WIB).</p>`:'<div class="empty">Peserta tidak ditemukan.</div>';}
+async function openParticipantDetail(id){if(!isStaff())return;const p=participants.find(x=>x.id===id);if(!p)return;const stats=participantStats(id),attended=attendanceByParticipant.get(id)||new Set(),done=completedSchedules();const history=done.map(s=>({s,hit:attended.has(s.id)})).sort((a,b)=>String(b.s.schedule_date||'').localeCompare(String(a.s.schedule_date||'')));$('participantDetailContent').innerHTML=`<h2 style="margin-top:0">${esc(p.full_name||'-')}</h2><div class="profile-grid"><div class="profile-field"><small>Nama lengkap</small><b>${esc(p.full_name||'-')}</b></div><div class="profile-field"><small>ID Peserta</small><b>${esc(p.participant_id||'-')}</b></div><div class="profile-field"><small>Kelas</small><b>${esc(p.class_name||'-')}</b></div><div class="profile-field"><small>Posisi</small><b>${esc(p.position||'-')}</b></div></div>${isAdmin()?`
+<div class="card" style="margin-top:20px">
+  <h3>Pengaturan Akun Peserta</h3>
+
+  <button class="secondary" onclick="resetParticipantPassword('${p.id}')">
+    Reset Password
+  </button>
+
+  <div class="field" style="margin-top:15px">
+    <label>Email Baru Peserta</label>
+    <input
+      type="email"
+      id="adminNewEmail"
+      placeholder="Masukkan email baru peserta"
+    >
+  </div>
+
+  <button class="primary" onclick="adminChangeParticipantEmail('${p.id}')">
+    Ubah Email Peserta
+  </button>
+</div>
+`:''}<h3 style="margin-top:22px">Ringkasan Kehadiran</h3><div class="grid"><div class="stat"><b>${stats.present}</b><span>Jadwal dihadiri</span></div><div class="stat"><b>${stats.absent}</b><span>Jadwal tidak dihadiri</span></div><div class="stat"><b>${stats.rate}%</b><span>Persentase kehadiran</span></div></div><h3 style="margin-top:22px">Riwayat Absensi</h3>${history.length?`<div class="table-wrap"><table><thead><tr><th>Jadwal</th><th>Tanggal</th><th>Waktu</th><th>Status</th></tr></thead><tbody>${history.map(({s,hit})=>`<tr><td>${esc(s.title||s.name||'Jadwal')}</td><td>${fmtDate(s.schedule_date||s.date)}</td><td>${scheduleTime(s)}</td><td><span class="pill ${hit?'green':'red'}">${hit?'Hadir':'Tidak hadir'}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada jadwal yang berlangsung.</div>'}`;navigate('participant-detail');}
 function selectionStatusClass(status){return status==='LOLOS'?'status-lolos':status==='TIDAK LOLOS'?'status-tidak':'status-mengulang';}
 function selectionStatusPill(status){return `<span class="pill ${selectionStatusClass(status)}">${esc(status||'-')}</span>`;}
 async function createSelectionStage(e){
@@ -893,7 +914,61 @@ async function loadMySelectionResults(){
   const ordered=[...latest.values()].sort((a,b)=>{const aa=stageMap.get(a.stage_id),bb=stageMap.get(b.stage_id);return (aa?.sort_order||0)-(bb?.sort_order||0);});
   $('mySelectionResults').innerHTML=ordered.map(r=>{const st=stageMap.get(r.stage_id);const history=rows.filter(x=>x.stage_id===r.stage_id);return `<article class="selection-result-card"><h4>Tahap ${esc(st?.sort_order||'-')} — ${esc(st?.name||'Tahap seleksi')}</h4><p>${selectionStatusPill(r.status)} <span class="tiny muted">Penilaian terbaru: ${fmtStamp(r.created_at)}</span></p><p><b>Keterangan:</b> ${esc(r.note||'Tidak ada keterangan.')}</p>${history.length>1?`<details><summary class="tiny">Lihat ${history.length-1} riwayat penilaian sebelumnya</summary>${history.slice(1).map(old=>`<p class="tiny">${selectionStatusPill(old.status)} · ${fmtStamp(old.created_at)}<br>${esc(old.note||'Tidak ada keterangan.')}</p>`).join('')}</details>`:''}</article>`;}).join('');
 }
+async function adminChangeParticipantEmail(id){
+  if(!isAdmin())return;
 
+  const p=participants.find(x=>x.id===id);
+  if(!p)return;
+
+  const email=$('adminNewEmail').value.trim().toLowerCase();
+
+  if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    alert('Masukkan alamat email yang valid.');
+    return;
+  }
+
+  if(!confirm(`Ubah email akun ${p.full_name||'peserta'} (ID ${p.participant_id||'-'}) menjadi ${email}?`)){
+    return;
+  }
+
+  const{data:sessionData}=await sb.auth.getSession();
+  const token=sessionData.session?.access_token;
+
+  if(!token){
+    alert('Sesi login berakhir. Silakan masuk kembali.');
+    return;
+  }
+
+  try{
+    const response=await fetch(
+      DEFAULT_URL+'/functions/v1/admin-change-participant-email',
+      {
+        method:'POST',
+        headers:{
+          'Content-Type':'application/json',
+          'Authorization':'Bearer '+token,
+          'apikey':DEFAULT_KEY
+        },
+        body:JSON.stringify({
+          profile_id:id,
+          email
+        })
+      }
+    );
+
+    const result=await response.json().catch(()=>({}));
+
+    if(!response.ok){
+      alert('Gagal mengubah email: '+(result.error||result.message||response.status));
+      return;
+    }
+
+    $('adminNewEmail').value='';
+    alert('Email peserta berhasil diubah menjadi '+result.email);
+  }catch(err){
+    alert('Tidak dapat menghubungi server: '+err.message);
+  }
+}
 async function resetParticipantPassword(id){
   if(!isAdmin())return;
   const p=participants.find(x=>x.id===id);
