@@ -177,6 +177,12 @@ body[data-theme="dark"] .sidebar-heading-mark{background:#173c3b;color:#5eead4}
 }
 @media(prefers-reduced-motion:reduce){.sidebar,.sidebar-backdrop{transition:none!important}}
 
+
+/* Dashboard modern cards */
+.dashboard-page-head{align-items:flex-start;margin-bottom:14px}.dashboard-eyebrow{display:block;font-size:10px;font-weight:800;letter-spacing:1.35px;color:var(--teal);margin-bottom:5px}.dashboard-subtitle{margin:4px 0 0;font-size:12px}.dashboard-hero{display:flex;align-items:center;gap:18px;padding:23px 25px;background:linear-gradient(115deg,#e8f7f4,#f4fbfa);border-color:#d6eee9;overflow:hidden;position:relative}.dashboard-hero:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #0b95851c;border-radius:50%;right:5%;top:-105px;box-shadow:0 0 0 22px #0b95850a,0 0 0 45px #0b958508}.dashboard-hero-mark{width:58px;height:58px;flex:0 0 58px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(135deg,#087f75,#12a594);font-size:29px;box-shadow:0 8px 18px #087f7530}.dashboard-hero-copy{position:relative;z-index:1}.dashboard-hero h3{font-size:19px;margin:0 0 4px;color:#173b3b}.dashboard-hero p{margin:0;font-size:12px}.dashboard-section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 12px}.dashboard-section-head h3,.dashboard-panel-head h3{font-size:15px;margin:0}.dashboard-section-head p,.dashboard-panel-head p{font-size:11px;margin:3px 0 0}.dashboard-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:13px}.dashboard-stat{display:flex;align-items:center;gap:13px;min-height:94px;padding:17px;background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.dashboard-stat-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:13px;background:#e8f6f3;font-size:20px}.dashboard-stat b{font-size:25px;line-height:1.2;margin:0 0 3px}.dashboard-stat span:not(.dashboard-stat-icon){font-size:11px;line-height:1.4;display:block}.dashboard-content-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}.dashboard-panel{min-width:0;margin-bottom:0;padding:19px}.dashboard-panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.dashboard-panel-icon{width:37px;height:37px;border-radius:11px;background:#eef7f6;display:grid;place-items:center;font-size:17px}.dashboard-panel .item{box-shadow:none}.dashboard-panel .empty{padding:20px 12px;font-size:12px}
+body[data-theme="dark"] .dashboard-hero{background:linear-gradient(115deg,#143b3a,#172b3c);border-color:#28504e}body[data-theme="dark"] .dashboard-hero h3{color:#e5edf5}body[data-theme="dark"] .dashboard-stat{background:#172438;border-color:var(--line)}body[data-theme="dark"] .dashboard-stat-icon,body[data-theme="dark"] .dashboard-panel-icon{background:#203b42}body[data-theme="dark"] .dashboard-hero-mark{box-shadow:0 8px 18px #0005}
+@media(max-width:850px){.dashboard-content-grid{grid-template-columns:1fr}.dashboard-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-hero{padding:19px}.dashboard-hero-mark{width:50px;height:50px;flex-basis:50px}}
+@media(max-width:480px){.dashboard-stat-grid{grid-template-columns:1fr}.dashboard-stat{min-height:78px}.dashboard-page-head{align-items:center}.dashboard-hero h3{font-size:16px}}
 </style>
 </head>
 <body>
@@ -283,7 +289,7 @@ body[data-theme="dark"] .sidebar-heading-mark{background:#173c3b;color:#5eead4}
 <button class="mobile-menu-button" type="button" onclick="openSidebar()" aria-label="Buka menu">☰ <span>Menu</span></button>
 <aside class="sidebar" id="appSidebar"><div class="sidebar-heading"><span class="sidebar-heading-mark">⚽</span><span>Menu Futsal</span><button class="sidebar-close" type="button" onclick="closeSidebar()" aria-label="Tutup menu">✕</button></div><div class="user-mini"><strong id="sideName">Pengguna</strong><span id="sideRole" class="muted tiny"></span></div><nav id="navigation" class="nav"></nav><div class="sidebar-tools"><button class="secondary" type="button" onclick="goHome()">⌂ Dashboard</button><button class="secondary" type="button" id="themeToggle" onclick="toggleTheme()">☾ Mode Gelap</button><button class="danger" type="button" onclick="logout()">↪ Keluar</button></div></aside>
 <main class="main">
-<section class="page" id="page-dashboard"><div class="page-head"><h2>Dashboard</h2><span class="pill green" id="rolePill"></span></div><div class="panel"><h3 id="welcomeTitle">Selamat datang</h3><p id="welcomeText" class="muted">Ringkasan kegiatan seleksi futsal.</p><div class="grid" id="dashboardStats"></div></div><div class="panel"><h3>Jadwal Terdekat</h3><div id="dashboardSchedules" class="list">Memuat jadwal...</div></div><div class="panel"><h3>Pengumuman Terbaru</h3><div id="dashboardAnnouncements" class="list">Memuat pengumuman...</div></div></section>
+<section class="page" id="page-dashboard"><div class="page-head dashboard-page-head"><div><span class="dashboard-eyebrow">PUSAT INFORMASI FUTSAL</span><h2>Dashboard</h2><p class="muted dashboard-subtitle">Ringkasan aktivitas dan informasi terbaru.</p></div><span class="pill green" id="rolePill"></span></div><div class="panel dashboard-hero"><div class="dashboard-hero-mark">⚽</div><div class="dashboard-hero-copy"><span class="dashboard-eyebrow">SELAMAT DATANG</span><h3 id="welcomeTitle">Selamat datang</h3><p id="welcomeText" class="muted">Ringkasan kegiatan seleksi futsal.</p></div></div><div class="dashboard-section-head"><div><h3>Ringkasan Aktivitas</h3><p class="muted">Data terbaru sesuai akun Anda.</p></div></div><div class="dashboard-stat-grid" id="dashboardStats"></div><div class="dashboard-content-grid"><div class="panel dashboard-panel"><div class="dashboard-panel-head"><div><h3>Jadwal Terdekat</h3><p class="muted">Kegiatan futsal yang perlu diperhatikan.</p></div><span class="dashboard-panel-icon">📅</span></div><div id="dashboardSchedules" class="list">Memuat jadwal...</div></div><div class="panel dashboard-panel"><div class="dashboard-panel-head"><div><h3>Pengumuman Terbaru</h3><p class="muted">Informasi dari pengelola kegiatan.</p></div><span class="dashboard-panel-icon">📢</span></div><div id="dashboardAnnouncements" class="list">Memuat pengumuman...</div></div></div></section>
 <section class="page hidden" id="page-announcements"><div class="page-head"><h2>Pengumuman</h2></div><div id="announcementFormPanel" class="panel hidden"><h3 id="announcementFormTitle">Buat Pengumuman</h3><form id="announcementForm"><input type="hidden" id="announcementId"><div class="field"><label>Judul</label><input id="announcementTitle" required maxlength="150"></div><div class="field"><label>Isi Pengumuman</label><textarea id="announcementContent" required></textarea></div><div class="actions"><button type="submit">Simpan Pengumuman</button><button type="button" class="secondary" onclick="resetAnnouncementForm()">Batal</button></div></form></div><div id="announcementsList" class="list">Memuat pengumuman...</div></section>
 <section class="page hidden" id="page-schedules"><div class="page-head"><h2>Jadwal Seleksi & Latihan</h2></div><div id="scheduleFormPanel" class="panel hidden"><h3>Buat Jadwal Baru</h3><form id="scheduleForm"><div class="field"><label>Nama Kegiatan</label><input id="scheduleTitle" required placeholder="Contoh: Seleksi Tahap 1"></div><div class="grid"><div class="field"><label>Tanggal</label><input id="scheduleDate" type="date" required></div><div class="field"><label>Lokasi</label><input id="scheduleLocation" required placeholder="Lokasi kegiatan"></div><div class="field"><label>Waktu Mulai (WIB)</label><input id="scheduleStart" type="time" required></div><div class="field"><label>Waktu Selesai (WIB)</label><input id="scheduleEnd" type="time" required></div></div><div class="field"><label>Metode Absensi</label><select id="scheduleAttendanceMode"><option value="staff_scan">Admin/Pelatih scan QR peserta</option><option value="participant_scan">Peserta scan QR jadwal</option></select><p class="tiny muted">Jika memilih scan peserta, peserta masuk ke akun masing-masing lalu scan QR jadwal saat waktu kegiatan berlangsung.</p></div><p class="tiny muted" id="scheduleTimeHelp">Waktu selesai harus setelah waktu mulai. Jadwal menggunakan WIB dan tidak dapat melewati tengah malam.</p><div id="scheduleTimeMessage" class="notice hidden"></div><button id="saveScheduleButton" type="submit">Simpan Jadwal</button></form></div><div id="schedulesList" class="list">Memuat jadwal...</div></section>
 <section class="page hidden" id="page-myattendance"><div class="page-head"><h2>Rekapan Kehadiran Saya</h2></div><div class="grid" id="myAttendanceStats"></div><div class="panel"><h3>Riwayat Jadwal Saya</h3><div id="myAttendanceList" class="list">Memuat riwayat...</div></div></section>
@@ -724,51 +730,31 @@ async function changeOwnPassword(e){e.preventDefault();if(profile?.role!=='peser
 
 async function renderDashboard(){
   let stats='';
-
   if(profile.role==='peserta'){
-    const{count,error}=await sb
-      .from('attendance')
-      .select('id',{count:'exact',head:true})
-      .eq('participant_id',profile.id);
-
+    const{count,error}=await sb.from('attendance').select('id',{count:'exact',head:true}).eq('participant_id',profile.id);
     if(error)console.warn('Gagal menghitung absensi:',error.message);
-
     const attended=count||0;
-
+    const total=schedules.length;
+    const rate=total?Math.min(100,Math.round((attended/total)*100)):0;
     stats=`
-      <div class="stat"><b>${attended}</b><span>Jadwal dihadiri</span></div>
-      <div class="stat"><b>${schedules.length}</b><span>Total jadwal</span></div>
+      <div class="stat dashboard-stat"><span class="dashboard-stat-icon">✅</span><div><b>${attended}</b><span>Jadwal dihadiri</span></div></div>
+      <div class="stat dashboard-stat"><span class="dashboard-stat-icon">📅</span><div><b>${total}</b><span>Total jadwal tersedia</span></div></div>
+      <div class="stat dashboard-stat"><span class="dashboard-stat-icon">📊</span><div><b>${rate}%</b><span>Perbandingan kehadiran dengan jadwal</span></div></div>
     `;
   }else{
     stats=`
-      <div class="stat"><b>${participants.length}</b><span>Jumlah peserta</span></div>
-      <div class="stat"><b>${schedules.length}</b><span>Total jadwal</span></div>
-      <div class="stat"><b>${announcements.length}</b><span>Pengumuman</span></div>
+      <div class="stat dashboard-stat"><span class="dashboard-stat-icon">👥</span><div><b>${participants.length}</b><span>Jumlah peserta</span></div></div>
+      <div class="stat dashboard-stat"><span class="dashboard-stat-icon">📅</span><div><b>${schedules.length}</b><span>Total jadwal</span></div></div>
+      <div class="stat dashboard-stat"><span class="dashboard-stat-icon">📢</span><div><b>${announcements.length}</b><span>Pengumuman</span></div></div>
     `;
-
     if(isAdmin()){
-      const{count,error}=await sb
-        .from('profiles')
-        .select('id',{count:'exact',head:true})
-        .eq('role','peserta')
-        .eq('approval_status','pending');
-
-      if(error){
-        console.warn('Gagal menghitung pendaftaran:',error.message);
-      }
-
-      stats+=`
-        <div class="stat">
-          <b>${count||0}</b>
-          <span>Pendaftaran Menunggu Persetujuan</span>
-        </div>
-      `;
+      const{count,error}=await sb.from('profiles').select('id',{count:'exact',head:true}).eq('role','peserta').eq('approval_status','pending');
+      if(error)console.warn('Gagal menghitung pendaftaran:',error.message);
+      stats+=`<div class="stat dashboard-stat"><span class="dashboard-stat-icon">🕒</span><div><b>${count||0}</b><span>Pendaftaran menunggu persetujuan</span></div></div>`;
     }
   }
-
   $('dashboardStats').innerHTML=stats;
 }
-
 function todayWIB(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const v={};parts.forEach(x=>v[x.type]=x.value);return `${v.year}-${v.month}-${v.day}`;}
 function completedSchedules(){const today=todayWIB();return schedules.filter(s=>String(s.schedule_date||s.date||'').slice(0,10)<=today&&String(s.schedule_date||s.date||'').slice(0,10));}
 let attendanceByParticipant=new Map();
