@@ -973,9 +973,9 @@ async function resetParticipantPassword(id){
   if(!isAdmin())return;
   const p=participants.find(x=>x.id===id);
   if(!p)return;
-  const newPassword=prompt(`Buat password baru untuk ${p.full_name||'peserta'} (ID: ${p.participant_id||'-'}).\nMinimal 6 karakter. Jangan gunakan password yang mudah ditebak.`);
+ const newPassword=prompt(`Buat password baru untuk ${p.full_name||'peserta'} (ID: ${p.participant_id||'-'}).\nMinimal 8 karakter. Jangan gunakan password yang mudah ditebak.`);
   if(newPassword===null)return;
-  if(newPassword.length<6){alert('Password minimal 6 karakter.');return;}
+  if(newPassword.length<8){alert('Password minimal 8 karakter.');return;}
   const confirmPassword=prompt('Ketik ulang password baru untuk memastikan tidak salah:');
   if(confirmPassword===null)return;
   if(newPassword!==confirmPassword){alert('Kedua password tidak sama. Reset dibatalkan.');return;}
