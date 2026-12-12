@@ -876,7 +876,7 @@ function filterParticipants(){
 }
 
 let publicParticipants=[];
-let publicAttendanceByParticipant=new Map();
+
 
 async function loadPublicParticipants(){
   if(profile?.role!=='peserta')return;
@@ -885,31 +885,20 @@ async function loadPublicParticipants(){
   if(!list)return;
   list.textContent='Memuat data peserta...';
 
-  const [{data:people,error:peopleError},{data:attendance,error:attendanceError}]=await Promise.all([
-    sb.from('profiles')
-      .select('id,full_name,role,participant_id,class_name,position')
-      .eq('role','peserta')
-      .eq('approval_status','approved')
-      .order('full_name'),
-    sb.from('attendance').select('participant_id,schedule_id')
-  ]);
+  const {data:people,error}=await sb.rpc('get_public_participants');
 
-  if(peopleError){
-    list.innerHTML='<div class="empty">Data peserta belum dapat dimuat: '+esc(peopleError.message)+'</div>';
-    return;
-  }
-  if(attendanceError){
-    list.innerHTML='<div class="empty">Data persentase kehadiran belum dapat dimuat: '+esc(attendanceError.message)+'</div>';
+  if(error){
+    list.innerHTML='<div class="empty">Data peserta belum dapat dimuat: '+esc(error.message)+'</div>';
     return;
   }
 
-  publicParticipants=people||[];
-  publicAttendanceByParticipant=new Map();
-  (attendance||[]).forEach(a=>{
-    if(!publicAttendanceByParticipant.has(a.participant_id))
-      publicAttendanceByParticipant.set(a.participant_id,new Set());
-    publicAttendanceByParticipant.get(a.participant_id).add(a.schedule_id);
-  });
+  publicParticipants=(people||[]).map((p,index)=>({
+    id:String(index),
+    full_name:p.full_name,
+    class_name:p.class_name,
+    position:p.position,
+    attendance_percentage:Number(p.attendance_percentage||0)
+  }));
 
   renderPublicParticipants();
 }
@@ -920,9 +909,8 @@ function renderPublicParticipants(){
   if(!list)return;
 
   const q=($('publicParticipantSearch')?.value||'').toLowerCase();
-  const done=completedSchedules();
   const rows=[...publicParticipants]
-    .filter(p=>[p.full_name,p.participant_id,p.class_name,p.position]
+    .filter(p=>[p.full_name,p.class_name,p.position]
       .some(v=>String(v||'').toLowerCase().includes(q)))
     .sort((a,b)=>String(a.full_name||'').localeCompare(String(b.full_name||''),'id'));
 
@@ -938,9 +926,7 @@ function renderPublicParticipants(){
       </thead>
       <tbody>
         ${rows.map(p=>{
-          const attended=publicAttendanceByParticipant.get(p.id)||new Set();
-          const present=done.filter(s=>attended.has(s.id)).length;
-          const rate=done.length?Math.round(present/done.length*100):0;
+  const rate=p.attendance_percentage;
           return `
             <tr>
               <td>${esc(p.full_name||'-')}</td>
