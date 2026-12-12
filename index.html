@@ -803,7 +803,57 @@ async function reviewRegistration(userId,decision){
 function participantStats(id){const done=completedSchedules(),attended=attendanceByParticipant.get(id)||new Set(),present=done.filter(s=>attended.has(s.id)).length,total=done.length;return{present,total,absent:Math.max(0,total-present),rate:total?Math.round(present/total*100):0};}
 function attendanceCount(id){return (attendanceByParticipant.get(id)||new Set()).size;}
 function sortParticipantsByAttendance(list){return [...(list||[])].sort((a,b)=>attendanceCount(b.id)-attendanceCount(a.id)||String(a.full_name||'').localeCompare(String(b.full_name||''),'id'));}
-function filterParticipants(){const q=($('participantSearch')?.value||'').toLowerCase();const rows=sortParticipantsByAttendance(participants.filter(p=>[p.full_name,p.participant_id,p.class_name,p.position].some(v=>String(v||'').toLowerCase().includes(q))));$('participantsList').innerHTML=rows.length?`<table><thead><tr><th>Nama (klik untuk profil)</th><th>ID</th><th>Kelas</th><th>Posisi</th><th>Kehadiran</th>${isAdmin()?'<th>Aksi</th>':''}</tr></thead><tbody>${rows.map(p=>{const st=participantStats(p.id);return`<tr><td><button class="participant-link" onclick="openParticipantDetail('${p.id}')">${esc(p.full_name)}</button></td><td>${esc(p.participant_id)}</td><td>${esc(p.class_name)}</td><td>${esc(p.position)}</td><td class="rate-cell"><strong>${st.rate}%</strong><div class="tiny muted">${st.present}/${st.total} jadwal</div><div class="rate-track"><div class="rate-fill" style="width:${st.rate}%"></div></div></td>${isAdmin()?`<td><div class="actions"><button class="danger small" onclick="deleteParticipant('${p.id}')">Hapus</button></div></td>`:''}</tr>`}).join('')}</tbody></table><p class="tiny muted">Persentase dihitung dari jadwal yang tanggalnya sudah berlangsung (WIB).</p>`:'<div class="empty">Peserta tidak ditemukan.</div>';}
+function filterParticipants(){
+  const q=($('participantSearch')?.value||'').toLowerCase();
+
+  const rows=sortParticipantsByAttendance(
+    participants.filter(p=>
+      [p.full_name,p.participant_id,p.class_name,p.position]
+      .some(v=>String(v||'').toLowerCase().includes(q))
+    )
+  );
+
+  $('participantsList').innerHTML=rows.length?`
+    <table>
+      <thead>
+        <tr>
+          <th>Nama Peserta</th>
+          <th>Kelas</th>
+          <th>Posisi</th>
+          <th>Persentase Kehadiran</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(p=>{
+          const st=participantStats(p.id);
+          return `
+            <tr>
+              <td>
+                ${isStaff()?`
+  <button class="participant-link"
+    onclick="openParticipantDetail('${p.id}')">
+    ${esc(p.full_name||'-')}
+    </button>
+`:esc(p.full_name||'-')}
+              </td>
+              <td>${esc(p.class_name||'-')}</td>
+              <td>${esc(p.position||'-')}</td>
+              <td class="rate-cell">
+                <strong>${st.rate}%</strong>
+                <div class="rate-track">
+                  <div class="rate-fill" style="width:${st.rate}%"></div>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+    <p class="tiny muted">
+      Persentase dihitung dari jadwal yang tanggalnya sudah berlangsung (WIB).
+    </p>
+  `:'<div class="empty">Peserta tidak ditemukan.</div>';
+}
 async function openParticipantDetail(id){if(!isStaff())return;const p=participants.find(x=>x.id===id);if(!p)return;const stats=participantStats(id),attended=attendanceByParticipant.get(id)||new Set(),done=completedSchedules();const history=done.map(s=>({s,hit:attended.has(s.id)})).sort((a,b)=>String(b.s.schedule_date||'').localeCompare(String(a.s.schedule_date||'')));$('participantDetailContent').innerHTML=`<h2 style="margin-top:0">${esc(p.full_name||'-')}</h2><div class="profile-grid"><div class="profile-field"><small>Nama lengkap</small><b>${esc(p.full_name||'-')}</b></div><div class="profile-field"><small>ID Peserta</small><b>${esc(p.participant_id||'-')}</b></div><div class="profile-field"><small>Kelas</small><b>${esc(p.class_name||'-')}</b></div><div class="profile-field"><small>Posisi</small><b>${esc(p.position||'-')}</b></div></div>${isAdmin()?`
 <div class="card" style="margin-top:20px">
   <h3>Pengaturan Akun Peserta</h3>
