@@ -1670,9 +1670,16 @@ async function openParticipantDetail(id){
   const stats=participantStats(id),attended=attendanceByParticipant.get(id)||new Set(),done=completedSchedules();
   const history=done.map(s=>({s,hit:attended.has(s.id)})).sort((a,b)=>String(b.s.schedule_date||'').localeCompare(String(a.s.schedule_date||'')));
 
-  // Email akun tersimpan di Supabase Auth, bukan otomatis tersedia dari tabel profiles.
-  // Tampilkan username dari profiles; email akan diisi melalui fungsi admin khusus jika disediakan.
-  let emailLabel = p.email || 'Tidak tersedia dari tabel profiles';
+  // Ambil email secara aman dari Supabase Auth melalui Edge Function khusus staff.
+  let emailLabel = 'Memuat email...';
+  try {
+    const { data: emailData, error: emailError } = await sb.functions.invoke('admin-get-participant-email', { body: { user_id: id } });
+    if (emailError) throw emailError;
+    emailLabel = emailData?.email || 'Email tidak ditemukan';
+  } catch (emailErr) {
+    console.error('Gagal mengambil email peserta:', emailErr);
+    emailLabel = 'Gagal memuat email';
+  }
   $('participantDetailContent').innerHTML=`
     <h2 style="margin-top:0">${esc(p.full_name||'-')}</h2>
     <div class="profile-grid">
