@@ -394,25 +394,25 @@ input:focus,select:focus,textarea:focus{
  .sidebar{overscroll-behavior:contain!important}
 }
 @media(min-width:901px){#mobileMenuButton{display:none!important}}
-/* Light theme sidebar follows the white page palette. */
+/* Light theme: keep sidebar dark with bright text, matching dark-mode readability. */
 html[data-theme="light"] .sidebar{
- background:linear-gradient(165deg,#ffffff 0%,#f3f7ff 100%)!important;
- color:#172b49!important;border:1px solid #dce6f5!important;
- box-shadow:0 12px 34px rgba(20,45,85,.10)!important;
+ background:linear-gradient(165deg,#101d36 0%,#0b162b 100%)!important;
+ color:#f8fbff!important;border:1px solid #263958!important;
+ box-shadow:0 18px 45px rgba(13,28,52,.20)!important;
 }
 html[data-theme="light"] .sidebar .sidebar-brand strong,
-html[data-theme="light"] .sidebar .user-mini strong{color:#172b49!important}
+html[data-theme="light"] .sidebar .user-mini strong{color:#ffffff!important}
 html[data-theme="light"] .sidebar .sidebar-brand span,
-html[data-theme="light"] .sidebar .user-mini .muted{color:#687b98!important}
-html[data-theme="light"] .sidebar .user-mini{background:#edf3ff!important;border-color:#dce6f5!important}
-html[data-theme="light"] .sidebar .nav button{color:#425675!important}
-html[data-theme="light"] .sidebar .nav button:hover{background:#eaf1ff!important;color:#1d4ed8!important}
+html[data-theme="light"] .sidebar .user-mini .muted{color:#d0dbea!important}
+html[data-theme="light"] .sidebar .user-mini{background:#ffffff0d!important;border-color:#ffffff24!important}
+html[data-theme="light"] .sidebar .nav button{color:#e8eef8!important}
+html[data-theme="light"] .sidebar .nav button:hover{background:#ffffff18!important;color:#ffffff!important}
 html[data-theme="light"] .sidebar .nav button.active{color:#fff!important;background:linear-gradient(100deg,#3478f6,#225ed5)!important}
 html[data-theme="light"] .sidebar .sidebar-actions .secondary{
- background:#eaf1ff!important;color:#1d4ed8!important;border-color:#d4e2fb!important;
+ background:#ffffff12!important;color:#f1f5fb!important;border-color:#ffffff28!important;
 }
 html[data-theme="light"] .sidebar .sidebar-close-button{
- color:#1d4ed8!important;background:#eaf1ff!important;border-color:#d4e2fb!important;
+ color:#f1f5fb!important;background:#ffffff12!important;border-color:#ffffff28!important;
 }
 html[data-theme="dark"]{
  color-scheme:dark;
