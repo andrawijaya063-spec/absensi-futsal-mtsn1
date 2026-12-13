@@ -766,6 +766,29 @@ html[data-theme="dark"] #participantsList button.participant-link:focus-visible 
   color: #93c5fd !important;
 }
 
+
+/* Sidebar: keterbacaan lebih kuat, khususnya ketika halaman memakai mode terang. */
+html:not([data-theme="dark"]) .sidebar .nav button {
+  color: #e3ebf7 !important;
+  font-weight: 750 !important;
+  font-size: 14px !important;
+  letter-spacing: .1px;
+}
+html:not([data-theme="dark"]) .sidebar .nav button:hover {
+  color: #ffffff !important;
+  background: #263b5c !important;
+}
+html:not([data-theme="dark"]) .sidebar .nav button.active {
+  color: #ffffff !important;
+  background: linear-gradient(110deg,#2563eb,#1d4ed8) !important;
+  font-weight: 800 !important;
+}
+html:not([data-theme="dark"]) .sidebar .user-mini,
+html:not([data-theme="dark"]) .sidebar .user-mini strong {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+
 </style>
 </head>
 <body>
@@ -1415,7 +1438,7 @@ async function renderDashboard(){
 function todayWIB(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const v={};parts.forEach(x=>v[x.type]=x.value);return `${v.year}-${v.month}-${v.day}`;}
 function completedSchedules(){const today=todayWIB();return schedules.filter(s=>String(s.schedule_date||s.date||'').slice(0,10)<=today&&String(s.schedule_date||s.date||'').slice(0,10));}
 let attendanceByParticipant=new Map();
-async function loadParticipants(){if(!isStaff())return;const[{data,error},{data:attendance,error:attendanceError}]=await Promise.all([sb.from('profiles').select('id,full_name,role,participant_id,class_name,position').eq('role','peserta').order('full_name'),sb.from('attendance').select('participant_id,schedule_id')]);if(error){$('participantsList').textContent='Gagal memuat peserta: '+error.message;return;}if(attendanceError){$('participantsList').textContent='Gagal memuat data kehadiran: '+attendanceError.message;return;}participants=data||[];attendanceByParticipant=new Map();(attendance||[]).forEach(a=>{if(!attendanceByParticipant.has(a.participant_id))attendanceByParticipant.set(a.participant_id,new Set());attendanceByParticipant.get(a.participant_id).add(a.schedule_id);});filterParticipants();await renderDashboard();}
+async function loadParticipants(){if(!isStaff())return;const[{data,error},{data:attendance,error:attendanceError}]=await Promise.all([sb.from('profiles').select('id,full_name,role,participant_id,class_name,position,username').eq('role','peserta').order('full_name'),sb.from('attendance').select('participant_id,schedule_id')]);if(error){$('participantsList').textContent='Gagal memuat peserta: '+error.message;return;}if(attendanceError){$('participantsList').textContent='Gagal memuat data kehadiran: '+attendanceError.message;return;}participants=data||[];attendanceByParticipant=new Map();(attendance||[]).forEach(a=>{if(!attendanceByParticipant.has(a.participant_id))attendanceByParticipant.set(a.participant_id,new Set());attendanceByParticipant.get(a.participant_id).add(a.schedule_id);});filterParticipants();await renderDashboard();}
 
 
 async function loadPendingRegistrations(){
@@ -1638,28 +1661,97 @@ function renderPublicParticipants(){
   `:'<div class="empty">Peserta tidak ditemukan.</div>';
 }
 
-async function openParticipantDetail(id){if(!isStaff())return;const p=participants.find(x=>x.id===id);if(!p)return;const stats=participantStats(id),attended=attendanceByParticipant.get(id)||new Set(),done=completedSchedules();const history=done.map(s=>({s,hit:attended.has(s.id)})).sort((a,b)=>String(b.s.schedule_date||'').localeCompare(String(a.s.schedule_date||'')));$('participantDetailContent').innerHTML=`<h2 style="margin-top:0">${esc(p.full_name||'-')}</h2><div class="profile-grid"><div class="profile-field"><small>Nama lengkap</small><b>${esc(p.full_name||'-')}</b></div><div class="profile-field"><small>ID Peserta</small><b>${esc(p.participant_id||'-')}</b></div><div class="profile-field"><small>Kelas</small><b>${esc(p.class_name||'-')}</b></div><div class="profile-field"><small>Posisi</small><b>${esc(p.position||'-')}</b></div></div>${isAdmin()?`
-<div class="card" style="margin-top:20px">
-  <h3>Pengaturan Akun Peserta</h3>
+async function openParticipantDetail(id){
+  if(!isStaff())return;
+  const p=participants.find(x=>x.id===id);
+  if(!p)return;
+  const stats=participantStats(id),attended=attendanceByParticipant.get(id)||new Set(),done=completedSchedules();
+  const history=done.map(s=>({s,hit:attended.has(s.id)})).sort((a,b)=>String(b.s.schedule_date||'').localeCompare(String(a.s.schedule_date||'')));
 
-  <button class="secondary" onclick="resetParticipantPassword('${p.id}')">
-    Reset Password
-  </button>
+  // Email akun tersimpan di Supabase Auth, bukan otomatis tersedia dari tabel profiles.
+  // Tampilkan username dari profiles; email akan diisi melalui fungsi admin khusus jika disediakan.
+  let emailLabel = p.email || 'Tidak tersedia dari tabel profiles';
+  $('participantDetailContent').innerHTML=`
+    <h2 style="margin-top:0">${esc(p.full_name||'-')}</h2>
+    <div class="profile-grid">
+      <div class="profile-field"><small>Nama lengkap</small><b>${esc(p.full_name||'-')}</b></div>
+      <div class="profile-field"><small>ID Peserta</small><b>${esc(p.participant_id||'-')}</b></div>
+      <div class="profile-field"><small>Username</small><b>${esc(p.username||'Belum dibuat')}</b></div>
+      <div class="profile-field"><small>Email akun</small><b>${esc(emailLabel)}</b></div>
+      <div class="profile-field"><small>Kelas</small><b>${esc(p.class_name||'-')}</b></div>
+      <div class="profile-field"><small>Posisi</small><b>${esc(p.position||'-')}</b></div>
+    </div>
+    ${isAdmin()?`
+      <div class="card" style="margin-top:20px">
+        <h3>Edit Data Peserta</h3>
+        <p class="tiny muted">Nama dan ID peserta dikunci. Admin hanya dapat mengubah kelas dan posisi.</p>
+        <form id="adminEditParticipantForm" onsubmit="adminUpdateParticipantProfile(event,'${p.id}')">
+          <div class="field">
+            <label>Nama peserta (tidak dapat diubah)</label>
+            <input value="${esc(p.full_name||'')}" disabled>
+          </div>
+          <div class="field">
+            <label>ID peserta (tidak dapat diubah)</label>
+            <input value="${esc(p.participant_id||'')}" disabled>
+          </div>
+          <div class="field">
+            <label>Kelas</label>
+            <input id="adminEditParticipantClass" value="${esc(p.class_name||'')}" maxlength="30" required>
+          </div>
+          <div class="field">
+            <label>Posisi</label>
+            <select id="adminEditParticipantPosition" required>
+              ${['FLANK','pivot','kiper','anchor'].map(v=>`<option value="${v}" ${String(p.position||'').toLowerCase()===v.toLowerCase()?'selected':''}>${v.toUpperCase()}</option>`).join('')}
+              ${p.position&&!['FLANK','pivot','kiper','anchor'].some(v=>v.toLowerCase()===String(p.position).toLowerCase())?`<option value="${esc(p.position)}" selected>${esc(p.position)}</option>`:''}
+            </select>
+          </div>
+          <button type="submit">Simpan Perubahan</button>
+          <div id="adminEditParticipantMessage" class="notice hidden"></div>
+        </form>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>Pengaturan Akun Peserta</h3>
+        <button class="secondary" onclick="resetParticipantPassword('${p.id}')">Reset Password</button>
+        <div class="field" style="margin-top:15px">
+          <label>Email Baru Peserta</label>
+          <input type="email" id="adminNewEmail" placeholder="Masukkan email baru peserta">
+        </div>
+        <button class="primary" onclick="adminChangeParticipantEmail('${p.id}')">Ubah Email Peserta</button>
+      </div>
+    `:''}
+    <h3 style="margin-top:22px">Ringkasan Kehadiran</h3>
+    <div class="grid">
+      <div class="stat"><b>${stats.present}</b><span>Jadwal dihadiri</span></div>
+      <div class="stat"><b>${stats.absent}</b><span>Jadwal tidak dihadiri</span></div>
+      <div class="stat"><b>${stats.rate}%</b><span>Persentase kehadiran</span></div>
+    </div>
+    <h3 style="margin-top:22px">Riwayat Absensi</h3>
+    ${history.length?`<div class="table-wrap"><table><thead><tr><th>Jadwal</th><th>Tanggal</th><th>Waktu</th><th>Status</th></tr></thead><tbody>${history.map(({s,hit})=>`<tr><td>${esc(s.title||s.name||'Jadwal')}</td><td>${fmtDate(s.schedule_date||s.date)}</td><td>${scheduleTime(s)}</td><td><span class="pill ${hit?'green':'red'}">${hit?'Hadir':'Tidak hadir'}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada jadwal yang berlangsung.</div>'}`;
+  navigate('participant-detail');
+}
 
-  <div class="field" style="margin-top:15px">
-    <label>Email Baru Peserta</label>
-    <input
-      type="email"
-      id="adminNewEmail"
-      placeholder="Masukkan email baru peserta"
-    >
-  </div>
+async function adminUpdateParticipantProfile(event,id){
+  event.preventDefault();
+  if(!isAdmin())return;
+  const p=participants.find(x=>x.id===id);
+  if(!p)return;
+  const className=$('adminEditParticipantClass').value.trim();
+  const position=$('adminEditParticipantPosition').value;
+  const message=$('adminEditParticipantMessage');
+  if(!className||!position){message.textContent='Kelas dan posisi wajib diisi.';message.classList.remove('hidden');message.classList.add('error');return;}
+  if(!confirm(`Simpan perubahan kelas dan posisi untuk ${p.full_name}?`))return;
+  const button=$('adminEditParticipantForm').querySelector('button[type="submit"]');
+  button.disabled=true;
+  const {error}=await sb.from('profiles').update({class_name:className,position}).eq('id',id).eq('role','peserta');
+  button.disabled=false;
+  if(error){message.textContent='Gagal menyimpan: '+error.message;message.classList.remove('hidden');message.classList.add('error');return;}
+  p.class_name=className;p.position=position;
+  message.textContent='Kelas dan posisi berhasil diperbarui.';
+  message.classList.remove('hidden','error');message.classList.add('success');
+  await loadParticipants();
+  await openParticipantDetail(id);
+}
 
-  <button class="primary" onclick="adminChangeParticipantEmail('${p.id}')">
-    Ubah Email Peserta
-  </button>
-</div>
-`:''}<h3 style="margin-top:22px">Ringkasan Kehadiran</h3><div class="grid"><div class="stat"><b>${stats.present}</b><span>Jadwal dihadiri</span></div><div class="stat"><b>${stats.absent}</b><span>Jadwal tidak dihadiri</span></div><div class="stat"><b>${stats.rate}%</b><span>Persentase kehadiran</span></div></div><h3 style="margin-top:22px">Riwayat Absensi</h3>${history.length?`<div class="table-wrap"><table><thead><tr><th>Jadwal</th><th>Tanggal</th><th>Waktu</th><th>Status</th></tr></thead><tbody>${history.map(({s,hit})=>`<tr><td>${esc(s.title||s.name||'Jadwal')}</td><td>${fmtDate(s.schedule_date||s.date)}</td><td>${scheduleTime(s)}</td><td><span class="pill ${hit?'green':'red'}">${hit?'Hadir':'Tidak hadir'}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada jadwal yang berlangsung.</div>'}`;navigate('participant-detail');}
 function selectionStatusClass(status){return status==='LOLOS'?'status-lolos':status==='TIDAK LOLOS'?'status-tidak':'status-mengulang';}
 function selectionStatusPill(status){return `<span class="pill ${selectionStatusClass(status)}">${esc(status||'-')}</span>`;}
 async function createSelectionStage(e){
