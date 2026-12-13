@@ -1578,11 +1578,12 @@ async function loadPublicParticipants(){
     return;
   }
 
-  publicParticipants=(people||[]).map((p,index)=>({
-    id:String(index),
+  publicParticipants=(people||[]).map(p=>({
+    id:p.id,
     full_name:p.full_name,
     class_name:p.class_name,
     position:p.position,
+    attendance_count:Number(p.attendance_count||0),
     attendance_percentage:Number(p.attendance_percentage||0)
   }));
 
@@ -1598,7 +1599,11 @@ function renderPublicParticipants(){
   const rows=[...publicParticipants]
     .filter(p=>[p.full_name,p.class_name,p.position]
       .some(v=>String(v||'').toLowerCase().includes(q)))
-    .sort((a,b)=>String(a.full_name||'').localeCompare(String(b.full_name||''),'id'));
+    // Samakan persis dengan halaman admin: jumlah catatan absensi terbanyak di atas.
+    .sort((a,b)=>
+      Number(b.attendance_count||0)-Number(a.attendance_count||0) ||
+      String(a.full_name||'').localeCompare(String(b.full_name||''),'id')
+    );
 
   list.innerHTML=rows.length?`
     <table>
