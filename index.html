@@ -721,6 +721,51 @@ html[data-theme="dark"] .sidebar .nav button.active{
   font-weight:800!important;
 }
 
+
+/* Nama peserta tetap berupa tombol yang dapat membuka profil, tanpa kotak/warna latar. */
+#participantsList button.participant-link,
+#participantsList button.participant-link:hover,
+#participantsList button.participant-link:focus,
+#participantsList button.participant-link:active {
+  display: inline !important;
+  width: auto !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: #26364b !important;
+  font: inherit !important;
+  font-weight: 600 !important;
+  line-height: 1.45 !important;
+  text-align: left !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  filter: none !important;
+  transform: none !important;
+}
+#participantsList button.participant-link:hover,
+#participantsList button.participant-link:focus-visible {
+  color: #1d4ed8 !important;
+  text-decoration: underline !important;
+  outline: none !important;
+}
+html[data-theme="dark"] #participantsList button.participant-link,
+html[data-theme="dark"] #participantsList button.participant-link:hover,
+html[data-theme="dark"] #participantsList button.participant-link:focus,
+html[data-theme="dark"] #participantsList button.participant-link:active {
+  background: transparent !important;
+  border: 0 !important;
+  color: #e2eaf5 !important;
+}
+html[data-theme="dark"] #participantsList button.participant-link:hover,
+html[data-theme="dark"] #participantsList button.participant-link:focus-visible {
+  color: #93c5fd !important;
+}
+
 </style>
 </head>
 <body>
