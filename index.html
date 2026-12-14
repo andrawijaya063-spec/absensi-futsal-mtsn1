@@ -929,7 +929,7 @@ html:not([data-theme="dark"]) .sidebar .user-mini strong {
   
 <div id="changePasswordPanel" class="panel hidden profile-section-panel"><div class="profile-section-heading"><div><span class="profile-eyebrow">KEAMANAN</span><h3>Ganti Password Akun</h3><p class="tiny muted">Perbarui password untuk menjaga keamanan akun Anda.</p></div><span class="profile-section-icon">🔒</span></div><p class="muted tiny">Masukkan password lama, lalu tentukan password baru. Password baru minimal 8 karakter.</p><form id="changePasswordForm"><div class="field"><label>Password Lama</label><input id="oldPassword" type="password" autocomplete="current-password" minlength="6" required></div><div class="field"><label>Password Baru</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required></div><div class="field"><label>Ulangi Password Baru</label><input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" required></div><button id="changePasswordButton" type="submit">Simpan Password Baru</button></form><div id="changePasswordMessage" class="notice hidden"></div></div>
 </section>
-<section class="page hidden" id="page-participants"><div class="page-head"><h2>Data Peserta</h2><div class="actions"><button class="secondary" onclick="loadParticipants()">Muat Ulang</button><button id="pdfButton" onclick="exportParticipantCards()">Cetak Kartu PDF</button></div></div><div class="panel"><div class="field"><label>Cari peserta</label><input id="participantSearch" placeholder="Cari nama, ID, kelas, atau posisi..." oninput="filterParticipants()"></div><div id="participantsList" class="table-wrap">Memuat data peserta...</div></div></section> 
+<section class="page hidden" id="page-participants"><div class="page-head"><h2>Data Peserta</h2><div class="actions"><button class="secondary" onclick="loadParticipants()">Muat Ulang</button><button id="pdfButton" onclick="exportParticipantCards()">Cetak Kartu PDF A4</button><button id="sendAllCardsButton" class="hidden" onclick="sendAllParticipantCards()">Kirim Semua Kartu via Email</button></div></div><div id="cardEmailMessage" class="notice hidden"></div><div class="panel"><div class="field"><label>Cari peserta</label><input id="participantSearch" placeholder="Cari nama, ID, kelas, atau posisi..." oninput="filterParticipants()"></div><div id="participantsList" class="table-wrap">Memuat data peserta...</div></div></section> 
 <section class="page hidden" id="page-public-participants">
   <div class="page-head">
     <h2>Data Peserta</h2>
@@ -1457,7 +1457,7 @@ async function renderDashboard(){
 function todayWIB(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const v={};parts.forEach(x=>v[x.type]=x.value);return `${v.year}-${v.month}-${v.day}`;}
 function completedSchedules(){const today=todayWIB();return schedules.filter(s=>String(s.schedule_date||s.date||'').slice(0,10)<=today&&String(s.schedule_date||s.date||'').slice(0,10));}
 let attendanceByParticipant=new Map();
-async function loadParticipants(){if(!isStaff())return;const[{data,error},{data:attendance,error:attendanceError}]=await Promise.all([sb.from('profiles').select('id,full_name,role,participant_id,class_name,position,username').eq('role','peserta').eq('approval_status','approved').order('full_name'),sb.from('attendance').select('participant_id,schedule_id')]);if(error){$('participantsList').textContent='Gagal memuat peserta: '+error.message;return;}if(attendanceError){$('participantsList').textContent='Gagal memuat data kehadiran: '+attendanceError.message;return;}participants=data||[];attendanceByParticipant=new Map();(attendance||[]).forEach(a=>{if(!attendanceByParticipant.has(a.participant_id))attendanceByParticipant.set(a.participant_id,new Set());attendanceByParticipant.get(a.participant_id).add(a.schedule_id);});filterParticipants();await renderDashboard();}
+async function loadParticipants(){if(!isStaff())return;$('sendAllCardsButton')?.classList.toggle('hidden',!isAdmin());hideMessage('cardEmailMessage');const[{data,error},{data:attendance,error:attendanceError}]=await Promise.all([sb.from('profiles').select('id,full_name,role,participant_id,class_name,position,username').eq('role','peserta').eq('approval_status','approved').order('full_name'),sb.from('attendance').select('participant_id,schedule_id')]);if(error){$('participantsList').textContent='Gagal memuat peserta: '+error.message;return;}if(attendanceError){$('participantsList').textContent='Gagal memuat data kehadiran: '+attendanceError.message;return;}participants=data||[];attendanceByParticipant=new Map();(attendance||[]).forEach(a=>{if(!attendanceByParticipant.has(a.participant_id))attendanceByParticipant.set(a.participant_id,new Set());attendanceByParticipant.get(a.participant_id).add(a.schedule_id);});filterParticipants();await renderDashboard();}
 
 
 async function loadPendingRegistrations(){
@@ -1589,7 +1589,10 @@ function filterParticipants(){
               </td>
               ${isAdmin()?`
                 <td>
-                  <button class="danger small" onclick="deleteParticipant('${p.id}')">Hapus</button>
+                  <div class="actions">
+                    <button type="button" class="secondary small" onclick="sendParticipantCardEmail('${p.id}')">Kirim Kartu</button>
+                    <button class="danger small" onclick="deleteParticipant('${p.id}')">Hapus</button>
+                  </div>
                 </td>
               `:''}
             </tr>
@@ -2027,6 +2030,116 @@ async function loadScheduleRecap(){if(!isStaff())return;const id=$('recapSchedul
 async function changeAttendanceStatus(participantId,isPresent){if(!isStaff())return;const reason=prompt(isPresent?'Alasan mengubah status menjadi BELUM HADIR:':'Alasan menandai peserta HADIR:');if(reason===null)return;if(!reason.trim()){alert('Alasan perubahan wajib diisi.');return;}const scheduleId=$('recapSchedule').value;if(isPresent){const{error:updateError}=await sb.from('attendance').update({attendance_method:'manual',attendance_note:reason.trim()}).eq('schedule_id',scheduleId).eq('participant_id',participantId);if(updateError){alert('Gagal memperbarui catatan: '+updateError.message);return;}const{error}=await sb.from('attendance').delete().eq('schedule_id',scheduleId).eq('participant_id',participantId);if(error){alert('Gagal mengubah status: '+error.message);return;}}else{const{error}=await sb.from('attendance').insert({schedule_id:scheduleId,participant_id:participantId,recorded_by:user.id,attendance_method:'manual',attendance_note:reason.trim()});if(error){alert(error.code==='23505'?'Peserta sudah tercatat hadir.':'Gagal menandai hadir: '+error.message);return;}}await loadScheduleRecap();await loadScanAttendance();alert('Status kehadiran berhasil diperbarui dan dicatat dalam riwayat.');}
 // Ekspos fungsi ke window agar tombol HTML dapat memanggilnya dengan aman.
 window.changeAttendanceStatus = changeAttendanceStatus;
+
+// Membuat satu file PDF individual dengan desain kartu yang sama seperti kartu cetak A4.
+function createSingleParticipantCardPdf(p){
+  if(!window.jspdf||!window.QRCode)throw new Error('Library PDF/QR belum termuat. Muat ulang halaman.');
+  const{jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'landscape',unit:'mm',format:[91,65]});
+  const x=0,y=0,cardW=91,cardH=65;
+  const C={navy:[15,31,58],navy2:[25,48,82],gold:[196,158,82],goldLight:[239,222,180],paper:[255,255,255],ink:[28,39,58],muted:[105,116,133],pale:[246,243,235],line:[220,216,205]};
+  doc.setFillColor(...C.paper);doc.setDrawColor(...C.gold);doc.setLineWidth(.55);
+  doc.roundedRect(x+.3,y+.3,cardW-.6,cardH-.6,2.8,2.8,'FD');
+  doc.setFillColor(...C.navy);doc.roundedRect(x+.55,y+.55,cardW-1.1,18,2.5,2.5,'F');
+  doc.setFillColor(...C.navy);doc.rect(x+.55,y+15.3,cardW-1.1,3.25,'F');
+  doc.setFillColor(...C.gold);doc.rect(x+.55,y+18.3,cardW-1.1,1.15,'F');
+  doc.setDrawColor(...C.navy2);doc.setLineWidth(.8);doc.circle(x+cardW-9,y+8,6.2,'S');
+  doc.setDrawColor(...C.gold);doc.setLineWidth(.55);doc.circle(x+cardW-9,y+8,4.4,'S');
+  doc.setFillColor(...C.gold);doc.circle(x+cardW-9,y+8,1.15,'F');
+  doc.setTextColor(...C.goldLight);doc.setFont('helvetica','bold');doc.setFontSize(5.6);
+  doc.text('KARTU IDENTITAS RESMI',x+5,y+5.2);
+  doc.setTextColor(...C.paper);doc.setFontSize(9.1);
+  doc.text('MTsN 1 MURUNG RAYA',x+5,y+11.2);
+  doc.setFont('helvetica','normal');doc.setFontSize(5.8);doc.setTextColor(226,232,242);
+  doc.text('KARTU PESERTA SELEKSI FUTSAL',x+5,y+15.8);
+  doc.setTextColor(...C.muted);doc.setFont('helvetica','bold');doc.setFontSize(5.4);
+  doc.text('NAMA PESERTA',x+5,y+25);
+  doc.setTextColor(...C.ink);doc.setFont('helvetica','bold');doc.setFontSize(9.3);
+  const nameLines=doc.splitTextToSize(String(p.full_name||'-').toUpperCase(),52).slice(0,2);
+  doc.text(nameLines,x+5,y+31);
+  doc.setFillColor(...C.pale);doc.roundedRect(x+5,y+39,48,10,1.7,1.7,'F');
+  doc.setFillColor(...C.gold);doc.roundedRect(x+5,y+39,1.4,10,.6,.6,'F');
+  doc.setTextColor(...C.muted);doc.setFont('helvetica','bold');doc.setFontSize(5.1);
+  doc.text('ID PESERTA',x+8,y+43);
+  doc.setTextColor(...C.navy);doc.setFontSize(8.1);
+  doc.text(String(p.participant_id||'-'),x+8,y+47.2);
+  doc.setTextColor(...C.muted);doc.setFont('helvetica','bold');doc.setFontSize(5.1);
+  doc.text('KELAS',x+5,y+55);doc.text('POSISI',x+31,y+55);
+  doc.setTextColor(...C.ink);doc.setFontSize(7.1);
+  doc.text(String(p.class_name||'-'),x+5,y+60);
+  doc.text(String(p.position||'-').toUpperCase(),x+31,y+60);
+  const qrBoxX=x+cardW-31,qrBoxY=y+23;
+  doc.setFillColor(...C.paper);doc.setDrawColor(...C.line);doc.setLineWidth(.35);
+  doc.roundedRect(qrBoxX,qrBoxY,26,30,1.8,1.8,'FD');
+  const qr=document.createElement('div');
+  new QRCode(qr,{text:String(p.participant_id||p.id),width:180,height:180,correctLevel:QRCode.CorrectLevel.H});
+  const canvas=qr.querySelector('canvas');
+  if(!canvas)throw new Error('QR Code peserta gagal dibuat.');
+  doc.addImage(canvas.toDataURL('image/png'),'PNG',qrBoxX+2,qrBoxY+1.5,22,22);
+  doc.setTextColor(...C.navy);doc.setFont('helvetica','bold');doc.setFontSize(4.8);
+  doc.text('SCAN QR UNTUK ABSENSI',qrBoxX+13,qrBoxY+27,{align:'center'});
+  doc.setDrawColor(...C.line);doc.setLineWidth(.25);doc.line(x+5,y+62,x+cardW-5,y+62);
+  doc.setTextColor(...C.muted);doc.setFont('helvetica','normal');doc.setFontSize(4.6);
+  doc.text('SELEKSI FUTSAL  •  MTsN 1 MURUNG RAYA',x+cardW/2,y+64,{align:'center'});
+  return doc;
+}
+
+async function sendParticipantCardToServer(p,showProgress=true){
+  if(!isAdmin())throw new Error('Hanya Admin yang dapat mengirim kartu peserta.');
+  const doc=createSingleParticipantCardPdf(p);
+  const dataUri=doc.output('datauristring');
+  const pdfBase64=dataUri.substring(dataUri.indexOf(',')+1);
+  const safeId=String(p.participant_id||'peserta').replace(/[^a-zA-Z0-9_-]/g,'');
+  const fileName='Kartu-Peserta-'+safeId+'.pdf';
+  const{data,error}=await sb.functions.invoke('admin-send-participant-card',{
+    body:{profile_id:p.id,pdfBase64,fileName}
+  });
+  if(error||!data?.success)throw new Error(data?.error||error?.message||'Pengiriman email gagal.');
+  return data;
+}
+
+async function sendParticipantCardEmail(profileId){
+  if(!isAdmin())return;
+  const p=participants.find(x=>x.id===profileId);
+  if(!p){alert('Data peserta tidak ditemukan. Muat ulang daftar peserta.');return;}
+  if(!confirm('Kirim kartu peserta PDF kepada '+(p.full_name||'peserta ini')+' melalui email pribadi yang terdaftar?'))return;
+  const button=[...document.querySelectorAll('#participantsList button')].find(b=>b.getAttribute('onclick')===`sendParticipantCardEmail('${profileId}')`);
+  if(button)button.disabled=true;
+  showMessage('cardEmailMessage','Sedang membuat dan mengirim kartu untuk '+(p.full_name||'peserta')+'...','');
+  try{
+    await sendParticipantCardToServer(p);
+    showMessage('cardEmailMessage','Kartu peserta berhasil dikirim ke email pribadi yang terdaftar untuk '+(p.full_name||'peserta')+'.','success');
+  }catch(err){
+    showMessage('cardEmailMessage','Gagal mengirim kartu '+(p.full_name||'peserta')+': '+err.message,'error');
+  }finally{if(button)button.disabled=false;}
+}
+
+async function sendAllParticipantCards(){
+  if(!isAdmin())return;
+  if(!participants.length)await loadParticipants();
+  const list=sortParticipantsByAttendance(participants);
+  if(!list.length){showMessage('cardEmailMessage','Belum ada peserta untuk dikirimi kartu.','error');return;}
+  if(!confirm('Kirim kartu PDF individual ke email masing-masing dari '+list.length+' peserta? Pengiriman dilakukan satu per satu. Peserta yang belum memiliki email pribadi akan dilaporkan gagal.'))return;
+  const button=$('sendAllCardsButton');
+  button.disabled=true;
+  let success=0,failed=0;
+  const failures=[];
+  try{
+    for(let i=0;i<list.length;i++){
+      const p=list[i];
+      showMessage('cardEmailMessage',`Mengirim kartu ${i+1} dari ${list.length}: ${p.full_name||p.participant_id||'Peserta'}... Berhasil: ${success}, gagal: ${failed}.`,'');
+      try{
+        await sendParticipantCardToServer(p);
+        success++;
+      }catch(err){
+        failed++;
+        failures.push((p.full_name||p.participant_id||p.id)+': '+err.message);
+      }
+    }
+    const detail=failures.slice(0,5).join(' | ');
+    showMessage('cardEmailMessage',`Pengiriman selesai. Berhasil: ${success}. Gagal: ${failed}.`+(detail?' Rincian beberapa kegagalan: '+detail:'')+(failures.length>5?' Dan '+(failures.length-5)+' kegagalan lainnya.':''),failed?'error':'success');
+  }finally{button.disabled=false;}
+}
 
 async function exportParticipantCards(){
   if(!isAdmin())return;
