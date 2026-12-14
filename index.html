@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
 <title>Absensi Futsal — MTsN 1 Murung Raya</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,7 +11,6 @@
 <script src="https://unpkg.com/html5-qrcode"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
 <script type="module">import { animate, stagger } from 'https://cdn.jsdelivr.net/npm/motion@11.11.13/+esm';window.siteMotion={animate,stagger};</script>
 <style>
 :root{--teal:#0f766e;--teal2:#14b8a6;--ink:#102a2a;--muted:#64748b;--bg:#f3f7f7;--line:#dce8e7;--white:#fff;--red:#b91c1c;--shadow:0 12px 35px #0f766e12}
@@ -791,6 +790,15 @@ html:not([data-theme="dark"]) .sidebar .user-mini strong {
   font-weight: 800 !important;
 }
 
+
+/* FIX STABILITAS ZOOM & NAVIGASI MOBILE */
+html{scroll-behavior:auto!important; -webkit-text-size-adjust:100%; text-size-adjust:100%;}
+@media (max-width: 900px){
+  input,select,textarea,.field input,.field select,.field textarea{font-size:16px!important;}
+  body{zoom:1!important;}
+  .page{transform:none!important;}
+}
+
 </style>
 </head>
 <body>
@@ -1138,23 +1146,13 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 function initSmoothMotion(){
   applyTheme((()=>{try{return localStorage.getItem('matsa-futsal-theme')||'light';}catch(e){return 'light';}})());
-  if(window.Lenis&&!window.siteLenis){
-    window.siteLenis=new Lenis({duration:1.05,smoothWheel:true,lerp:0.09,wheelMultiplier:0.9,touchMultiplier:1.15});
-    const raf=(time)=>{window.siteLenis.raf(time);window.requestAnimationFrame(raf);};
-    window.requestAnimationFrame(raf);
-  }
+  // Gunakan scroll native agar browser ponsel tidak mengubah skala/posisi viewport.
+  window.siteLenis=null;
 }
 function animateCurrentPage(){
-  const page=$('page-'+currentPage);
-  if(!page)return;
-  if(window.siteMotion?.animate){
-    window.siteMotion.animate(page,{opacity:[0,1],y:[12,0]},{duration:.38,easing:[.22,.8,.25,1]});
-    const parts=page.querySelectorAll(':scope > .card, :scope > .panel, :scope > .grid > *, :scope > .table-wrap, :scope > .item, :scope > .page-head');
-    if(parts.length){
-      window.siteMotion.animate(parts,{opacity:[0,1],y:[9,0]},{duration:.32,delay:window.siteMotion.stagger(.045),easing:[.22,.8,.25,1]});
-    }
-  }
+  // Perpindahan halaman tanpa transform animasi yang dapat mengganggu viewport mobile.
 }
+let participantListScrollY=0;
 
 function allowedPages(){
   if(profile?.role==='peserta')
@@ -1167,9 +1165,36 @@ function allowedPages(){
 }
 
 function navItems(){return[{id:'dashboard',label:'⌂  Dashboard'},{id:'announcements',label:'▤  Pengumuman'},{id:'schedules',label:'▦  Jadwal'},...(profile?.role==='peserta'?[{id:'public-participants',label:'♙  Data Peserta'},{id:'myattendance',label:'◷  Rekap Saya'},{id:'myscan',label:'▣  Scan Absen'}]:[]),...(isStaff()?[{id:'participants',label:'♙  Data Peserta'},{id:'scanner',label:'▣  Scan Absensi'},{id:'selection',label:'⚽  Tahap Seleksi'},{id:'recap',label:'▤  Rekap Kehadiran'}]:[]),...(isAdmin()?[{id:'accounts',label:'＋  Manajemen Akun'},{id:'approvals',label:'✓  Persetujuan Pendaftaran'}]:[]),{id:'profile',label:'◎  Profil'}];}
-function navigate(page){if(!allowedPages().includes(page))page='dashboard';if(currentPage==='scanner'&&page!=='scanner')stopScanner();if(currentPage==='myscan'&&page!=='myscan')stopParticipantScanner();if(currentPage==='selection'&&page!=='selection')stopSelectionScanner();currentPage=page;document.querySelectorAll('.page').forEach(el=>el.classList.add('hidden'));$('page-'+page).classList.remove('hidden');document.querySelectorAll('#navigation button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));toggleSidebar(false);animateCurrentPage();if(page==='scanner'){loadScanAttendance();renderStaffScanMode();}if(page==='myscan')loadParticipantScanSchedules();if(page==='selection'){loadSelectionStages();}if(page==='profile'&&profile?.role==='peserta')loadMySelectionResults();if(page==='recap')loadScheduleRecap();if(page==='myattendance')loadMyAttendance();
-if(page==='public-participants')loadPublicParticipants();
-if(page==='approvals')loadPendingRegistrations();
+function navigate(page){
+  if(!allowedPages().includes(page))page='dashboard';
+  const previousPage=currentPage;
+  if(previousPage==='participants'&&page==='participant-detail')participantListScrollY=window.scrollY||window.pageYOffset||0;
+  if(previousPage==='scanner'&&page!=='scanner')stopScanner();
+  if(previousPage==='myscan'&&page!=='myscan')stopParticipantScanner();
+  if(previousPage==='selection'&&page!=='selection')stopSelectionScanner();
+  currentPage=page;
+  document.querySelectorAll('.page').forEach(el=>el.classList.add('hidden'));
+  $('page-'+page).classList.remove('hidden');
+  document.querySelectorAll('#navigation button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+  toggleSidebar(false);
+  animateCurrentPage();
+  if(page==='scanner'){loadScanAttendance();renderStaffScanMode();}
+  if(page==='myscan')loadParticipantScanSchedules();
+  if(page==='selection')loadSelectionStages();
+  if(page==='profile'&&profile?.role==='peserta')loadMySelectionResults();
+  if(page==='recap')loadScheduleRecap();
+  if(page==='myattendance')loadMyAttendance();
+  if(page==='public-participants')loadPublicParticipants();
+  if(page==='approvals')loadPendingRegistrations();
+  requestAnimationFrame(()=>{
+    if(page==='participants'&&previousPage==='participant-detail'){
+      window.scrollTo({top:participantListScrollY,behavior:'auto'});
+    }else if(page==='participant-detail'){
+      window.scrollTo({top:0,behavior:'auto'});
+    }else if(page!==previousPage){
+      window.scrollTo({top:0,behavior:'auto'});
+    }
+  });
 }
 function goHome(){navigate('dashboard');}
 function buildNavigation(){$('navigation').innerHTML=navItems().map(n=>`<button data-page="${n.id}" class="${currentPage===n.id?'active':''}" onclick="navigate('${n.id}')">${n.label}</button>`).join('');}
