@@ -1515,7 +1515,7 @@ async function loadScheduleAttendees(scheduleId,force=false,targetPanel=null){
     return;
   }
   const people=data||[];
-  panel.innerHTML=people.length?`<h4>Peserta yang tercatat hadir (${people.length})</h4><div class="table-wrap"><table><thead><tr><th>Nama</th><th>ID Peserta</th><th>Kelas</th></tr></thead><tbody>${people.map(p=>`<tr><td>${esc(p.full_name||'-')}</td><td>${esc(p.participant_id||'-')}</td><td>${esc(p.class_name||'-')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada peserta yang tercatat hadir pada jadwal ini.</div>';
+  panel.innerHTML=people.length?`<h4>Peserta yang tercatat hadir (${people.length})</h4><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Kelas</th><th>Posisi</th></tr></thead><tbody>${people.map(p=>`<tr><td>${esc(p.full_name||'-')}</td><td>${esc(p.class_name||'-')}</td><td>${esc(p.position||'-')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada peserta yang tercatat hadir pada jadwal ini.</div>';
 }
 window.loadScheduleAttendees=loadScheduleAttendees;
 function renderSchedules(){const html=schedules.length?schedules.map(s=>scheduleCard(s,'schedule')).join(''):'<div class="empty">Belum ada jadwal.</div>';$('schedulesList').innerHTML=html;$('dashboardSchedules').innerHTML=schedules.slice(0,3).map(s=>scheduleCard(s,'dashboard')).join('')||'<div class="empty">Belum ada jadwal terdekat.</div>';}
