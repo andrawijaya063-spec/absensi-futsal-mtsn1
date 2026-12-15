@@ -799,6 +799,21 @@ html{scroll-behavior:auto!important; -webkit-text-size-adjust:100%; text-size-ad
   .page{transform:none!important;}
 }
 
+
+/* ===== SIDEBAR TYPOGRAPHY: LIGHT MATCHES DARK ===== */
+html:not([data-theme="dark"]) .sidebar,
+html:not([data-theme="dark"]) .sidebar * {
+  font-family: inherit !important;
+}
+html:not([data-theme="dark"]) .sidebar .nav button {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: normal !important;
+}
+html:not([data-theme="dark"]) .sidebar .user-mini strong {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
 </style>
 </head>
 <body>
@@ -2300,18 +2315,3 @@ initSmoothMotion();
 </script>
 </body>
 </html>
-
-/* Samakan tipografi sidebar mode terang dengan mode gelap. */
-html:not([data-theme="dark"]) .sidebar,
-html:not([data-theme="dark"]) .sidebar * {
-  font-family: inherit !important;
-}
-html:not([data-theme="dark"]) .sidebar .nav button {
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  letter-spacing: normal !important;
-}
-html:not([data-theme="dark"]) .sidebar .user-mini strong {
-  font-size: 13px !important;
-  font-weight: 700 !important;
-}
