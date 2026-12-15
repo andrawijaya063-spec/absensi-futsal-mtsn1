@@ -910,7 +910,7 @@ html{scroll-behavior:auto!important; -webkit-text-size-adjust:100%; text-size-ad
 <section class="page hidden" id="page-myattendance"><div class="page-head"><h2>Rekapan Kehadiran Saya</h2></div><div class="grid" id="myAttendanceStats"></div><div class="panel"><h3>Riwayat Jadwal Saya</h3><div id="myAttendanceList" class="list">Memuat riwayat...</div></div></section>
 <section class="page hidden" id="page-myscan"><div class="page-head"><h2>Scan Absen</h2></div><div class="panel"><p class="muted">Pilih jadwal dengan metode scan peserta, lalu arahkan kamera ke QR jadwal yang ditampilkan admin/pelatih. Absensi hanya diterima pada tanggal dan jam kegiatan (WIB).</p><div class="field"><label>Pilih Jadwal</label><select id="myScanSchedule"></select></div><div class="actions"><button type="button" onclick="startParticipantScanner()">Mulai Kamera</button><button type="button" class="secondary" onclick="stopParticipantScanner()">Hentikan Kamera</button></div><div id="participantReader"></div><div id="participantScanMessage" class="notice hidden"></div></div></section>
 <section class="page hidden" id="page-profile"><div class="page-head"><div><h2>Profil Saya</h2><p class="tiny muted">Informasi pribadi, hasil seleksi, dan pengaturan akun Anda.</p></div></div><div class="panel profile-identity-panel"><div class="qrbox"><div style="flex:1;min-width:220px"><span class="profile-eyebrow">IDENTITAS PESERTA</span><h3 id="profileName">-</h3><div id="profileDetails" class="profile-grid"></div></div><div class="profile-qr-wrap"><div id="profileQr" class="qr"></div><p class="tiny muted">QR ID Peserta</p></div></div></div>
-<div id="mySelectionResultsPanel" class="panel hidden profile-section-panel"><div class="profile-section-heading"><div><span class="profile-eyebrow">PERKEMBANGAN</span><h3>Hasil Tahap Seleksi Saya</h3><p class="tiny muted">Hasil terbaru setiap tahap dan riwayat penilaian akan tampil di sini.</p></div><span class="profile-section-icon">🏆</span></div><div id="mySelectionResults">Memuat hasil seleksi...</div></div>
+<div id="mySelectionResultsPanel" class="panel hidden profile-section-panel"><div class="profile-section-heading"><div><span class="profile-eyebrow">PERKEMBANGAN</span><h3>Hasil Tahap Seleksi Saya</h3><p class="tiny muted">Hasil terbaru setiap tahap dan riwayat penilaian akan tampil di sini.</p></div></div><div id="mySelectionResults">Memuat hasil seleksi...</div></div>
 <div id="participantAccountPanel" class="panel hidden"><h3>Pengaturan Akun Peserta</h3><p class="tiny muted">Buat username agar Anda dapat masuk menggunakan ID Peserta atau username dengan password yang sama.</p><form id="usernameForm"><div class="field"><label for="profileUsername">Username</label><input id="profileUsername" autocomplete="username" minlength="3" maxlength="20" pattern="[a-z0-9][a-z0-9._]{1,18}[a-z0-9]" placeholder="contoh: Irum.pancing"><p class="tiny muted">3–20 karakter, huruf kecil, angka, titik, atau garis bawah. Username tidak boleh diawali/diakhiri titik atau garis bawah.</p></div><button id="saveUsernameButton" type="submit">Simpan Username</button></form><div id="usernameMessage" class="notice hidden"></div><div class="divider" style="height:1px;background:#e2e8f0;margin:20px 0"></div>
 <h3>Ganti Email Akun</h3>
 <p class="tiny muted">Masukkan email baru. Kode OTP akan dikirim ke email baru. Pergantian email dibatasi satu kali setiap 30 hari.</p>
@@ -935,7 +935,7 @@ html{scroll-behavior:auto!important; -webkit-text-size-adjust:100%; text-size-ad
 <p id="emailCooldownInfo" class="tiny muted"></p>
 </div>
   
-<div id="changePasswordPanel" class="panel hidden profile-section-panel"><div class="profile-section-heading"><div><span class="profile-eyebrow">KEAMANAN</span><h3>Ganti Password Akun</h3><p class="tiny muted">Perbarui password untuk menjaga keamanan akun Anda.</p></div><span class="profile-section-icon">🔒</span></div><p class="muted tiny">Masukkan password lama, lalu tentukan password baru. Password baru minimal 8 karakter.</p><form id="changePasswordForm"><div class="field"><label>Password Lama</label><input id="oldPassword" type="password" autocomplete="current-password" minlength="6" required></div><div class="field"><label>Password Baru</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required></div><div class="field"><label>Ulangi Password Baru</label><input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" required></div><button id="changePasswordButton" type="submit">Simpan Password Baru</button></form><div id="changePasswordMessage" class="notice hidden"></div></div>
+<div id="changePasswordPanel" class="panel hidden profile-section-panel"><div class="profile-section-heading"><div><span class="profile-eyebrow">KEAMANAN</span><h3>Ganti Password Akun</h3><p class="tiny muted">Perbarui password untuk menjaga keamanan akun Anda.</p></div></div><p class="muted tiny">Masukkan password lama, lalu tentukan password baru. Password baru minimal 8 karakter.</p><form id="changePasswordForm"><div class="field"><label>Password Lama</label><input id="oldPassword" type="password" autocomplete="current-password" minlength="6" required></div><div class="field"><label>Password Baru</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required></div><div class="field"><label>Ulangi Password Baru</label><input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" required></div><button id="changePasswordButton" type="submit">Simpan Password Baru</button></form><div id="changePasswordMessage" class="notice hidden"></div></div>
 </section>
 <section class="page hidden" id="page-participants"><div class="page-head"><h2>Data Peserta</h2><div class="actions"><button class="secondary" onclick="loadParticipants()">Muat Ulang</button><button id="pdfButton" onclick="exportParticipantCards()">Cetak Kartu PDF A4</button><button id="sendAllCardsButton" class="hidden" onclick="sendAllParticipantCards()">Kirim Semua Kartu via Email</button></div></div><div id="cardEmailMessage" class="notice hidden"></div><div class="panel"><div class="field"><label>Cari peserta</label><input id="participantSearch" placeholder="Cari nama, ID, kelas, atau posisi..." oninput="filterParticipants()"></div><div id="participantsList" class="table-wrap">Memuat data peserta...</div></div></section> 
 <section class="page hidden" id="page-public-participants">
@@ -1107,7 +1107,7 @@ function applyTheme(theme){
   const selected=theme==='dark'?'dark':'light';
   document.documentElement.setAttribute('data-theme',selected);
   const button=$('themeToggleButton');
-  if(button)button.textContent=selected==='dark'?'☀ Mode Terang':'☾ Mode Gelap';
+  if(button)button.textContent=selected==='dark'?'Mode Terang':'Mode Gelap';
   try{localStorage.setItem('matsa-futsal-theme',selected);}catch(e){}
 }
 function toggleTheme(){
@@ -1165,7 +1165,7 @@ function allowedPages(){
   return ['dashboard','announcements','schedules','participants','participant-detail','scanner','selection','selection-results','recap','accounts','approvals','profile'];
 }
 
-function navItems(){return[{id:'dashboard',label:'⌂  Dashboard'},{id:'announcements',label:'▤  Pengumuman'},{id:'schedules',label:'▦  Jadwal'},...(profile?.role==='peserta'?[{id:'public-participants',label:'♙  Data Peserta'},{id:'myattendance',label:'◷  Rekap Saya'},{id:'myscan',label:'▣  Scan Absen'},{id:'selection-results',label:'🏆  Hasil Nilai Seleksi'}]:[]),...(isStaff()?[{id:'participants',label:'♙  Data Peserta'},{id:'scanner',label:'▣  Scan Absensi'},{id:'selection',label:'⚽  Tahap Seleksi'},{id:'selection-results',label:'🏆  Hasil Nilai Seleksi'},{id:'recap',label:'▤  Rekap Kehadiran'}]:[]),...(isAdmin()?[{id:'accounts',label:'＋  Manajemen Akun'},{id:'approvals',label:'✓  Persetujuan Pendaftaran'}]:[]),{id:'profile',label:'◎  Profil'}];}
+function navItems(){return[{id:'dashboard',label:'Dashboard'},{id:'announcements',label:'Pengumuman'},{id:'schedules',label:'Jadwal'},...(profile?.role==='peserta'?[{id:'public-participants',label:'Data Peserta'},{id:'myattendance',label:'Rekap Saya'},{id:'myscan',label:'Scan Absen'},{id:'selection-results',label:'Hasil Nilai Seleksi'}]:[]),...(isStaff()?[{id:'participants',label:'Data Peserta'},{id:'scanner',label:'Scan Absensi'},{id:'selection',label:'Tahap Seleksi'},{id:'selection-results',label:'Hasil Nilai Seleksi'},{id:'recap',label:'Rekap Kehadiran'}]:[]),...(isAdmin()?[{id:'accounts',label:'Manajemen Akun'},{id:'approvals',label:'Persetujuan Pendaftaran'}]:[]),{id:'profile',label:'Profil'}];}
 function navigate(page){
   if(!allowedPages().includes(page))page='dashboard';
   const previousPage=currentPage;
@@ -1359,7 +1359,7 @@ if(!/^\d{6,8}$/.test(token)){
 }
 
 function scheduleTime(s){return`${esc(String(s?.start_time||'').slice(0,5)||'--:--')}–${esc(String(s?.end_time||'').slice(0,5)||'--:--')} WIB`;}
-function scheduleCard(s,location='schedule'){const attendeeId='schedule-attendees-'+String(s.id).replace(/[^a-zA-Z0-9_-]/g,'')+'-'+location;return`<article class="item"><div class="row" style="align-items:flex-start;justify-content:space-between;gap:12px"><div style="flex:1"><h3>${esc(s.title||s.name||'Jadwal')}</h3><p>📅 ${fmtDate(s.schedule_date||s.date)} · ${scheduleTime(s)}</p><p>📍 ${esc(s.location||'-')}</p><p class="tiny muted">Metode absensi: ${s.attendance_mode==='participant_scan'?'Peserta scan QR jadwal':'Admin/Pelatih scan QR peserta'}</p>${s.description?`<p class="muted">${esc(s.description)}</p>`:''}</div>${isStaff()?`<button type="button" class="danger small" onclick="deleteSchedule('${s.id}')">Hapus Jadwal</button>`:''}</div>${profile?.role==='peserta'?`<div style="margin-top:12px"><button type="button" class="secondary small" onclick="loadScheduleAttendees('${s.id}',false,this.nextElementSibling)">Lihat Peserta Hadir</button><div id="${attendeeId}" class="panel hidden" data-schedule-attendees="${s.id}" style="margin-top:10px;padding:12px">Memuat daftar peserta...</div></div>`:''}</article>`;}
+function scheduleCard(s,location='schedule'){const attendeeId='schedule-attendees-'+String(s.id).replace(/[^a-zA-Z0-9_-]/g,'')+'-'+location;return`<article class="item"><div class="row" style="align-items:flex-start;justify-content:space-between;gap:12px"><div style="flex:1"><h3>${esc(s.title||s.name||'Jadwal')}</h3><p>${fmtDate(s.schedule_date||s.date)} · ${scheduleTime(s)}</p><p>Lokasi: ${esc(s.location||'-')}</p><p class="tiny muted">Metode absensi: ${s.attendance_mode==='participant_scan'?'Peserta scan QR jadwal':'Admin/Pelatih scan QR peserta'}</p>${s.description?`<p class="muted">${esc(s.description)}</p>`:''}</div>${isStaff()?`<button type="button" class="danger small" onclick="deleteSchedule('${s.id}')">Hapus Jadwal</button>`:''}</div>${profile?.role==='peserta'?`<div style="margin-top:12px"><button type="button" class="secondary small" onclick="loadScheduleAttendees('${s.id}',false,this.nextElementSibling)">Lihat Peserta Hadir</button><div id="${attendeeId}" class="panel hidden" data-schedule-attendees="${s.id}" style="margin-top:10px;padding:12px">Memuat daftar peserta...</div></div>`:''}</article>`;}
 async function loadSchedules(){const{data,error}=await sb.from('schedules').select('*').order('schedule_date',{ascending:true}).order('start_time',{ascending:true});if(error)throw error;schedules=data||[];renderSchedules();fillScheduleSelectors();}
 async function loadScheduleAttendees(scheduleId,force=false,targetPanel=null){
   if(profile?.role!=='peserta')return;
@@ -2300,3 +2300,18 @@ initSmoothMotion();
 </script>
 </body>
 </html>
+
+/* Samakan tipografi sidebar mode terang dengan mode gelap. */
+html:not([data-theme="dark"]) .sidebar,
+html:not([data-theme="dark"]) .sidebar * {
+  font-family: inherit !important;
+}
+html:not([data-theme="dark"]) .sidebar .nav button {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: normal !important;
+}
+html:not([data-theme="dark"]) .sidebar .user-mini strong {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
