@@ -1127,7 +1127,7 @@ html[data-theme="dark"] .selection-result-card:hover{
   <div class="page-head"><div><h2>Aktivitas Pengguna</h2><p class="tiny muted">Pantau status online dan riwayat aktivitas Peserta serta Pelatih.</p></div><button class="secondary" onclick="loadActivityCenter()">Muat Ulang</button></div>
   <div class="grid" id="activityStats"><div class="stat"><b>—</b><span>Pengguna online</span></div><div class="stat"><b>—</b><span>Total peserta & pelatih</span></div></div>
   <div class="panel"><h3>Status Peserta & Pelatih</h3><p class="tiny muted">Online berarti ada aktivitas dalam 90 detik terakhir. Status diperbarui otomatis.</p><div id="presenceList" class="table-wrap">Memuat status pengguna...</div></div>
-  <div class="panel"><h3>Riwayat Aktivitas Terbaru</h3><div class="field"><label for="activitySearch">Cari nama atau aktivitas</label><input id="activitySearch" placeholder="Cari nama, ID peserta, atau aktivitas..." oninput="filterActivityLogs()"></div><div id="activityLogsList" class="table-wrap">Memuat riwayat aktivitas...</div></div>
+  <div class="panel" id="activityHistoryPanel"><div class="page-head" style="align-items:center;gap:12px;flex-wrap:wrap"><h3 style="margin:0">Riwayat Aktivitas Terbaru</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" type="button" id="activityExpandButton" onclick="toggleActivityLogs()">Lihat semua riwayat</button><button class="danger" type="button" onclick="clearActivityLogs()">Hapus Riwayat</button></div></div><div class="field"><label for="activitySearch">Cari nama atau aktivitas</label><input id="activitySearch" placeholder="Cari nama, ID peserta, atau aktivitas..." oninput="filterActivityLogs()"></div><p class="tiny muted" id="activityHistoryHint">Menampilkan 5 riwayat terakhir.</p><div id="activityLogsList" class="table-wrap">Memuat riwayat aktivitas...</div></div>
 </section>
 <section class="page hidden" id="page-approvals">
   <div class="page-head">
@@ -1149,7 +1149,7 @@ html[data-theme="dark"] .selection-result-card:hover{
 const DEFAULT_URL='https://kbgrigjyrxzfmbcmbpes.supabase.co';
 const DEFAULT_KEY='sb_publishable_OMDGyBsuyzcJ60DP0EjB8Q_VmWMgC9H';
 const sb=window.supabase.createClient(DEFAULT_URL,DEFAULT_KEY);
-let user=null,profile=null,schedules=[],participants=[],coaches=[],announcements=[],userNotifications=[],scanner=null,participantScanner=null,selectionScanner=null,currentPage='dashboard',lastScanned='',lastScanAt=0,selectionLastScanned='',selectionLastScanAt=0,participantScanBusy=false,selectionCurrentParticipant=null,selectionStages=[],realtimeChannel=null,realtimeRefreshTimer=null,presenceInterval=null,activityRefreshInterval=null,activityLogs=[],activityProfiles=[],activityPresence=[];
+let user=null,profile=null,schedules=[],participants=[],coaches=[],announcements=[],userNotifications=[],scanner=null,participantScanner=null,selectionScanner=null,currentPage='dashboard',lastScanned='',lastScanAt=0,selectionLastScanned='',selectionLastScanAt=0,participantScanBusy=false,selectionCurrentParticipant=null,selectionStages=[],realtimeChannel=null,realtimeRefreshTimer=null,presenceInterval=null,activityRefreshInterval=null,activityLogs=[],activityProfiles=[],activityPresence=[],activityLogsExpanded=false;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isStaff=()=>['admin','pelatih'].includes(profile?.role);
@@ -1494,11 +1494,15 @@ async function loadActivityCenter(){
   if(!isAdmin())return;
   const presenceBox=$('presenceList'),logsBox=$('activityLogsList');
   if(!presenceBox||!logsBox)return;
-  presenceBox.textContent='Memuat status pengguna...';logsBox.textContent='Memuat riwayat aktivitas...';
+  // Simpan posisi halaman agar pembaruan realtime tidak menggeser pengguna ke atas.
+  const previousScrollY=window.scrollY;
+  const hadPresence=activityProfiles.length>0;
+  if(!hadPresence)presenceBox.textContent='Memuat status pengguna...';
+  if(!activityLogs.length)logsBox.textContent='Memuat riwayat aktivitas...';
   const [profilesRes,presenceRes,logsRes]=await Promise.all([
     sb.from('profiles').select('id,full_name,role,participant_id,class_name,username').in('role',['peserta','pelatih']).order('full_name',{ascending:true}),
     sb.from('user_presence').select('user_id,last_seen_at,updated_at'),
-    sb.from('user_activity_logs').select('id,user_id,action,details,created_at').order('created_at',{ascending:false}).limit(200)
+    sb.from('user_activity_logs').select('id,user_id,action,details,created_at').order('created_at',{ascending:false}).limit(1000)
   ]);
   if(profilesRes.error){presenceBox.textContent='Gagal memuat pengguna: '+profilesRes.error.message;return;}
   if(presenceRes.error){presenceBox.textContent='Gagal memuat status online: '+presenceRes.error.message;return;}
@@ -1510,15 +1514,42 @@ async function loadActivityCenter(){
   $('activityStats').innerHTML=`<div class="stat"><b>${onlineCount}</b><span>Pengguna online</span></div><div class="stat"><b>${activityProfiles.length}</b><span>Total peserta & pelatih</span></div>`;
   presenceBox.innerHTML=activityProfiles.length?`<table><thead><tr><th>Nama</th><th>Peran</th><th>Status</th><th>Terakhir aktif</th></tr></thead><tbody>${activityProfiles.map(p=>{const v=presenceMap.get(p.id);const online=!!v&&now-new Date(v.last_seen_at).getTime()<90000;return `<tr><td><b>${esc(p.full_name||'-')}</b><div class="tiny muted">${esc(p.participant_id||p.username||'')}</div></td><td>${esc(roleName(p.role))}</td><td><span class="pill ${online?'green':'red'}">${online?'Online':'Offline'}</span></td><td>${v?fmtStamp(v.last_seen_at):'Belum pernah online'}</td></tr>`;}).join('')}</tbody></table>`:'<div class="empty">Belum ada peserta atau pelatih.</div>';
   filterActivityLogs();
+  requestAnimationFrame(()=>window.scrollTo(0,previousScrollY));
+}
+function toggleActivityLogs(){
+  activityLogsExpanded=!activityLogsExpanded;
+  const button=$('activityExpandButton');
+  const hint=$('activityHistoryHint');
+  if(button)button.textContent=activityLogsExpanded?'Tampilkan 5 saja':'Lihat semua riwayat';
+  if(hint)hint.textContent=activityLogsExpanded?'Menampilkan seluruh riwayat yang berhasil dimuat (maksimal 1.000 entri).':'Menampilkan 5 riwayat terakhir.';
+  filterActivityLogs();
+}
+async function clearActivityLogs(){
+  if(!isAdmin())return;
+  if(!activityLogs.length){alert('Tidak ada riwayat aktivitas untuk dihapus.');return;}
+  if(!confirm('Yakin ingin menghapus SELURUH riwayat aktivitas Peserta dan Pelatih? Tindakan ini tidak dapat dibatalkan.'))return;
+  const button=document.querySelector('#activityHistoryPanel button.danger');
+  if(button){button.disabled=true;button.textContent='Menghapus...';}
+  try{
+    const{error}=await sb.from('user_activity_logs').delete().not('id','is',null);
+    if(error)throw error;
+    activityLogs=[];filterActivityLogs();
+    const hint=$('activityHistoryHint');if(hint)hint.textContent='Seluruh riwayat aktivitas telah dihapus.';
+    alert('Seluruh riwayat aktivitas berhasil dihapus.');
+  }catch(err){
+    alert('Gagal menghapus riwayat: '+(err.message||'Terjadi kesalahan.')+' Pastikan kebijakan SQL Admin sudah ditambahkan.');
+  }finally{if(button){button.disabled=false;button.textContent='Hapus Riwayat';}}
 }
 function filterActivityLogs(){
   const box=$('activityLogsList');if(!box)return;
   const q=String($('activitySearch')?.value||'').trim().toLowerCase();
   const profileMap=new Map(activityProfiles.map(p=>[p.id,p]));
   const rows=activityLogs.filter(log=>{const p=profileMap.get(log.user_id);const hay=[p?.full_name,p?.participant_id,p?.username,log.action,log.details?.description].join(' ').toLowerCase();return !q||hay.includes(q);});
-  box.innerHTML=rows.length?`<table><thead><tr><th>Waktu</th><th>Pengguna</th><th>Peran</th><th>Aktivitas</th></tr></thead><tbody>${rows.map(log=>{const p=profileMap.get(log.user_id);return `<tr><td>${fmtStamp(log.created_at)}</td><td><b>${esc(p?.full_name||'Pengguna dihapus')}</b><div class="tiny muted">${esc(p?.participant_id||p?.username||'')}</div></td><td>${esc(roleName(p?.role))}</td><td>${esc(log.details?.description||log.action||'-')}</td></tr>`;}).join('')}</tbody></table>`:'<div class="empty">Belum ada aktivitas yang cocok.</div>';
+  const visibleRows=activityLogsExpanded?rows:rows.slice(0,5);
+  box.innerHTML=visibleRows.length?`<table><thead><tr><th>Waktu</th><th>Pengguna</th><th>Peran</th><th>Aktivitas</th></tr></thead><tbody>${visibleRows.map(log=>{const p=profileMap.get(log.user_id);return `<tr><td>${fmtStamp(log.created_at)}</td><td><b>${esc(p?.full_name||'Pengguna dihapus')}</b><div class="tiny muted">${esc(p?.participant_id||p?.username||'')}</div></td><td>${esc(roleName(p?.role))}</td><td>${esc(log.details?.description||log.action||'-')}</td></tr>`;}).join('')}</tbody></table>`:'<div class="empty">Belum ada aktivitas yang cocok.</div>';
+  const button=$('activityExpandButton');if(button)button.classList.toggle('hidden',rows.length<=5&&!activityLogsExpanded);
+  const hint=$('activityHistoryHint');if(hint&&q)hint.textContent=`Ditemukan ${rows.length} riwayat sesuai pencarian.`;
 }
-
 async function verifyEmailChangeOtp(e){
   e.preventDefault();
   if(profile?.role!=='peserta')return;
