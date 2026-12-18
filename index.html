@@ -1894,6 +1894,53 @@ function renderAttendanceRanking(){
 }
 function attendanceCount(id){return (attendanceByParticipant.get(id)||new Set()).size;}
 function sortParticipantsByAttendance(list){return [...(list||[])].sort((a,b)=>attendanceCount(b.id)-attendanceCount(a.id)||String(a.full_name||'').localeCompare(String(b.full_name||''),'id'));}
+async function sendIndividualInvitation(participantId,button){
+  if(!isStaff())return;
+
+  const peserta=participants.find(p=>String(p.participant_id)===String(participantId));
+  if(!peserta){
+    alert('Data peserta tidak ditemukan. Muat ulang daftar peserta.');
+    return;
+  }
+
+  if(!confirm(
+    'Kirim undangan melalui email pribadi yang terdaftar kepada '+
+    (peserta.full_name||'peserta ini')+' (ID '+participantId+')?'
+  ))return;
+
+  const originalText=button?.textContent||'Kirim Undangan';
+  if(button){
+    button.disabled=true;
+    button.textContent='Mengirim...';
+  }
+  hideMessage('cardEmailMessage');
+
+  try{
+    const {data,error}=await sb.functions.invoke('kirim-undangan-individu',{
+      body:{participant_id:String(participantId)}
+    });
+
+    if(error)throw new Error(data?.message||data?.error||error.message||'Pengiriman gagal.');
+    if(!data?.success)throw new Error(data?.message||data?.error||'Pengiriman undangan gagal.');
+
+    if(button)button.textContent='Terkirim';
+    showMessage(
+      'cardEmailMessage',
+      data.message||('Permintaan undangan untuk '+(peserta.full_name||'peserta')+' berhasil diproses oleh layanan email.'),
+      'success'
+    );
+  }catch(err){
+    if(button)button.textContent=originalText;
+    showMessage(
+      'cardEmailMessage',
+      'Gagal mengirim undangan untuk '+(peserta.full_name||'peserta')+': '+(err.message||'Terjadi kesalahan.'),
+      'error'
+    );
+  }finally{
+    if(button)button.disabled=false;
+  }
+}
+
 function filterParticipants(){
   const q=($('participantSearch')?.value||'').toLowerCase();
 
@@ -1913,7 +1960,7 @@ function filterParticipants(){
           <th>Kelas</th>
           <th>Posisi</th>
           <th>Persentase Kehadiran</th>
-          ${isAdmin()?'<th>Aksi</th>':''}
+          ${isStaff()?'<th>Aksi</th>':''}
         </tr>
       </thead>
       <tbody>
@@ -1936,11 +1983,19 @@ function filterParticipants(){
                   <div class="rate-fill" style="width:${st.rate}%"></div>
                 </div>
               </td>
-              ${isAdmin()?`
+              ${isStaff()?`
                 <td>
                   <div class="actions">
-                    <button type="button" class="secondary small" onclick="sendParticipantCardEmail('${p.id}')">Kirim Kartu</button>
-                    <button class="danger small" onclick="deleteParticipant('${p.id}')">Hapus</button>
+                    <button type="button" class="secondary small"
+                      onclick="sendIndividualInvitation('${esc(p.participant_id)}',this)">
+                      Kirim Undangan
+                    </button>
+                    ${isAdmin()?`
+                      <button type="button" class="secondary small"
+                        onclick="sendParticipantCardEmail('${p.id}')">Kirim Kartu</button>
+                      <button type="button" class="danger small"
+                        onclick="deleteParticipant('${p.id}')">Hapus</button>
+                    `:''}
                   </div>
                 </td>
               `:''}
@@ -1954,7 +2009,6 @@ function filterParticipants(){
     </p>
   `:'<div class="empty">Peserta tidak ditemukan.</div>';
 }
-
 let publicParticipants=[];
 
 
