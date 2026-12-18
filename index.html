@@ -999,68 +999,42 @@ html[data-theme="dark"] .selection-result-card:hover{
 </style>
 
 
-<style id="matsa-android-native-scroll-final">
-/* Android/iOS: gunakan satu scroll utama milik dokumen, bukan body yang dikunci. */
+<style id="matsa-android-sidebar-scroll-final">
+/* Drawer sidebar: gulir sentuh native tetap aktif pada Android. */
 @media (max-width: 900px) {
-  html {
-    height: auto !important;
-    min-height: 100% !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
-  }
-
-  body,
   body.sidebar-open {
-    position: static !important;
-    height: auto !important;
-    min-height: 100vh !important;
-    min-height: 100svh !important;
-    width: 100% !important;
-    overflow-x: hidden !important;
-    overflow-y: visible !important;
-    touch-action: pan-y !important;
-    overscroll-behavior-y: auto !important;
-    -webkit-overflow-scrolling: touch;
+    overflow: hidden !important;
+    touch-action: auto !important;
   }
 
-  #appView,
-  .app-layout,
-  .main,
-  .page,
-  #loginView {
-    height: auto !important;
-    min-height: 0;
-    overflow: visible !important;
-    touch-action: pan-y !important;
-  }
-
-  .app-layout {
-    padding-bottom: max(18px, env(safe-area-inset-bottom)) !important;
-  }
-
-  .main {
-    width: 100%;
-    min-width: 0;
-  }
-
-  /* Menu samping tetap punya area gulir sendiri saat kontennya melebihi layar. */
-  .sidebar {
+  body.sidebar-open #appSidebar,
+  #appSidebar {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    height: 100vh !important;
+    height: 100dvh !important;
     max-height: 100vh !important;
     max-height: 100dvh !important;
     overflow-x: hidden !important;
-    overflow-y: auto !important;
+    overflow-y: scroll !important;
     -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+    touch-action: pan-y !important;
+    pointer-events: auto !important;
+  }
+
+  #appSidebar .nav,
+  #appSidebar .sidebar-actions,
+  #appSidebar .sidebar-brand,
+  #appSidebar .user-mini {
+    flex-shrink: 0 !important;
     touch-action: pan-y !important;
   }
 
-  .nav {
-    touch-action: pan-x pan-y !important;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  #sidebarOverlay {
+  #appSidebar button,
+  #appSidebar a {
     touch-action: pan-y !important;
   }
 }
