@@ -2569,31 +2569,86 @@ async function adminChangeParticipantEmail(id){
     alert('Tidak dapat menghubungi server: '+err.message);
   }
 }
-async function resetParticipantPassword(id){
-  if(!isAdmin())return;
-  const p=participants.find(x=>x.id===id);
-  if(!p)return;
- const newPassword=prompt(`Buat password baru untuk ${p.full_name||'peserta'} (ID: ${p.participant_id||'-'}).\nMinimal 8 karakter. Jangan gunakan password yang mudah ditebak.`);
-  if(newPassword===null)return;
-  if(newPassword.length<8){alert('Password minimal 8 karakter.');return;}
-  const confirmPassword=prompt('Ketik ulang password baru untuk memastikan tidak salah:');
-  if(confirmPassword===null)return;
-  if(newPassword!==confirmPassword){alert('Kedua password tidak sama. Reset dibatalkan.');return;}
-  if(!confirm(`Reset password akun ${p.full_name||''} (ID ${p.participant_id||'-'})? Password lama tidak akan berlaku lagi.`))return;
-  const{data:sessionData}=await sb.auth.getSession();
-  const token=sessionData.session?.access_token;
-  if(!token){alert('Sesi login berakhir. Silakan masuk kembali.');return;}
-  try{
-    const response=await fetch(DEFAULT_URL+'/functions/v1/admin-reset-participant-password',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,'apikey':DEFAULT_KEY},
-      body:JSON.stringify({profile_id:id,password:newPassword})
-    });
-    const result=await response.json().catch(()=>({}));
-    if(!response.ok){alert('Gagal reset password: '+(result.error||result.message||`HTTP ${response.status}`));return;}
-    alert(`Password peserta ${p.full_name||''} berhasil direset.\nBerikan password baru kepada peserta secara pribadi dan aman.`);
-  }catch(err){alert('Tidak dapat menghubungi server: '+err.message);}
+
+async function resetParticipantPassword(id) {
+  if (!isAdmin()) return;
+
+  const p = participants.find(x => x.id === id);
+  if (!p) return;
+
+  const newPassword = prompt(
+    `Buat password baru untuk ${p.full_name || 'peserta'} (ID: ${p.participant_id || '-'}).\nMinimal 8 karakter.`
+  );
+
+  if (newPassword === null) return;
+
+  if (newPassword.length < 8) {
+    alert('Password minimal 8 karakter.');
+    return;
+  }
+
+  const confirmPassword = prompt('Ketik ulang password baru:');
+
+  if (confirmPassword === null) return;
+
+  if (newPassword !== confirmPassword) {
+    alert('Kedua password tidak sama. Reset dibatalkan.');
+    return;
+  }
+
+  if (!confirm(
+    `Reset password akun ${p.full_name || ''} (ID ${p.participant_id || '-'})?`
+  )) return;
+
+  try {
+    // Perbarui sesi login untuk mendapatkan access token terbaru.
+    const { data: refreshData, error: refreshError } =
+      await sb.auth.refreshSession();
+
+    if (refreshError || !refreshData?.session?.access_token) {
+      alert(
+        'Sesi admin tidak dapat diperbarui. Silakan logout, login kembali, lalu ulangi reset password.'
+      );
+      return;
+    }
+
+    const token = refreshData.session.access_token;
+
+    const response = await fetch(
+      DEFAULT_URL + '/functions/v1/admin-reset-participant-password',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token,
+          'apikey': DEFAULT_KEY
+        },
+        body: JSON.stringify({
+          profile_id: id,
+          password: newPassword
+        })
+      }
+    );
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      alert(
+        'Gagal reset password: ' +
+        (result.error || result.message || `HTTP ${response.status}`)
+      );
+      return;
+    }
+
+    alert(
+      `Password peserta ${p.full_name || ''} berhasil direset.\nBerikan password baru kepada peserta secara pribadi dan aman.`
+    );
+
+  } catch (err) {
+    alert('Tidak dapat menghubungi server: ' + err.message);
+  }
 }
+
 async function deleteParticipant(id){const p=participants.find(x=>x.id===id);if(!isAdmin()||!confirm(`Hapus akun peserta ${p?.full_name||''}? Tindakan ini tidak dapat dibatalkan.`))return;const{data:sessionData}=await sb.auth.getSession();const token=sessionData.session?.access_token;if(!token){alert('Sesi login berakhir. Silakan masuk kembali.');return;}const response=await fetch(DEFAULT_URL+'/functions/v1/admin-delete-participant',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,'apikey':DEFAULT_KEY},body:JSON.stringify({user_id:id})});const result=await response.json().catch(()=>({}));if(!response.ok){alert('Gagal menghapus peserta: '+(result.error||result.message||response.status));return;}await loadParticipants();alert('Peserta berhasil dihapus.');}
 function updateScheduleEndMinimum(){
   const start=$('scheduleStart').value,end=$('scheduleEnd').value;
