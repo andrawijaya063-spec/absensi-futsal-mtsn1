@@ -2028,29 +2028,61 @@ async function loadPendingRegistrations(){
   `;
 }
 
-async function reviewRegistration(userId,decision){
-  if(!isAdmin())return;
-  if(!['approved','rejected'].includes(decision))return;
 
-  const question=decision==='approved'
-    ?'Apakah Anda yakin ingin menyetujui pendaftaran peserta ini?'
-    :'Apakah Anda yakin ingin menolak pendaftaran peserta ini?';
+async function reviewRegistration(userId, decision) {
+  if (!isAdmin()) return;
 
-  if(!confirm(question))return;
+  if (!['approved', 'rejected'].includes(decision)) return;
 
-  const {data,error}=await sb.functions.invoke(
-    'admin-review-registration',
-    {body:{user_id:userId,decision}}
-  );
+  const question = decision === 'approved'
+    ? 'Apakah Anda yakin ingin menyetujui pendaftaran peserta ini?'
+    : 'Apakah Anda yakin ingin menolak pendaftaran peserta ini?';
 
-  if(error||!data?.success){
-    alert('Gagal memproses pendaftaran: '+(data?.error||error?.message||'Terjadi kesalahan.'));
-    return;
+  if (!confirm(question)) return;
+
+  try {
+    // Perbarui sesi login Admin terlebih dahulu.
+    const { data: refreshData, error: refreshError } =
+      await sb.auth.refreshSession();
+
+    if (refreshError || !refreshData.session?.access_token) {
+      alert('Sesi Admin sudah berakhir. Silakan logout dan login kembali.');
+      return;
+    }
+
+    const accessToken = refreshData.session.access_token;
+
+    // Kirim permintaan dengan token terbaru.
+    const { data, error } = await sb.functions.invoke(
+      'admin-review-registration',
+      {
+        body: {
+          user_id: userId,
+          decision: decision
+        },
+        headers: {
+          Authorization: 'Bearer ' + accessToken
+        }
+      }
+    );
+
+    if (error || !data?.success) {
+      alert(
+        'Gagal memproses pendaftaran: ' +
+        (data?.error || error?.message || 'Terjadi kesalahan.')
+      );
+      return;
+    }
+
+    alert(data.message || 'Pendaftaran berhasil diproses.');
+
+    await loadPendingRegistrations();
+
+  } catch (err) {
+    alert('Terjadi kesalahan: ' + err.message);
   }
-
-  alert(data.message||'Pendaftaran berhasil diproses.');
-  await loadPendingRegistrations();
 }
+
 
 
 function participantStats(id){const done=completedSchedules(),attended=attendanceByParticipant.get(id)||new Set(),present=done.filter(s=>attended.has(s.id)).length,total=done.length;return{present,total,absent:Math.max(0,total-present),rate:total?Math.round(present/total*100):0};}
