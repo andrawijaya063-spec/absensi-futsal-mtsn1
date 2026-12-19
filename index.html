@@ -958,6 +958,63 @@ html[data-theme="dark"] .selection-result-card:hover{
 /* Komentar pengumuman */
 .comment-area{margin-top:14px;padding-top:12px;border-top:1px solid var(--border,#e5eaf2)}.comment-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}.comment-entry{background:var(--surface-2,#f7f9fc);border:1px solid var(--border,#e5eaf2);border-radius:11px;padding:10px 12px}.comment-entry p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}.comment-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted,#738198)}.comment-form{display:flex;gap:8px;align-items:flex-end;margin-top:10px}.comment-form textarea{flex:1;min-width:0;min-height:65px;resize:vertical;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font:inherit}.comment-form button{flex:0 0 auto}.comment-delete{padding:4px 8px;min-height:26px;font-size:10px}
 @media(max-width:600px){.comment-form{flex-direction:column;align-items:stretch}.comment-form button{width:100%}}
+
+/* ===== TOMBOL LIHAT / SEMBUNYIKAN PASSWORD ===== */
+.password-input-wrap{
+  position:relative;
+  display:block;
+  width:100%;
+  min-width:0;
+}
+.password-input-wrap > input{
+  width:100%!important;
+  padding-right:112px!important;
+}
+.password-visibility-toggle{
+  position:absolute!important;
+  top:50%!important;
+  right:7px!important;
+  transform:translateY(-50%)!important;
+  z-index:5!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:5px!important;
+  width:auto!important;
+  min-width:82px!important;
+  min-height:32px!important;
+  height:32px!important;
+  padding:5px 8px!important;
+  margin:0!important;
+  border:1px solid #d7e1ed!important;
+  border-radius:8px!important;
+  background:#edf3fc!important;
+  color:#2859a5!important;
+  box-shadow:none!important;
+  font-size:11px!important;
+  font-weight:700!important;
+  line-height:1!important;
+  cursor:pointer!important;
+  transform:translateY(-50%)!important;
+}
+.password-visibility-toggle:hover{
+  background:#e1ebfa!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+.password-visibility-toggle:focus-visible{
+  outline:3px solid rgba(52,120,246,.25)!important;
+  outline-offset:2px!important;
+}
+html[data-theme="dark"] .password-visibility-toggle{
+  background:#1b3152!important;
+  color:#bfdbfe!important;
+  border-color:#31517d!important;
+}
+html[data-theme="dark"] .password-visibility-toggle:hover{
+  background:#243d63!important;
+}
+
 </style>
 
 <style id="matsa-mobile-scroll-fix">
@@ -2929,6 +2986,70 @@ $('scheduleStart').addEventListener('change',updateScheduleEndMinimum);$('schedu
 $('emailOtpForm').addEventListener('submit',verifyEmailChangeOtp);$('accountRole').addEventListener('change',toggleAccountFields);$('scanSchedule').addEventListener('change',()=>{loadScanAttendance();renderStaffScanMode();});$('recapSchedule').addEventListener('change',loadScheduleRecap);$('selectionStageForm').addEventListener('submit',createSelectionStage);$('selectionStageSelect').addEventListener('change',loadSelectionResults);toggleAccountFields();
 initSmoothMotion();
 (async()=>{const{data,error}=await sb.auth.getSession();if(error){console.warn(error);return;}if(data.session){user=data.session.user;try{await loadProfile();await startApp();}catch(e){console.error(e);await sb.auth.signOut();user=null;profile=null;}}})();
+
+
+/* ===== FITUR LIHAT / SEMBUNYIKAN SEMUA KOLOM PASSWORD ===== */
+(function installPasswordVisibility(){
+  function addPasswordToggle(input){
+    if(!(input instanceof HTMLInputElement)) return;
+    if(input.type !== 'password' || input.dataset.visibilityReady === 'true') return;
+
+    input.dataset.visibilityReady = 'true';
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'password-input-wrap';
+    input.parentNode.insertBefore(wrapper, input);
+    wrapper.appendChild(input);
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'password-visibility-toggle';
+    toggle.textContent = '👁 Lihat';
+    toggle.setAttribute('aria-label', 'Lihat password');
+    toggle.setAttribute('aria-pressed', 'false');
+    if(input.id) toggle.setAttribute('aria-controls', input.id);
+
+    // Jangan memindahkan fokus dari kolom password saat tombol ditekan.
+    toggle.addEventListener('mousedown', function(event){
+      event.preventDefault();
+    });
+
+    toggle.addEventListener('click', function(){
+      const showPassword = input.type === 'password';
+      input.type = showPassword ? 'text' : 'password';
+      toggle.textContent = showPassword ? '🙈 Sembunyikan' : '👁 Lihat';
+      toggle.setAttribute('aria-label', showPassword ? 'Sembunyikan password' : 'Lihat password');
+      toggle.setAttribute('aria-pressed', showPassword ? 'true' : 'false');
+      input.focus();
+    });
+
+    wrapper.appendChild(toggle);
+  }
+
+  function scanPasswordInputs(root){
+    if(!root) return;
+    if(root.matches && root.matches('input[type="password"]')){
+      addPasswordToggle(root);
+    }
+    if(root.querySelectorAll){
+      root.querySelectorAll('input[type="password"]').forEach(addPasswordToggle);
+    }
+  }
+
+  // Form yang sudah ada saat halaman dibuka.
+  scanPasswordInputs(document);
+
+  // Kolom password yang mungkin dibuat kemudian oleh halaman/script.
+  const observer = new MutationObserver(function(records){
+    records.forEach(function(record){
+      record.addedNodes.forEach(function(node){
+        if(node.nodeType === 1) scanPasswordInputs(node);
+      });
+    });
+  });
+  observer.observe(document.body, {childList:true, subtree:true});
+})();
+
 </script>
 </body>
 </html>
