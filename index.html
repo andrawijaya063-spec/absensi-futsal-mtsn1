@@ -1015,6 +1015,19 @@ html[data-theme="dark"] .password-visibility-toggle:hover{
   background:#243d63!important;
 }
 
+
+/* Menu profil peserta: ringkas, dapat diketuk, dan nyaman di HP */
+#page-profile .profile-action-list{display:grid;gap:10px}
+#page-profile .profile-action-card{width:100%;display:flex;align-items:center;gap:13px;text-align:left;padding:15px 16px;border:1px solid #dce6f2;border-radius:14px;background:#fff;color:#173b70;cursor:pointer;box-shadow:0 4px 12px rgba(15,39,75,.04)}
+#page-profile .profile-action-card:hover{border-color:#8eacd1;background:#f7faff}
+#page-profile .profile-action-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:#edf3fb;font-size:20px}
+#page-profile .profile-action-copy{display:grid;gap:4px;flex:1;min-width:0}
+#page-profile .profile-action-copy b{font-size:14px}
+#page-profile .profile-action-copy small{font-size:12px;color:#64748b;font-weight:400}
+#page-profile .profile-action-arrow{font-size:26px;color:#6b85a6;line-height:1}
+#page-profile .profile-back-button{margin-bottom:16px}
+@media(max-width:600px){#page-profile .profile-action-card{padding:13px 12px;gap:10px}#page-profile .profile-action-icon{width:38px;height:38px;flex-basis:38px}}
+
 </style>
 
 <style id="matsa-mobile-scroll-fix">
@@ -1626,9 +1639,24 @@ body.sidebar-open {
 <section class="page hidden" id="page-myattendance"><div class="page-head"><h2>Rekapan Kehadiran Saya</h2></div><div class="grid" id="myAttendanceStats"></div><div class="panel"><h3>Riwayat Jadwal Saya</h3><div id="myAttendanceList" class="list">Memuat riwayat...</div></div></section>
 <section class="page hidden" id="page-myscan"><div class="page-head"><h2>Scan Absen</h2></div><div class="panel"><p class="muted">Tidak perlu memilih jadwal. Admin/Pelatih akan menampilkan QR Code khusus untuk jadwal yang sedang berlangsung. Tekan Mulai Kamera, lalu arahkan kamera ke QR tersebut. Sistem otomatis mengenali jadwal dan mencatat kehadiran Anda. Absensi hanya diterima pada tanggal dan jam kegiatan (WIB).</p><div class="actions"><button type="button" onclick="startParticipantScanner()">Mulai Kamera</button><button type="button" class="secondary" onclick="stopParticipantScanner()">Hentikan Kamera</button></div><div id="participantReader"></div><div id="participantScanMessage" class="notice hidden"></div></div></section>
 <section class="page hidden" id="page-profile"><div class="page-head"><div><h2>Profil Saya</h2><p class="tiny muted">Informasi pribadi, hasil seleksi, dan pengaturan akun Anda.</p></div></div><div class="panel profile-identity-panel"><div class="qrbox"><div style="flex:1;min-width:220px"><span class="profile-eyebrow">IDENTITAS PESERTA</span><h3 id="profileName">-</h3><div id="profileDetails" class="profile-grid"></div></div><div class="profile-qr-wrap"><div id="profileQr" class="qr"></div><p class="tiny muted">QR ID Peserta</p></div></div></div>
-<div id="mySelectionResultsPanel" class="panel hidden profile-section-panel"><div class="profile-section-heading"><div><span class="profile-eyebrow">PERKEMBANGAN</span><h3>Hasil Tahap Seleksi Saya</h3><p class="tiny muted">Hasil terbaru setiap tahap dan riwayat penilaian akan tampil di sini.</p></div></div><div id="mySelectionResults">Memuat hasil seleksi...</div></div>
-<div id="participantAccountPanel" class="panel hidden"><h3>Pengaturan Akun Peserta</h3><p class="tiny muted">Buat username agar Anda dapat masuk menggunakan ID Peserta atau username dengan password yang sama.</p><form id="usernameForm"><div class="field"><label for="profileUsername">Username</label><input id="profileUsername" autocomplete="username" minlength="3" maxlength="20" pattern="[a-z0-9][a-z0-9._]{1,18}[a-z0-9]" placeholder="contoh: Irum.pancing"><p class="tiny muted">3–20 karakter, huruf kecil, angka, titik, atau garis bawah. Username tidak boleh diawali/diakhiri titik atau garis bawah.</p></div><button id="saveUsernameButton" type="submit">Simpan Username</button></form><div id="usernameMessage" class="notice hidden"></div><div class="divider" style="height:1px;background:#e2e8f0;margin:20px 0"></div>
-<h3>Ganti Email Akun</h3>
+<div id="profileQuickMenus" class="panel hidden profile-section-panel">
+  <div class="profile-section-heading"><div><span class="profile-eyebrow">MENU PROFIL</span><h3>Menu Profil</h3><p class="tiny muted">Pilih menu yang ingin dibuka.</p></div></div>
+  <div class="profile-action-list">
+    <button type="button" class="profile-action-card" onclick="openProfileSection('selection')"><span class="profile-action-icon">🏆</span><span class="profile-action-copy"><b>Hasil Tahap Seleksi Saya</b><small>Lihat hasil dan riwayat seleksi</small></span><span class="profile-action-arrow">›</span></button>
+  </div>
+  <div class="profile-section-heading" style="margin-top:22px"><div><span class="profile-eyebrow">PENGATURAN</span><h3>Pengaturan Akun Peserta</h3></div></div>
+  <div class="profile-action-list">
+    <button type="button" class="profile-action-card" onclick="openProfileSection('username')"><span class="profile-action-icon">👤</span><span class="profile-action-copy"><b>Ganti Username</b><small>Ubah nama pengguna akun</small></span><span class="profile-action-arrow">›</span></button>
+    <button type="button" class="profile-action-card" onclick="openProfileSection('email')"><span class="profile-action-icon">✉️</span><span class="profile-action-copy"><b>Ganti Email (OTP)</b><small>Verifikasi email baru dengan kode OTP</small></span><span class="profile-action-arrow">›</span></button>
+    <button type="button" class="profile-action-card" onclick="openProfileSection('password')"><span class="profile-action-icon">🔒</span><span class="profile-action-copy"><b>Ganti Password (OTP)</b><small>Verifikasi melalui email tanpa password lama</small></span><span class="profile-action-arrow">›</span></button>
+  </div>
+</div>
+<div id="mySelectionResultsPanel" class="panel hidden profile-section-panel">
+  <button type="button" class="secondary profile-back-button" onclick="backToProfileMenus()">← Kembali ke Profil</button>
+  <div class="profile-section-heading"><div><span class="profile-eyebrow">PERKEMBANGAN</span><h3>Hasil Tahap Seleksi Saya</h3><p class="tiny muted">Hasil terbaru setiap tahap dan riwayat penilaian akan tampil di sini.</p></div></div>
+  <div id="mySelectionResults">Memuat hasil seleksi...</div>
+</div>
+<div id="participantAccountPanel" class="panel hidden profile-section-panel"><button type="button" class="secondary profile-back-button" onclick="backToProfileMenus()">← Kembali ke Profil</button><div id="usernameSettingsSection"><h3>Ganti Username</h3><p class="tiny muted">Buat username agar Anda dapat masuk menggunakan ID Peserta atau username dengan password yang sama.</p><form id="usernameForm"><div class="field"><label for="profileUsername">Username</label><input id="profileUsername" autocomplete="username" minlength="3" maxlength="20" pattern="[a-z0-9][a-z0-9._]{1,18}[a-z0-9]" placeholder="contoh: Irum.pancing"><p class="tiny muted">3–20 karakter, huruf kecil, angka, titik, atau garis bawah. Username tidak boleh diawali/diakhiri titik atau garis bawah.</p></div><button id="saveUsernameButton" type="submit">Simpan Username</button></form><div id="usernameMessage" class="notice hidden"></div></div><div id="emailSettingsSection" class="hidden"><h3>Ganti Email Akun</h3>
 <p class="tiny muted">Masukkan email baru. Kode OTP akan dikirim ke email baru. Pergantian email dibatasi satu kali setiap 30 hari.</p>
 
 <form id="emailChangeForm">
@@ -1648,10 +1676,24 @@ body.sidebar-open {
 </form>
 
 <div id="emailChangeMessage" class="notice hidden"></div>
-<p id="emailCooldownInfo" class="tiny muted"></p>
+<p id="emailCooldownInfo" class="tiny muted"></p></div>
 </div>
-  
-<div id="changePasswordPanel" class="panel hidden profile-section-panel"><div class="profile-section-heading"><div><span class="profile-eyebrow">KEAMANAN</span><h3>Ganti Password Akun</h3><p class="tiny muted">Perbarui password untuk menjaga keamanan akun Anda.</p></div></div><p class="muted tiny">Masukkan password lama, lalu tentukan password baru. Password baru minimal 8 karakter.</p><form id="changePasswordForm"><div class="field"><label>Password Lama</label><input id="oldPassword" type="password" autocomplete="current-password" minlength="6" required></div><div class="field"><label>Password Baru</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required></div><div class="field"><label>Ulangi Password Baru</label><input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" required></div><button id="changePasswordButton" type="submit">Simpan Password Baru</button></form><div id="changePasswordMessage" class="notice hidden"></div></div>
+<div id="changePasswordPanel" class="panel hidden profile-section-panel">
+  <button type="button" class="secondary profile-back-button" onclick="backToProfileMenus()">← Kembali ke Profil</button>
+  <div class="profile-section-heading"><div><span class="profile-eyebrow">KEAMANAN</span><h3>Ganti Password Akun</h3><p class="tiny muted">Kode OTP akan dikirim ke email akun yang terdaftar.</p></div></div>
+  <form id="ownPasswordOtpRequestForm" onsubmit="sendOwnPasswordOtp(event)">
+    <p class="muted tiny">Anda tidak perlu memasukkan password lama. Pastikan email akun dapat menerima kode OTP.</p>
+    <div class="field"><label>Email terdaftar</label><input id="ownPasswordEmail" type="email" readonly></div>
+    <button id="ownPasswordSendButton" type="submit">Kirim Kode OTP</button>
+  </form>
+  <form id="ownPasswordOtpVerifyForm" class="hidden" onsubmit="verifyOwnPasswordOtp(event)">
+    <div class="field"><label for="ownPasswordOtp">Kode OTP dari Email</label><input id="ownPasswordOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required placeholder="Masukkan kode OTP"></div>
+    <div class="field"><label for="ownNewPassword">Password Baru</label><input id="ownNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div>
+    <div class="field"><label for="ownConfirmPassword">Ulangi Password Baru</label><input id="ownConfirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div>
+    <button id="ownPasswordVerifyButton" type="submit">Verifikasi OTP dan Simpan Password</button>
+  </form>
+  <div id="changePasswordMessage" class="notice hidden"></div>
+</div>
 </section>
 <section class="page hidden" id="page-participants"><div class="page-head"><h2>Data Peserta</h2><div class="actions"><button class="secondary" onclick="loadParticipants()">Muat Ulang</button><button id="pdfButton" onclick="exportParticipantCards()">Cetak Kartu PDF A4</button><button id="sendAllCardsButton" class="hidden" onclick="sendAllParticipantCards()">Kirim Semua Kartu via Email</button></div></div><div id="cardEmailMessage" class="notice hidden"></div><div class="panel"><div class="field"><label>Cari peserta</label><input id="participantSearch" placeholder="Cari nama, ID, kelas, atau posisi..." oninput="filterParticipants()"></div><div id="participantsList" class="table-wrap">Memuat data peserta...</div></div></section> 
 <section class="page hidden" id="page-public-participants">
@@ -2026,7 +2068,7 @@ async function logout(){toggleSidebar(false);await recordUserActivity('logout','
 function stopRealtime(){if(realtimeRefreshTimer){clearTimeout(realtimeRefreshTimer);realtimeRefreshTimer=null;}if(realtimeChannel){sb.removeChannel(realtimeChannel);realtimeChannel=null;}}
 function scheduleRealtimeRefresh(table){if(!user||!profile)return;if(realtimeRefreshTimer)clearTimeout(realtimeRefreshTimer);realtimeRefreshTimer=setTimeout(async()=>{realtimeRefreshTimer=null;try{if(table==='profiles'){if(isStaff()){await loadParticipants();if(currentPage==='attendance-ranking')renderAttendanceRanking();}if(isAdmin())await loadCoaches();if(currentPage==='profile')await renderProfile();await renderDashboard();}else if(table==='schedules'){await loadSchedules();if(isStaff()&&currentPage==='scanner')await loadScanAttendance();if(currentPage==='recap')await loadScheduleRecap();if(currentPage==='myattendance')await loadMyAttendance();await renderDashboard();}else if(table==='attendance'){if(isStaff()){await loadParticipants();if(currentPage==='attendance-ranking')renderAttendanceRanking();if(currentPage==='scanner')await loadScanAttendance();if(currentPage==='recap')await loadScheduleRecap();if(currentPage==='selection')await loadSelectionResults();}else{if(currentPage==='myattendance')await loadMyAttendance();if(currentPage==='schedules'){const openPanels=[...document.querySelectorAll('[data-schedule-attendees]')].filter(el=>!el.classList.contains('hidden'));for(const panel of openPanels)await loadScheduleAttendees(panel.dataset.scheduleAttendees,true,panel);}}await renderDashboard();}else if(table==='announcements'){await loadAnnouncements();}else if(table==='announcement_comments'){await loadAnnouncementComments();renderAnnouncements();}else if(table==='selection_stages'||table==='selection_results'){if(currentPage==='selection'){await loadSelectionStages();}if(profile.role==='peserta'&&currentPage==='profile'){await loadMySelectionResults();}if(currentPage==='selection-results'){await loadAllSelectionResults();}}else if(table==='user_notifications'){await loadUserNotifications();buildNavigation();}else if(table==='user_activity_logs'||table==='user_presence'){if(isAdmin()&&currentPage==='activity')await loadActivityCenter();}}catch(err){console.warn('Pembaruan Realtime gagal dimuat:',err.message);}},350);}
 function startRealtime(){stopRealtime();if(!user||!profile)return;realtimeChannel=sb.channel('website-realtime-'+user.id+'-'+Date.now());['profiles','schedules','attendance','announcements','announcement_comments','selection_stages','selection_results','user_notifications','user_activity_logs','user_presence'].forEach(table=>{realtimeChannel.on('postgres_changes',{event:'*',schema:'public',table},()=>scheduleRealtimeRefresh(table));});realtimeChannel.subscribe(status=>{if(status==='SUBSCRIBED')console.info('Realtime aktif: pembaruan data akan diterima otomatis.');else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Koneksi Realtime bermasalah:',status);});}
-async function startApp(){startRealtime();startPresenceTracking();if(activityRefreshInterval)clearInterval(activityRefreshInterval);activityRefreshInterval=setInterval(()=>{if(isAdmin()&&currentPage==='activity')loadActivityCenter();},30000);await recordUserActivity('login','Masuk ke website');$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('sideName').textContent=profile.full_name||user.email;$('sideRole').textContent=roleName(profile.role);$('rolePill').textContent=roleName(profile.role);$('welcomeTitle').textContent='Selamat datang, '+(profile.full_name||'Pengguna');$('welcomeText').textContent=profile.role==='peserta'?'Pantau jadwal seleksi, pengumuman, dan kehadiran Anda.':'Kelola jadwal, peserta, dan absensi kegiatan futsal.';$('scheduleFormPanel').classList.toggle('hidden',!isStaff());$('announcementFormPanel').classList.toggle('hidden',!isStaff());$('pdfButton').classList.toggle('hidden',!isAdmin());$('changePasswordPanel').classList.toggle('hidden',profile.role!=='peserta');$('participantAccountPanel').classList.toggle('hidden',profile.role!=='peserta');$('mySelectionResultsPanel').classList.toggle('hidden',profile.role!=='peserta');if(profile.role==='peserta')await loadUserNotifications();buildNavigation();await Promise.all([loadSchedules(),loadAnnouncements()]);if(isStaff())await loadParticipants();if(isAdmin())await loadCoaches();await renderProfile();await renderDashboard();navigate('dashboard');}
+async function startApp(){startRealtime();startPresenceTracking();if(activityRefreshInterval)clearInterval(activityRefreshInterval);activityRefreshInterval=setInterval(()=>{if(isAdmin()&&currentPage==='activity')loadActivityCenter();},30000);await recordUserActivity('login','Masuk ke website');$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('sideName').textContent=profile.full_name||user.email;$('sideRole').textContent=roleName(profile.role);$('rolePill').textContent=roleName(profile.role);$('welcomeTitle').textContent='Selamat datang, '+(profile.full_name||'Pengguna');$('welcomeText').textContent=profile.role==='peserta'?'Pantau jadwal seleksi, pengumuman, dan kehadiran Anda.':'Kelola jadwal, peserta, dan absensi kegiatan futsal.';$('scheduleFormPanel').classList.toggle('hidden',!isStaff());$('announcementFormPanel').classList.toggle('hidden',!isStaff());$('pdfButton').classList.toggle('hidden',!isAdmin());$('profileQuickMenus').classList.toggle('hidden',profile.role!=='peserta');$('changePasswordPanel').classList.add('hidden');$('participantAccountPanel').classList.add('hidden');$('mySelectionResultsPanel').classList.add('hidden');if(profile.role==='peserta')await loadUserNotifications();buildNavigation();await Promise.all([loadSchedules(),loadAnnouncements()]);if(isStaff())await loadParticipants();if(isAdmin())await loadCoaches();await renderProfile();await renderDashboard();navigate('dashboard');}
 async function recordUserActivity(action,description,details={}){
   if(!user?.id||profile?.role==='admin')return;
   try{
@@ -2209,6 +2251,40 @@ function resetAnnouncementForm(){$('announcementForm').reset();$('announcementId
 function editAnnouncement(id){const a=announcements.find(x=>x.id===id);if(!a)return;$('announcementId').value=a.id;$('announcementTitle').value=a.title;$('announcementContent').value=a.content;$('announcementFormTitle').textContent='Edit Pengumuman';navigate('announcements');$('announcementFormPanel').scrollIntoView({behavior:'smooth'});}
 async function saveAnnouncement(e){e.preventDefault();if(!isStaff())return;const id=$('announcementId').value,payload={title:$('announcementTitle').value.trim(),content:$('announcementContent').value.trim()};const result=id?await sb.from('announcements').update({...payload,updated_at:new Date().toISOString()}).eq('id',id):await sb.from('announcements').insert({...payload,created_by:user.id});if(result.error){alert('Gagal menyimpan pengumuman: '+result.error.message);return;}await recordUserActivity(id?'announcement_update':'announcement_create',id?'Mengubah pengumuman: '+payload.title:'Membuat pengumuman: '+payload.title);resetAnnouncementForm();await loadAnnouncements();alert('Pengumuman berhasil disimpan.');}
 async function deleteAnnouncement(id){if(!isStaff()||!confirm('Hapus pengumuman ini?'))return;const{error}=await sb.from('announcements').delete().eq('id',id);if(error){alert('Gagal menghapus: '+error.message);return;}await recordUserActivity('announcement_delete','Menghapus pengumuman');await loadAnnouncements();}
+function openProfileSection(section){
+  if(profile?.role!=='peserta')return;
+  $('profileQuickMenus').classList.add('hidden');
+  $('mySelectionResultsPanel').classList.add('hidden');
+  $('participantAccountPanel').classList.add('hidden');
+  $('changePasswordPanel').classList.add('hidden');
+  if(section==='selection'){
+    $('mySelectionResultsPanel').classList.remove('hidden');
+    loadMySelectionResults();
+  }else if(section==='username'){
+    $('participantAccountPanel').classList.remove('hidden');
+    $('usernameSettingsSection').classList.remove('hidden');
+    $('emailSettingsSection').classList.add('hidden');
+  }else if(section==='email'){
+    $('participantAccountPanel').classList.remove('hidden');
+    $('usernameSettingsSection').classList.add('hidden');
+    $('emailSettingsSection').classList.remove('hidden');
+  }else if(section==='password'){
+    $('changePasswordPanel').classList.remove('hidden');
+    $('ownPasswordEmail').value=user?.email||'';
+    $('ownPasswordOtpRequestForm').classList.remove('hidden');
+    $('ownPasswordOtpVerifyForm').classList.add('hidden');
+    hideMessage('changePasswordMessage');
+  }
+  const target=section==='selection'?'mySelectionResultsPanel':section==='password'?'changePasswordPanel':'participantAccountPanel';
+  setTimeout(()=>$(target)?.scrollIntoView({behavior:'smooth',block:'start'}),50);
+}
+function backToProfileMenus(){
+  $('mySelectionResultsPanel').classList.add('hidden');
+  $('participantAccountPanel').classList.add('hidden');
+  $('changePasswordPanel').classList.add('hidden');
+  $('profileQuickMenus').classList.remove('hidden');
+  $('profileQuickMenus').scrollIntoView({behavior:'smooth',block:'start'});
+}
 async function renderProfile(){const p=profile;if(p.role==='peserta')await loadMySelectionResults();$('profileName').textContent=p.full_name||'-';const fields=[['Nama lengkap',p.full_name],['Peran',roleName(p.role)],['ID Peserta',p.participant_id],['Kelas',p.class_name],['Posisi',p.position],['Email akun',user.email],['Username',p.username||'Belum dibuat']];$('profileDetails').innerHTML=fields.filter(x=>x[1]!==null&&x[1]!==undefined&&x[1]!=='').map(x=>`<div class="profile-field"><small>${esc(x[0])}</small><b>${esc(x[1])}</b></div>`).join('');if(p.role==='peserta'){const usernameInput=$('profileUsername'),emailInput=$('profileNewEmail');[usernameInput,emailInput].forEach(input=>{input.disabled=false;input.readOnly=false;input.removeAttribute('disabled');input.removeAttribute('readonly');input.style.pointerEvents='auto';});$('profileUsername').value=p.username||'';updateAccountCooldowns();}$('profileQr').innerHTML='';if(p.role==='peserta'&&p.participant_id){new QRCode($('profileQr'),{text:String(p.participant_id),width:120,height:120});}else{$('profileQr').innerHTML='<span class="muted tiny">QR khusus peserta</span>';}}
 function updateAccountCooldowns(){const now=Date.now(),uAt=profile?.username_changed_at?new Date(profile.username_changed_at).getTime():0,eAt=profile?.email_changed_at?new Date(profile.email_changed_at).getTime():0,uNext=uAt+24*60*60*1000,eNext=eAt+30*24*60*60*1000;const uLocked=!!profile?.username&&uAt&&now<uNext;const eLocked=eAt&&now<eNext;$('saveUsernameButton').disabled=!!uLocked;$('saveUsernameButton').textContent=uLocked?'Username dapat diganti nanti':'Simpan Username';if(uLocked)showMessage('usernameMessage','Username terakhir diubah '+new Date(uAt).toLocaleString('id-ID')+'. Anda dapat menggantinya setelah '+new Date(uNext).toLocaleString('id-ID')+'.','');$('changeEmailButton').disabled=!!eLocked;$('emailCooldownInfo').textContent=eLocked?'Email dapat diganti kembali setelah '+new Date(eNext).toLocaleString('id-ID')+'.':'Email belum pernah diganti atau masa tunggu 30 hari telah selesai.';}
 async function saveOwnUsername(e){e.preventDefault();if(profile?.role!=='peserta')return;hideMessage('usernameMessage');const username=$('profileUsername').value.trim().toLowerCase();if(!/^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$/.test(username)){showMessage('usernameMessage','Username harus 3–20 karakter, hanya huruf kecil, angka, titik, dan garis bawah; tidak boleh diawali atau diakhiri tanda baca.','error');return;}const btn=$('saveUsernameButton');btn.disabled=true;try{const{error}=await sb.rpc('set_my_username',{p_username:username});if(error)throw error;const{data,error:readError}=await sb.from('profiles').select('*').eq('id',user.id).single();if(readError)throw readError;profile=data;await recordUserActivity('username_change','Mengubah username');await renderProfile();showMessage('usernameMessage','Username berhasil disimpan. Sekarang Anda dapat login menggunakan ID Peserta atau username.','success');}catch(err){const msg=String(err.message||'');showMessage('usernameMessage',msg.toLowerCase().includes('duplicate')||msg.includes('already')?'Username tersebut sudah digunakan. Silakan pilih username lain.':msg,'error');}finally{updateAccountCooldowns();if(!profile?.username||!profile?.username_changed_at||Date.now()>=new Date(profile.username_changed_at).getTime()+86400000)btn.disabled=false;}}
@@ -2253,7 +2329,62 @@ async function requestEmailChange(e){
   }
 }
 
-async function changeOwnPassword(e){e.preventDefault();if(profile?.role!=='peserta'||!user?.email)return;hideMessage('changePasswordMessage');const oldPassword=$('oldPassword').value,newPassword=$('newPassword').value,confirmPassword=$('confirmNewPassword').value;if(newPassword.length<8){showMessage('changePasswordMessage','Password baru minimal 8 karakter.','error');return;}if(newPassword!==confirmPassword){showMessage('changePasswordMessage','Password baru dan ulanginya tidak sama.','error');return;}if(oldPassword===newPassword){showMessage('changePasswordMessage','Password baru harus berbeda dari password lama.','error');return;}const button=$('changePasswordButton');button.disabled=true;try{const{error:verifyError}=await sb.auth.signInWithPassword({email:user.email,password:oldPassword});if(verifyError){showMessage('changePasswordMessage','Password lama salah. Silakan periksa kembali.','error');return;}const{error:updateError}=await sb.auth.updateUser({password:newPassword});if(updateError){showMessage('changePasswordMessage','Gagal mengganti password: '+updateError.message,'error');return;}$('changePasswordForm').reset();await recordUserActivity('password_change','Mengubah password akun');showMessage('changePasswordMessage','Password berhasil diganti. Gunakan password baru saat login berikutnya.','success');}catch(err){showMessage('changePasswordMessage','Terjadi kesalahan: '+err.message,'error');}finally{button.disabled=false;}}
+async function sendOwnPasswordOtp(e){
+  e.preventDefault();
+  if(profile?.role!=='peserta'||!user?.email)return;
+  hideMessage('changePasswordMessage');
+  const button=$('ownPasswordSendButton');
+  button.disabled=true;
+  try{
+    const{error}=await sb.auth.resetPasswordForEmail(user.email);
+    if(error)throw error;
+    $('ownPasswordOtpRequestForm').classList.add('hidden');
+    $('ownPasswordOtpVerifyForm').classList.remove('hidden');
+    showMessage('changePasswordMessage','Kode OTP pemulihan telah diminta. Periksa email masuk dan folder spam.','success');
+  }catch(err){
+    showMessage('changePasswordMessage','Gagal mengirim OTP: '+err.message,'error');
+  }finally{
+    button.disabled=false;
+  }
+}
+async function verifyOwnPasswordOtp(e){
+  e.preventDefault();
+  if(profile?.role!=='peserta')return;
+  hideMessage('changePasswordMessage');
+  const email=user?.email||'';
+  const token=$('ownPasswordOtp').value.trim();
+  const password=$('ownNewPassword').value;
+  const confirmPassword=$('ownConfirmPassword').value;
+  if(!/^\\d{6,8}$/.test(token)){
+    showMessage('changePasswordMessage','Kode OTP harus terdiri dari 6 sampai 8 angka.','error');
+    return;
+  }
+  if(password.length<8){
+    showMessage('changePasswordMessage','Password baru minimal 8 karakter.','error');
+    return;
+  }
+  if(password!==confirmPassword){
+    showMessage('changePasswordMessage','Konfirmasi password tidak sama.','error');
+    return;
+  }
+  const button=$('ownPasswordVerifyButton');
+  button.disabled=true;
+  try{
+    const{error:otpError}=await sb.auth.verifyOtp({email,token,type:'recovery'});
+    if(otpError)throw otpError;
+    const{error:updateError}=await sb.auth.updateUser({password});
+    if(updateError)throw updateError;
+    $('ownPasswordOtpVerifyForm').reset();
+    $('ownPasswordOtpVerifyForm').classList.add('hidden');
+    $('ownPasswordOtpRequestForm').classList.remove('hidden');
+    await recordUserActivity('password_change','Mengubah password melalui OTP email');
+    showMessage('changePasswordMessage','Password berhasil diubah. Gunakan password baru saat login berikutnya.','success');
+  }catch(err){
+    showMessage('changePasswordMessage','Verifikasi OTP atau perubahan password gagal: '+err.message,'error');
+  }finally{
+    button.disabled=false;
+  }
+}
 
 async function renderDashboard(){
   let stats='';
@@ -3313,7 +3444,7 @@ async function exportParticipantCards(){
 }
 $('loginForm').addEventListener('submit',login);
 $('scheduleForm').addEventListener('submit',createSchedule);
-$('scheduleStart').addEventListener('change',updateScheduleEndMinimum);$('scheduleEnd').addEventListener('change',()=>validateScheduleTime(true));$('announcementForm').addEventListener('submit',saveAnnouncement);$('accountForm').addEventListener('submit',createAccount);$('changePasswordForm').addEventListener('submit',changeOwnPassword);$('usernameForm').addEventListener('submit',saveOwnUsername);$('emailChangeForm').addEventListener('submit',requestEmailChange);
+$('scheduleStart').addEventListener('change',updateScheduleEndMinimum);$('scheduleEnd').addEventListener('change',()=>validateScheduleTime(true));$('announcementForm').addEventListener('submit',saveAnnouncement);$('accountForm').addEventListener('submit',createAccount);$('usernameForm').addEventListener('submit',saveOwnUsername);$('emailChangeForm').addEventListener('submit',requestEmailChange);
 $('emailOtpForm').addEventListener('submit',verifyEmailChangeOtp);$('accountRole').addEventListener('change',toggleAccountFields);$('scanSchedule').addEventListener('change',()=>{loadScanAttendance();renderStaffScanMode();});$('recapSchedule').addEventListener('change',loadScheduleRecap);$('selectionStageForm').addEventListener('submit',createSelectionStage);$('selectionStageSelect').addEventListener('change',loadSelectionResults);toggleAccountFields();
 initSmoothMotion();
 (async()=>{const{data,error}=await sb.auth.getSession();if(error){console.warn(error);return;}if(data.session){user=data.session.user;try{await loadProfile();await startApp();}catch(e){console.error(e);await sb.auth.signOut();user=null;profile=null;}}})();
