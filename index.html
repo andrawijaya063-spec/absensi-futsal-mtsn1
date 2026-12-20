@@ -1672,6 +1672,12 @@ body:has(#ownPasswordOtpVerifyForm:not(.hidden))::before{
  #emailOtpForm .otp-boxes span,#ownPasswordOtpVerifyForm .otp-boxes span{font-size:clamp(13px,4vw,18px)!important;border-radius:8px!important}
 }
 @media(prefers-reduced-motion:reduce){.otp-entry.verified .otp-boxes span{animation:none!important}}
+
+/* Perbaikan tampilan catatan jadwal: pertahankan baris dan gunakan lebar penuh */
+.schedule-card{min-width:0;overflow-wrap:anywhere}
+.schedule-card-actions{display:flex;justify-content:flex-start;margin-top:12px}
+.schedule-description{margin-top:10px;line-height:1.6;overflow-wrap:anywhere}
+.schedule-description-text{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 
 </head>
@@ -2417,7 +2423,7 @@ if(!/^\d{8}$/.test(token)){
 }
 
 function scheduleTime(s){return`${esc(String(s?.start_time||'').slice(0,5)||'--:--')}–${esc(String(s?.end_time||'').slice(0,5)||'--:--')} WIB`;}
-function scheduleCard(s,location='schedule'){const attendeeId='schedule-attendees-'+String(s.id).replace(/[^a-zA-Z0-9_-]/g,'')+'-'+location;return`<article class="item"><div class="row" style="align-items:flex-start;justify-content:space-between;gap:12px"><div style="flex:1"><h3>${esc(s.title||s.name||'Jadwal')}</h3><p>${fmtDate(s.schedule_date||s.date)} · ${scheduleTime(s)}</p><p>Lokasi: ${esc(s.location||'-')}</p><p class="tiny muted">Metode absensi: ${s.attendance_mode==='participant_scan'?'Peserta scan QR jadwal':'Admin/Pelatih scan QR peserta'}</p>${s.description?`<p class="muted">${esc(s.description)}</p>`:''}</div>${isStaff()?`<button type="button" class="danger small" onclick="deleteSchedule('${s.id}')">Hapus Jadwal</button>`:''}</div>${profile?.role==='peserta'?`<div style="margin-top:12px"><button type="button" class="secondary small" onclick="loadScheduleAttendees('${s.id}',false,this.nextElementSibling)">Lihat Peserta Hadir</button><div id="${attendeeId}" class="panel hidden" data-schedule-attendees="${s.id}" style="margin-top:10px;padding:12px">Memuat daftar peserta...</div></div>`:''}</article>`;}
+function scheduleCard(s,location='schedule'){const attendeeId='schedule-attendees-'+String(s.id).replace(/[^a-zA-Z0-9_-]/g,'')+'-'+location;return`<article class="item schedule-card"><div><h3>${esc(s.title||s.name||'Jadwal')}</h3><p>${fmtDate(s.schedule_date||s.date)} · ${scheduleTime(s)}</p><p>Lokasi: ${esc(s.location||'-')}</p><p class="tiny muted">Metode absensi: ${s.attendance_mode==='participant_scan'?'Peserta scan QR jadwal':'Admin/Pelatih scan QR peserta'}</p>${s.description?`<div class="muted schedule-description"><b>Catatan:</b><div class="schedule-description-text">${esc(s.description)}</div></div>`:''}</div>${isStaff()?`<div class="schedule-card-actions"><button type="button" class="danger small" onclick="deleteSchedule('${s.id}')">Hapus Jadwal</button></div>`:''}${profile?.role==='peserta'?`<div style="margin-top:12px"><button type="button" class="secondary small" onclick="loadScheduleAttendees('${s.id}',false,this.nextElementSibling)">Lihat Peserta Hadir</button><div id="${attendeeId}" class="panel hidden" data-schedule-attendees="${s.id}" style="margin-top:10px;padding:12px">Memuat daftar peserta...</div></div>`:''}</article>`;}
 async function loadSchedules(){const{data,error}=await sb.from('schedules').select('*').order('schedule_date',{ascending:true}).order('start_time',{ascending:true});if(error)throw error;schedules=data||[];renderSchedules();fillScheduleSelectors();}
 async function loadScheduleAttendees(scheduleId,force=false,targetPanel=null){
   if(profile?.role!=='peserta')return;
@@ -3712,7 +3718,7 @@ initSmoothMotion();
     toggle.addEventListener('click', function(){
       const showPassword = input.type === 'password';
       input.type = showPassword ? 'text' : 'password';
-      toggle.textContent = showPassword ? '🙈 Sembunyikan' : '👁 Lihat';
+      toggle.textContent = showPassword ? ' Sembunyikan' : '👁 Lihat';
       toggle.setAttribute('aria-label', showPassword ? 'Sembunyikan password' : 'Lihat password');
       toggle.setAttribute('aria-pressed', showPassword ? 'true' : 'false');
       input.focus();
