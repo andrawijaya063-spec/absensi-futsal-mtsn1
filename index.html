@@ -2423,7 +2423,31 @@ if(!/^\d{8}$/.test(token)){
 }
 
 function scheduleTime(s){return`${esc(String(s?.start_time||'').slice(0,5)||'--:--')}–${esc(String(s?.end_time||'').slice(0,5)||'--:--')} WIB`;}
-function scheduleCard(s,location='schedule'){const attendeeId='schedule-attendees-'+String(s.id).replace(/[^a-zA-Z0-9_-]/g,'')+'-'+location;return`<article class="item schedule-card"><div><h3>${esc(s.title||s.name||'Jadwal')}</h3><p>${fmtDate(s.schedule_date||s.date)} · ${scheduleTime(s)}</p><p>Lokasi: ${esc(s.location||'-')}</p><p class="tiny muted">Metode absensi: ${s.attendance_mode==='participant_scan'?'Peserta scan QR jadwal':'Admin/Pelatih scan QR peserta'}</p>${s.description?`<div class="muted schedule-description"><b>Catatan:</b><div class="schedule-description-text">${esc(s.description)}</div></div>`:''}</div>${isStaff()?`<div class="schedule-card-actions"><button type="button" class="secondary small" onclick="editSchedule('${s.id}')">Edit Jadwal</button><button type="button" class="danger small" onclick="deleteSchedule('${s.id}')">Hapus Jadwal</button></div>`:''}${profile?.role==='peserta'?`<div style="margin-top:12px"><button type="button" class="secondary small" onclick="loadScheduleAttendees('${s.id}',false,this.nextElementSibling)">Lihat Peserta Hadir</button><div id="${attendeeId}" class="panel hidden" data-schedule-attendees="${s.id}" style="margin-top:10px;padding:12px">Memuat daftar peserta...</div></div>`:''}</article>`;}
+function scheduleCard(s,location='schedule'){const attendeeId='schedule-attendees-'+String(s.id).replace(/[^a-zA-Z0-9_-]/g,'')+'-'+location;return`<article class="item schedule-card"><div><h3>${esc(s.title||s.name||'Jadwal')}</h3><p>${fmtDate(s.schedule_date||s.date)} · ${scheduleTime(s)}</p><p>Lokasi: ${esc(s.location||'-')}</p><p class="tiny muted">Metode absensi: ${s.attendance_mode==='participant_scan'?'Peserta scan QR jadwal':'Admin/Pelatih scan QR peserta'}</p>${s.description?`<div class="muted schedule-description"><b>Catatan:</b><div class="schedule-description-text">${esc(s.description)}</div></div>`:''}</div>${isStaff()?`<div class="schedule-card-actions"><button type="button" class="secondary small" onclick="editSchedule('${s.id}')">Edit Jadwal</button><button type="button" class="secondary small" onclick="sendScheduleEmail('${s.id}',this)">Kirim Pemberitahuan Email</button><button type="button" class="danger small" onclick="deleteSchedule('${s.id}')">Hapus Jadwal</button></div>`:''}${profile?.role==='peserta'?`<div style="margin-top:12px"><button type="button" class="secondary small" onclick="loadScheduleAttendees('${s.id}',false,this.nextElementSibling)">Lihat Peserta Hadir</button><div id="${attendeeId}" class="panel hidden" data-schedule-attendees="${s.id}" style="margin-top:10px;padding:12px">Memuat daftar peserta...</div></div>`:''}</article>`;}
+async function sendScheduleEmail(scheduleId,button){
+  if(!isStaff())return;
+  const schedule=schedules.find(x=>String(x.id)===String(scheduleId));
+  if(!schedule){alert('Jadwal tidak ditemukan.');return;}
+  const dateValue=String(schedule.schedule_date||schedule.date||'');
+  const dateObj=new Date(dateValue+'T12:00:00+07:00');
+  const dayName=new Intl.DateTimeFormat('id-ID',{weekday:'long',timeZone:'Asia/Jakarta'}).format(dateObj);
+  const dateName=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'}).format(dateObj);
+  if(!confirm(`Kirim pemberitahuan jadwal baru melalui email kepada seluruh peserta yang memiliki email terdaftar?\n\nHari: ${dayName}\nTanggal: ${dateName}\n\nEmail hanya berisi pemberitahuan dan tautan untuk melihat detail di website.`))return;
+  const original=button?.textContent;
+  if(button){button.disabled=true;button.textContent='Mengirim...';}
+  try{
+    const{data,error}=await sb.functions.invoke('send-schedule-email',{body:{schedule_id:scheduleId,website_url:window.location.origin}});
+    if(error)throw error;
+    const sent=Number(data?.sent||0),failed=Number(data?.failed||0),skipped=Number(data?.skipped||0);
+    alert(`Proses pengiriman selesai.\nBerhasil: ${sent}\nGagal: ${failed}\nTidak memiliki email: ${skipped}${data?.message?'\n'+data.message:''}`);
+  }catch(err){
+    let message=err?.message||String(err);
+    try{if(err?.context?.json){const body=await err.context.json();if(body?.error)message=body.error;}}catch{}
+    alert('Gagal mengirim pemberitahuan email: '+message+'\nPastikan Edge Function send-schedule-email dan Secret Brevo sudah dipasang.');
+  }finally{if(button){button.disabled=false;button.textContent=original||'Kirim Pemberitahuan Email';}}
+}
+window.sendScheduleEmail=sendScheduleEmail;
+
 async function loadSchedules(){const{data,error}=await sb.from('schedules').select('*').order('schedule_date',{ascending:true}).order('start_time',{ascending:true});if(error)throw error;schedules=data||[];renderSchedules();fillScheduleSelectors();}
 async function loadScheduleAttendees(scheduleId,force=false,targetPanel=null){
   if(profile?.role!=='peserta')return;
