@@ -2427,23 +2427,29 @@ function scheduleCard(s,location='schedule'){const attendeeId='schedule-attendee
 async function sendScheduleEmail(scheduleId,button){
   if(!isStaff())return;
   const schedule=schedules.find(x=>String(x.id)===String(scheduleId));
-  if(!schedule){alert('Jadwal tidak ditemukan.');return;}
+  if(!schedule){alert('Jadwal tidak ditemukan di daftar website. Muat ulang halaman lalu coba kembali.');return;}
   const dateValue=String(schedule.schedule_date||schedule.date||'');
   const dateObj=new Date(dateValue+'T12:00:00+07:00');
+  if(!dateValue||Number.isNaN(dateObj.getTime())){alert('Tanggal jadwal tidak valid.');return;}
   const dayName=new Intl.DateTimeFormat('id-ID',{weekday:'long',timeZone:'Asia/Jakarta'}).format(dateObj);
   const dateName=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'}).format(dateObj);
-  if(!confirm(`Kirim pemberitahuan jadwal baru melalui email kepada seluruh peserta yang memiliki email terdaftar?\n\nHari: ${dayName}\nTanggal: ${dateName}\n\nEmail hanya berisi pemberitahuan dan tautan untuk melihat detail di website.`))return;
+  if(!confirm(`Kirim pemberitahuan jadwal baru melalui email kepada peserta yang memiliki email pribadi terkonfirmasi?\n\nHari: ${dayName}\nTanggal: ${dateName}\n\nEmail hanya berisi pemberitahuan, hari, tanggal, dan tautan website. Detail lengkap dilihat setelah masuk ke website.`))return;
   const original=button?.textContent;
-  if(button){button.disabled=true;button.textContent='Mengirim...';}
+  if(button){button.disabled=true;button.textContent='Memasukkan ke antrean...';}
   try{
-    const{data,error}=await sb.functions.invoke('send-schedule-email',{body:{schedule_id:scheduleId,website_url:window.location.origin}});
+    const{data,error}=await sb.functions.invoke('kirim-jadwal-peserta',{body:{action:'send',schedule_id:String(schedule.id)}});
     if(error)throw error;
-    const sent=Number(data?.sent||0),failed=Number(data?.failed||0),skipped=Number(data?.skipped||0);
-    alert(`Proses pengiriman selesai.\nBerhasil: ${sent}\nGagal: ${failed}\nTidak memiliki email: ${skipped}${data?.message?'\n'+data.message:''}`);
+    if(!data?.success)throw new Error(data?.message||'Permintaan belum berhasil diproses.');
+    if(data?.duplicate){
+      alert(data.message||'Pemberitahuan untuk jadwal ini sudah pernah dimasukkan ke antrean.');
+    }else{
+      const queued=Number(data?.queuedCount||0),skipped=Number(data?.skippedCount||0);
+      alert(`Pemberitahuan berhasil dimasukkan ke antrean Google Apps Script.\n\nEmail dalam antrean: ${queued}\nTidak dikirim: ${skipped}\n\nEmail diproses bertahap oleh sistem antrean Gmail.`);
+    }
   }catch(err){
     let message=err?.message||String(err);
-    try{if(err?.context?.json){const body=await err.context.json();if(body?.error)message=body.error;}}catch{}
-    alert('Gagal mengirim pemberitahuan email: '+message+'\nPastikan Edge Function send-schedule-email dan Secret Brevo sudah dipasang.');
+    try{if(err?.context?.json){const body=await err.context.json();if(body?.message)message=body.message;else if(body?.error)message=body.error;}}catch{}
+    alert('Gagal memasukkan pemberitahuan email ke antrean: '+message);
   }finally{if(button){button.disabled=false;button.textContent=original||'Kirim Pemberitahuan Email';}}
 }
 window.sendScheduleEmail=sendScheduleEmail;
