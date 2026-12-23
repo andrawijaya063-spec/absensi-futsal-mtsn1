@@ -1786,7 +1786,7 @@ body:has(#ownPasswordOtpVerifyForm:not(.hidden))::before{
 <main class="main">
 <section class="page" id="page-dashboard"><div class="page-head"><h2>Dashboard</h2><span class="pill green" id="rolePill"></span></div><div class="panel"><h3 id="welcomeTitle">Selamat datang</h3><p id="welcomeText" class="muted">Ringkasan kegiatan seleksi futsal.</p><div class="grid" id="dashboardStats"></div></div><div class="panel hidden" id="dashboardStaffAnalytics"><h3>Statistik Kehadiran</h3><p class="muted tiny">Ringkasan kehadiran pada jadwal yang sudah selesai (WIB).</p><div id="dashboardAttendanceChart" class="dashboard-chart"></div></div><div class="panel"><h3>Jadwal Terdekat</h3><div id="dashboardSchedules" class="list">Memuat jadwal...</div></div><div class="panel"><h3>Pengumuman Terbaru</h3><div id="dashboardAnnouncements" class="list">Memuat pengumuman...</div></div></section>
 <section class="page hidden" id="page-announcements"><div class="page-head"><h2>Pengumuman</h2></div><div id="announcementFormPanel" class="panel hidden"><h3 id="announcementFormTitle">Buat Pengumuman</h3><form id="announcementForm"><input type="hidden" id="announcementId"><div class="field"><label>Judul</label><input id="announcementTitle" required maxlength="150"></div><div class="field"><label>Isi Pengumuman</label><textarea id="announcementContent" required></textarea></div><div class="actions"><button type="submit">Simpan Pengumuman</button><button type="button" class="secondary" onclick="resetAnnouncementForm()">Batal</button></div></form></div><div id="announcementsList" class="list">Memuat pengumuman...</div></section>
-<section class="page hidden" id="page-schedules"><div class="page-head"><h2>Jadwal Seleksi & Latihan</h2></div><div id="scheduleFormPanel" class="panel hidden"><h3>Buat Jadwal Baru</h3><form id="scheduleForm"><div class="field"><label>Nama Kegiatan</label><input id="scheduleTitle" required placeholder="Contoh: Seleksi Tahap 1"></div><div class="grid"><div class="field"><label>Tanggal</label><input id="scheduleDate" type="date" required></div><div class="field"><label>Lokasi</label><input id="scheduleLocation" required placeholder="Lokasi kegiatan"></div><div class="field"><label>Waktu Mulai (WIB)</label><input id="scheduleStart" type="time" required></div><div class="field"><label>Waktu Selesai (WIB)</label><input id="scheduleEnd" type="time" required></div></div><div class="field"><label>Catatan Kegiatan (opsional)</label><textarea id="scheduleDescription" maxlength="2000" rows="3" placeholder="Tambahkan perlengkapan yang perlu dibawa, arahan, atau informasi penting untuk peserta..."></textarea><p class="tiny muted">Catatan ini akan terlihat oleh peserta pada halaman Jadwal.</p></div><div class="field"><label>Metode Absensi</label><select id="scheduleAttendanceMode"><option value="staff_scan">Admin/Pelatih scan QR peserta</option><option value="participant_scan">Peserta scan QR jadwal</option></select><p class="tiny muted">Jika memilih scan peserta, peserta masuk ke akun masing-masing lalu scan QR jadwal saat waktu kegiatan berlangsung.</p></div><p class="tiny muted" id="scheduleTimeHelp">Waktu selesai harus setelah waktu mulai. Jadwal menggunakan WIB dan tidak dapat melewati tengah malam.</p><div id="scheduleTimeMessage" class="notice hidden"></div><button id="saveScheduleButton" type="submit">Simpan Jadwal</button></form></div><div id="schedulesList" class="list">Memuat jadwal...</div></section>
+<section class="page hidden" id="page-schedules"><div class="page-head"><h2>Jadwal Seleksi & Latihan</h2></div><div id="scheduleFormPanel" class="panel hidden"><h3 id="scheduleFormHeading">Buat Jadwal Baru</h3><form id="scheduleForm"><div class="field"><label>Nama Kegiatan</label><input id="scheduleTitle" required placeholder="Contoh: Seleksi Tahap 1"></div><div class="grid"><div class="field"><label>Tanggal</label><input id="scheduleDate" type="date" required></div><div class="field"><label>Lokasi</label><input id="scheduleLocation" required placeholder="Lokasi kegiatan"></div><div class="field"><label>Waktu Mulai (WIB)</label><input id="scheduleStart" type="time" required></div><div class="field"><label>Waktu Selesai (WIB)</label><input id="scheduleEnd" type="time" required></div></div><div class="field"><label>Catatan Kegiatan (opsional)</label><textarea id="scheduleDescription" maxlength="2000" rows="3" placeholder="Tambahkan perlengkapan yang perlu dibawa, arahan, atau informasi penting untuk peserta..."></textarea><p class="tiny muted">Catatan ini akan terlihat oleh peserta pada halaman Jadwal.</p></div><div class="field"><label>Metode Absensi</label><select id="scheduleAttendanceMode"><option value="staff_scan">Admin/Pelatih scan QR peserta</option><option value="participant_scan">Peserta scan QR jadwal</option></select><p class="tiny muted">Jika memilih scan peserta, peserta masuk ke akun masing-masing lalu scan QR jadwal saat waktu kegiatan berlangsung.</p></div><p class="tiny muted" id="scheduleTimeHelp">Waktu selesai harus setelah waktu mulai. Jadwal menggunakan WIB dan tidak dapat melewati tengah malam.</p><div id="scheduleTimeMessage" class="notice hidden"></div><div class="actions"><button id="saveScheduleButton" type="submit">Simpan Jadwal</button><button id="cancelScheduleEditButton" type="button" class="secondary hidden" onclick="cancelScheduleEdit()">Batal Edit</button></div></form></div><div id="schedulesList" class="list">Memuat jadwal...</div></section>
 <section class="page hidden" id="page-myattendance"><div class="page-head"><h2>Rekapan Kehadiran Saya</h2></div><div class="grid" id="myAttendanceStats"></div><div class="panel"><h3>Riwayat Jadwal Saya</h3><div id="myAttendanceList" class="list">Memuat riwayat...</div></div></section>
 <section class="page hidden" id="page-myscan"><div class="page-head"><h2>Scan Absen</h2></div><div class="panel"><p class="muted">Tidak perlu memilih jadwal. Admin/Pelatih akan menampilkan QR Code khusus untuk jadwal yang sedang berlangsung. Tekan Mulai Kamera, lalu arahkan kamera ke QR tersebut. Sistem otomatis mengenali jadwal dan mencatat kehadiran Anda. Absensi hanya diterima pada tanggal dan jam kegiatan (WIB).</p><div class="actions"><button type="button" onclick="startParticipantScanner()">Mulai Kamera</button><button type="button" class="secondary" onclick="stopParticipantScanner()">Hentikan Kamera</button></div><div id="participantReader"></div><div id="participantScanMessage" class="notice hidden"></div></div></section>
 <section class="page hidden" id="page-profile"><div class="page-head"><div><h2>Profil Saya</h2><p class="tiny muted">Informasi pribadi, hasil seleksi, dan pengaturan akun Anda.</p></div></div><div class="panel profile-identity-panel"><div class="qrbox"><div style="flex:1;min-width:220px"><span class="profile-eyebrow">IDENTITAS PESERTA</span><h3 id="profileName">-</h3><div id="profileDetails" class="profile-grid"></div></div><div class="profile-qr-wrap"><div id="profileQr" class="qr"></div><p class="tiny muted">QR ID Peserta</p></div></div></div>
@@ -2423,7 +2423,7 @@ if(!/^\d{8}$/.test(token)){
 }
 
 function scheduleTime(s){return`${esc(String(s?.start_time||'').slice(0,5)||'--:--')}–${esc(String(s?.end_time||'').slice(0,5)||'--:--')} WIB`;}
-function scheduleCard(s,location='schedule'){const attendeeId='schedule-attendees-'+String(s.id).replace(/[^a-zA-Z0-9_-]/g,'')+'-'+location;return`<article class="item schedule-card"><div><h3>${esc(s.title||s.name||'Jadwal')}</h3><p>${fmtDate(s.schedule_date||s.date)} · ${scheduleTime(s)}</p><p>Lokasi: ${esc(s.location||'-')}</p><p class="tiny muted">Metode absensi: ${s.attendance_mode==='participant_scan'?'Peserta scan QR jadwal':'Admin/Pelatih scan QR peserta'}</p>${s.description?`<div class="muted schedule-description"><b>Catatan:</b><div class="schedule-description-text">${esc(s.description)}</div></div>`:''}</div>${isStaff()?`<div class="schedule-card-actions"><button type="button" class="danger small" onclick="deleteSchedule('${s.id}')">Hapus Jadwal</button></div>`:''}${profile?.role==='peserta'?`<div style="margin-top:12px"><button type="button" class="secondary small" onclick="loadScheduleAttendees('${s.id}',false,this.nextElementSibling)">Lihat Peserta Hadir</button><div id="${attendeeId}" class="panel hidden" data-schedule-attendees="${s.id}" style="margin-top:10px;padding:12px">Memuat daftar peserta...</div></div>`:''}</article>`;}
+function scheduleCard(s,location='schedule'){const attendeeId='schedule-attendees-'+String(s.id).replace(/[^a-zA-Z0-9_-]/g,'')+'-'+location;return`<article class="item schedule-card"><div><h3>${esc(s.title||s.name||'Jadwal')}</h3><p>${fmtDate(s.schedule_date||s.date)} · ${scheduleTime(s)}</p><p>Lokasi: ${esc(s.location||'-')}</p><p class="tiny muted">Metode absensi: ${s.attendance_mode==='participant_scan'?'Peserta scan QR jadwal':'Admin/Pelatih scan QR peserta'}</p>${s.description?`<div class="muted schedule-description"><b>Catatan:</b><div class="schedule-description-text">${esc(s.description)}</div></div>`:''}</div>${isStaff()?`<div class="schedule-card-actions"><button type="button" class="secondary small" onclick="editSchedule('${s.id}')">Edit Jadwal</button><button type="button" class="danger small" onclick="deleteSchedule('${s.id}')">Hapus Jadwal</button></div>`:''}${profile?.role==='peserta'?`<div style="margin-top:12px"><button type="button" class="secondary small" onclick="loadScheduleAttendees('${s.id}',false,this.nextElementSibling)">Lihat Peserta Hadir</button><div id="${attendeeId}" class="panel hidden" data-schedule-attendees="${s.id}" style="margin-top:10px;padding:12px">Memuat daftar peserta...</div></div>`:''}</article>`;}
 async function loadSchedules(){const{data,error}=await sb.from('schedules').select('*').order('schedule_date',{ascending:true}).order('start_time',{ascending:true});if(error)throw error;schedules=data||[];renderSchedules();fillScheduleSelectors();}
 async function loadScheduleAttendees(scheduleId,force=false,targetPanel=null){
   if(profile?.role!=='peserta')return;
@@ -3463,18 +3463,44 @@ function validateScheduleTime(show=true){
   }
   return valid;
 }
-async function createSchedule(e){
-  e.preventDefault();
-  if(!isStaff())return;
-  if(!validateScheduleTime(true))return;
-  const payload={title:$('scheduleTitle').value.trim(),schedule_date:$('scheduleDate').value,start_time:$('scheduleStart').value,end_time:$('scheduleEnd').value,location:$('scheduleLocation').value.trim(),description:$('scheduleDescription').value.trim()||null,attendance_mode:$('scheduleAttendanceMode').value,created_by:user.id};
-  $('saveScheduleButton').disabled=true;
-  const{error}=await sb.from('schedules').insert(payload);
-  $('saveScheduleButton').disabled=false;
-  if(error){alert('Gagal membuat jadwal: '+error.message);return;}
-  $('scheduleForm').reset();$('scheduleEnd').min='';hideMessage('scheduleTimeMessage');
-  await recordUserActivity('schedule_create','Membuat jadwal: '+payload.title);await loadSchedules();await renderDashboard();alert('Jadwal berhasil dibuat.');
+let editingScheduleId=null;
+function editSchedule(id){
+ if(!isStaff())return;
+ const s=schedules.find(x=>x.id===id);if(!s)return;
+ editingScheduleId=id;
+ $('scheduleTitle').value=s.title||s.name||'';
+ $('scheduleDate').value=String(s.schedule_date||s.date||'').slice(0,10);
+ $('scheduleStart').value=String(s.start_time||'').slice(0,5);
+ $('scheduleEnd').value=String(s.end_time||'').slice(0,5);
+ $('scheduleLocation').value=s.location||'';
+ $('scheduleDescription').value=s.description||'';
+ $('scheduleAttendanceMode').value=s.attendance_mode||'staff_scan';
+ $('scheduleFormHeading').textContent='Edit Jadwal';
+ $('saveScheduleButton').textContent='Simpan Perubahan';
+ $('cancelScheduleEditButton').classList.remove('hidden');
+ $('scheduleFormPanel').classList.remove('hidden');
+ $('scheduleEnd').min=$('scheduleStart').value||'';
+ $('scheduleFormPanel').scrollIntoView({behavior:'smooth',block:'start'});
 }
+function cancelScheduleEdit(){
+ editingScheduleId=null;$('scheduleForm').reset();$('scheduleFormHeading').textContent='Buat Jadwal Baru';$('saveScheduleButton').textContent='Simpan Jadwal';$('cancelScheduleEditButton').classList.add('hidden');$('scheduleEnd').min='';hideMessage('scheduleTimeMessage');
+}
+async function createSchedule(e){
+ e.preventDefault();if(!isStaff())return;if(!validateScheduleTime(true))return;
+ const payload={title:$('scheduleTitle').value.trim(),schedule_date:$('scheduleDate').value,start_time:$('scheduleStart').value,end_time:$('scheduleEnd').value,location:$('scheduleLocation').value.trim(),description:$('scheduleDescription').value.trim()||null,attendance_mode:$('scheduleAttendanceMode').value};
+ const button=$('saveScheduleButton');button.disabled=true;
+ let error;
+ if(editingScheduleId){({error}=await sb.from('schedules').update(payload).eq('id',editingScheduleId));}
+ else{payload.created_by=user.id;({error}=await sb.from('schedules').insert(payload));}
+ button.disabled=false;
+ if(error){alert((editingScheduleId?'Gagal memperbarui jadwal: ':'Gagal membuat jadwal: ')+error.message);return;}
+ const wasEditing=!!editingScheduleId;cancelScheduleEdit();
+ await recordUserActivity(wasEditing?'schedule_update':'schedule_create',(wasEditing?'Memperbarui jadwal: ':'Membuat jadwal: ')+payload.title);
+ await loadSchedules();await renderDashboard();
+ if(currentPage==='recap')await loadScheduleRecap();
+ alert(wasEditing?'Jadwal berhasil diperbarui.':'Jadwal berhasil dibuat.');
+}
+
 async function createAccount(e){e.preventDefault();if(!isAdmin())return;const role=$('accountRole').value,body={role,full_name:$('accountName').value.trim(),password:$('accountPassword').value};if(role==='peserta'){body.email=$('participantEmail').value.trim();body.class_name=$('accountClass').value;body.position=$('accountPosition').value;if(!body.email||!body.class_name||!body.position){showMessage('accountMessage','Email pribadi, kelas, dan posisi wajib diisi.','error');return;}}else{body.email=$('accountEmail').value.trim();if(!body.email){showMessage('accountMessage','Email pelatih wajib diisi.','error');return;}}const button=$('accountForm').querySelector('button[type="submit"]');button.disabled=true;const{data,error}=await sb.functions.invoke('admin-create-user',{body});button.disabled=false;if(error){showMessage('accountMessage','Gagal membuat akun: '+error.message,'error');return;}const result=data||{};const accountId=result.participant_id||result.email||result.user?.email||body.email||'Akun berhasil dibuat';showMessage('accountMessage',(role==='peserta'?'Akun peserta berhasil dibuat. ID Peserta: ':'Akun pelatih berhasil dibuat: ')+accountId,'success');$('accountForm').reset();toggleAccountFields();if(isAdmin())await loadCoaches();}
 function toggleAccountFields(){const participant=$('accountRole').value==='peserta';$('participantFields').classList.toggle('hidden',!participant);$('coachEmailField').classList.toggle('hidden',participant);$('participantEmail').required=participant;$('accountClass').required=participant;$('accountPosition').required=participant;$('accountEmail').required=!participant;}
 function scheduleHasEndedWIB(s){const date=String(s.schedule_date||s.date||'').slice(0,10),end=String(s.end_time||'23:59:59').slice(0,8);if(!date)return false;const nowParts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const v={};nowParts.forEach(x=>v[x.type]=x.value);const nowKey=`${v.year}-${v.month}-${v.day} ${v.hour}:${v.minute}:${v.second}`;return nowKey>=`${date} ${end}`;}
@@ -3718,7 +3744,7 @@ initSmoothMotion();
     toggle.addEventListener('click', function(){
       const showPassword = input.type === 'password';
       input.type = showPassword ? 'text' : 'password';
-      toggle.textContent = showPassword ? ' Sembunyikan' : '👁 Lihat';
+      toggle.textContent = showPassword ? '🙈 Sembunyikan' : '👁 Lihat';
       toggle.setAttribute('aria-label', showPassword ? 'Sembunyikan password' : 'Lihat password');
       toggle.setAttribute('aria-pressed', showPassword ? 'true' : 'false');
       input.focus();
