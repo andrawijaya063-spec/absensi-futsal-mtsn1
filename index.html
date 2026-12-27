@@ -1046,6 +1046,34 @@ html[data-theme="dark"] .password-visibility-toggle:hover{
 .participant-more-trigger{display:inline-grid;place-items:center}
 @media(max-width:640px){.participant-actions-menu{min-width:150px;max-width:calc(100vw - 24px)}}
 @media(max-width:640px){.participant-list-toolbar{align-items:flex-start}.participant-show-toggle{width:100%}}
+/* Daftar peserta: kontrol tampilkan semua berada setelah tabel; tindakan tersembunyi di menu ⋮. */
+.participant-list-toolbar{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:12px!important;flex-wrap:wrap!important;margin:14px 0 4px!important;padding:10px 0 0!important;
+  border-top:1px solid var(--border,#e2e8f0)!important;
+}
+.participant-show-toggle{min-width:150px}
+.participant-more-cell{width:56px!important;min-width:56px!important;text-align:center!important;vertical-align:middle!important}
+.participant-more-cell>.participant-more-trigger{position:relative;z-index:2}
+.participant-more-cell .participant-actions-menu{
+  position:fixed!important;left:0;top:0;right:auto!important;z-index:100000!important;
+  display:none!important;min-width:164px!important;width:max-content!important;max-width:calc(100vw - 24px)!important;
+  flex-direction:column!important;gap:5px!important;padding:8px!important;margin:0!important;
+  background:#fff!important;border:1px solid #dbe3ee!important;border-radius:11px!important;
+  box-shadow:0 14px 34px rgba(15,23,42,.2)!important;
+}
+.participant-more-cell .participant-actions-menu.participant-menu-open{
+  display:flex!important;
+}
+.participant-more-cell .participant-actions-menu button{
+  display:block!important;width:100%!important;min-height:36px!important;margin:0!important;
+  white-space:nowrap!important;text-align:left!important;
+}
+.participant-row-hidden{display:none!important}
+@media(max-width:640px){
+  .participant-list-toolbar{align-items:stretch!important}
+  .participant-show-toggle{width:100%!important}
+}
 </style>
 
 <style id="matsa-mobile-scroll-fix">
@@ -3827,82 +3855,140 @@ initSmoothMotion();
 
 </script>
 <script>
-/* Kontrol daftar peserta: tidak memindahkan tombol atau mengubah handler bawaan. */
+/* Kontrol daftar peserta: ringkas, tampilkan semua, dan menu tindakan tiga titik. */
 (function(){
   'use strict';
   const ids=['participantsList','publicParticipantsList','attendanceRankingList','scanAttendanceList','selectionResultsList','pendingRegistrationsList'];
   const tableState=new WeakMap();
-  function enhance(table){
-    const body=table.tBodies&&table.tBodies[0]; if(!body)return;
-    let state=tableState.get(table); if(!state){state={expanded:false};tableState.set(table,state);}
-    const rows=Array.from(body.rows);
-    rows.forEach(row=>{
-      if(row.dataset.participantControlsReady==='1')return;
-      row.dataset.participantControlsReady='1';
-      const cells=Array.from(row.cells); if(!cells.length)return;
-      const actionCell=cells.find(cell=>cell.querySelector('.actions,button.danger,button.secondary')) || cells[cells.length-1];
-      const actions=actionCell.querySelector('.actions');
-      const trigger=document.createElement('button'); trigger.type='button'; trigger.className='participant-more-trigger'; trigger.textContent='⋮'; trigger.title='Tindakan lainnya'; trigger.setAttribute('aria-label','Tindakan lainnya'); trigger.setAttribute('aria-expanded','false');
-      trigger.addEventListener('click',function(ev){
-        ev.preventDefault(); ev.stopPropagation();
-        const willOpen=actions ? !actions.classList.contains('participant-menu-open') : !trigger.nextElementSibling?.classList.contains('participant-menu-open');
-        document.querySelectorAll('.participant-actions-menu.participant-menu-open').forEach(el=>el.classList.remove('participant-menu-open'));
-        document.querySelectorAll('.participant-more-trigger[aria-expanded=true]').forEach(el=>el.setAttribute('aria-expanded','false'));
-        if(actions){
-          actions.classList.add('participant-actions-menu');
-          actions.classList.toggle('participant-menu-open',willOpen);
-          if(willOpen){
-            const rect=trigger.getBoundingClientRect();
-            const menuWidth=Math.max(150,Math.min(190,window.innerWidth-24));
-            const left=Math.max(12,Math.min(window.innerWidth-menuWidth-12,rect.right-menuWidth));
-            const estimatedHeight=Math.min(actions.scrollHeight||150,window.innerHeight-24);
-            const top=rect.bottom+6+estimatedHeight<=window.innerHeight
-              ? rect.bottom+6
-              : Math.max(12,rect.top-estimatedHeight-6);
-            actions.style.left=left+'px';
-            actions.style.top=top+'px';
-            actions.style.maxHeight='calc(100vh - 24px)';
-            actions.style.overflowY='auto';
-          }
-        } else {
-          let note=trigger.nextElementSibling;
-          if(!note||!note.classList.contains('participant-no-actions')){
-            note=document.createElement('div');
-            note.className='participant-no-actions participant-actions-menu';
-            note.textContent='Tidak ada tindakan tambahan.';
-            actionCell.appendChild(note);
-          }
-          note.classList.toggle('participant-menu-open',willOpen);
-          if(willOpen){
-            const rect=trigger.getBoundingClientRect();
-            note.style.position='fixed';
-            note.style.left=Math.max(12,Math.min(window.innerWidth-190,rect.right-170))+'px';
-            note.style.top=(rect.bottom+6)+'px';
-          }
-        }
-        trigger.setAttribute('aria-expanded',String(willOpen));
-      });
-      actionCell.classList.add('participant-more-cell'); actionCell.insertBefore(trigger,actionCell.firstChild);
+
+  function closeMenus(except){
+    document.querySelectorAll('.participant-actions-menu.participant-menu-open').forEach(el=>{
+      if(el!==except)el.classList.remove('participant-menu-open');
     });
-    let toolbar=table.previousElementSibling;
-    if(!toolbar||!toolbar.classList.contains('participant-list-toolbar')){toolbar=document.createElement('div');toolbar.className='participant-list-toolbar';table.parentNode.insertBefore(toolbar,table);}
-    let count=toolbar.querySelector('.participant-list-count'); if(!count){count=document.createElement('span');count.className='participant-list-count';toolbar.appendChild(count);}
-    let toggle=toolbar.querySelector('.participant-show-toggle');
-    if(!toggle){toggle=document.createElement('button');toggle.type='button';toggle.className='participant-show-toggle';toolbar.appendChild(toggle);toggle.addEventListener('click',function(){state.expanded=!state.expanded;update();});}
+    document.querySelectorAll('.participant-more-trigger[aria-expanded="true"]').forEach(el=>{
+      if(!except || !except.contains(el))el.setAttribute('aria-expanded','false');
+    });
+  }
+
+  function enhance(table){
+    const body=table.tBodies&&table.tBodies[0];
+    if(!body)return;
+
+    let state=tableState.get(table);
+    if(!state){
+      state={expanded:false,toolbar:null,count:null,toggle:null};
+      tableState.set(table,state);
+    }
+
+    Array.from(body.rows).forEach(row=>{
+      if(row.dataset.participantControlsReady==='1')return;
+      const cells=Array.from(row.cells);
+      if(!cells.length)return;
+      const actionCell=cells.find(cell=>cell.querySelector('.actions,button.danger,button.secondary'))||cells[cells.length-1];
+      const actions=actionCell.querySelector('.actions');
+
+      const trigger=document.createElement('button');
+      trigger.type='button';
+      trigger.className='participant-more-trigger';
+      trigger.textContent='⋮';
+      trigger.title='Tindakan lainnya';
+      trigger.setAttribute('aria-label','Tindakan lainnya');
+      trigger.setAttribute('aria-expanded','false');
+
+      if(actions){
+        actions.classList.add('participant-actions-menu');
+      }
+
+      trigger.addEventListener('click',function(ev){
+        ev.preventDefault();
+        ev.stopPropagation();
+        const wasOpen=actions ? actions.classList.contains('participant-menu-open') : false;
+        closeMenus();
+        if(actions && !wasOpen){
+          actions.classList.add('participant-menu-open');
+          const rect=trigger.getBoundingClientRect();
+          const width=Math.max(150,Math.min(190,window.innerWidth-24));
+          const left=Math.max(12,Math.min(window.innerWidth-width-12,rect.right-width));
+          actions.style.left=left+'px';
+          actions.style.maxHeight='min(260px, calc(100vh - 24px))';
+          actions.style.overflowY='auto';
+          actions.style.top=(rect.bottom+6+260<=window.innerHeight?rect.bottom+6:Math.max(12,rect.top-266))+'px';
+          trigger.setAttribute('aria-expanded','true');
+        }
+      });
+
+      actionCell.classList.add('participant-more-cell');
+      actionCell.insertBefore(trigger,actionCell.firstChild);
+      row.dataset.participantControlsReady='1';
+    });
+
+    if(!state.toolbar){
+      const toolbar=document.createElement('div');
+      toolbar.className='participant-list-toolbar';
+      toolbar.dataset.participantControls='true';
+
+      const count=document.createElement('span');
+      count.className='participant-list-count';
+
+      const toggle=document.createElement('button');
+      toggle.type='button';
+      toggle.className='participant-show-toggle';
+      toggle.addEventListener('click',function(){
+        state.expanded=!state.expanded;
+        update();
+        if(state.expanded){
+          requestAnimationFrame(()=>toolbar.scrollIntoView({behavior:'smooth',block:'end'}));
+        }else{
+          requestAnimationFrame(()=>table.scrollIntoView({behavior:'smooth',block:'start'}));
+        }
+      });
+
+      toolbar.append(count,toggle);
+      state.toolbar=toolbar;
+      state.count=count;
+      state.toggle=toggle;
+    }
+
+    if(table.nextElementSibling!==state.toolbar){
+      table.insertAdjacentElement('afterend',state.toolbar);
+    }
+
     function update(){
       const current=Array.from(body.rows);
-      current.forEach((row,index)=>row.classList.toggle('participant-row-hidden',!state.expanded&&index>=5));
-      count.textContent='Menampilkan '+(state.expanded?current.length:Math.min(current.length,5))+' dari '+current.length+' data peserta';
-      toggle.textContent=state.expanded?'Tampilkan Lebih Sedikit':'Tampilkan Semua';
-      toggle.hidden=current.length<=5;
+      current.forEach((row,index)=>{
+        row.classList.toggle('participant-row-hidden',!state.expanded&&index>=5);
+      });
+      const visible=state.expanded?current.length:Math.min(current.length,5);
+      state.count.textContent='Menampilkan '+visible+' dari '+current.length+' data peserta';
+      state.toggle.textContent=state.expanded?'Tampilkan Lebih Sedikit':'Tampilkan Semua';
+      state.toggle.hidden=current.length<=5;
     }
     update();
   }
-  function scan(){ids.forEach(id=>{const host=document.getElementById(id);if(host)host.querySelectorAll('table').forEach(enhance);});}
-  let queued=false; function scheduleScan(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;scan();});}
+
+  function scan(){
+    ids.forEach(id=>{
+      const host=document.getElementById(id);
+      if(host)host.querySelectorAll('table').forEach(enhance);
+    });
+  }
+
+  let queued=false;
+  function scheduleScan(){
+    if(queued)return;
+    queued=true;
+    requestAnimationFrame(()=>{queued=false;scan();});
+  }
+
   scan();
-  const observer=new MutationObserver(scheduleScan); observer.observe(document.body,{childList:true,subtree:true});
-  document.addEventListener('click',function(ev){if(ev.target.closest('.participant-more-trigger'))return;document.querySelectorAll('.participant-actions-menu.participant-menu-open').forEach(el=>el.classList.remove('participant-menu-open'));document.querySelectorAll('.participant-more-trigger[aria-expanded=true]').forEach(el=>el.setAttribute('aria-expanded','false'));});
+  const observer=new MutationObserver(scheduleScan);
+  observer.observe(document.body,{childList:true,subtree:true});
+
+  document.addEventListener('click',function(ev){
+    if(ev.target.closest('.participant-more-trigger,.participant-actions-menu'))return;
+    closeMenus();
+  });
+  window.addEventListener('resize',()=>closeMenus());
 })();
 </script>
 </body>
