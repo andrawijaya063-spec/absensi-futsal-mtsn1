@@ -1029,21 +1029,19 @@ html[data-theme="dark"] .password-visibility-toggle:hover{
 @media(max-width:600px){#page-profile .profile-action-card{padding:13px 12px;gap:10px}#page-profile .profile-action-icon{width:38px;height:38px;flex-basis:38px}}
 
 
-/* ===== Tampilan profesional daftar data peserta ===== */
+/* Kontrol daftar peserta - aman untuk handler tombol bawaan */
 .participant-list-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0}
 .participant-list-count{font-size:12px;color:var(--muted,#64748b)}
 .participant-show-toggle{border:1px solid var(--teal,#0f766e);background:#fff;color:var(--teal,#0f766e);border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer}
 .participant-show-toggle:hover{background:#f0fdfa}
-.participant-more-cell{width:52px;text-align:center;position:relative}
-.participant-more-wrap{position:relative;display:inline-block}
-.participant-more-button{width:34px;height:34px;border:1px solid #dbe5e5;border-radius:9px;background:#fff;color:#334155;font-size:22px;line-height:1;cursor:pointer}
-.participant-more-button:hover,.participant-more-button[aria-expanded="true"]{background:#f0fdfa;border-color:var(--teal,#0f766e);color:var(--teal,#0f766e)}
-.participant-more-menu{position:absolute;right:0;top:38px;z-index:30;min-width:170px;padding:6px;background:#fff;border:1px solid #e2e8f0;border-radius:11px;box-shadow:0 12px 28px rgba(15,23,42,.14);display:none;text-align:left}
-.participant-more-menu.open{display:block}
-.participant-more-menu button{display:flex;width:100%;justify-content:flex-start;margin:2px 0;white-space:nowrap}
 .participant-row-hidden{display:none!important}
-@media(max-width:640px){.participant-list-toolbar{align-items:flex-start}.participant-show-toggle{width:100%}.participant-more-menu{right:0}}
-
+.participant-more-cell{width:48px;text-align:center;position:relative}
+.participant-more-trigger{width:34px;height:34px;border:1px solid #dbe5e5;border-radius:9px;background:#fff;color:#334155;font-size:22px;line-height:1;cursor:pointer}
+.participant-more-trigger:hover,.participant-more-trigger[aria-expanded=true]{background:#f0fdfa;border-color:var(--teal,#0f766e);color:var(--teal,#0f766e)}
+.participant-actions-menu{position:absolute!important;right:4px;top:42px;z-index:40;display:none!important;min-width:170px;padding:7px!important;background:#fff;border:1px solid #e2e8f0;border-radius:11px;box-shadow:0 12px 28px rgba(15,23,42,.14);text-align:left}
+.participant-actions-menu.participant-menu-open{display:flex!important;flex-direction:column;gap:4px}
+.participant-actions-menu button{width:100%;white-space:nowrap}
+@media(max-width:640px){.participant-list-toolbar{align-items:flex-start}.participant-show-toggle{width:100%}}
 </style>
 
 <style id="matsa-mobile-scroll-fix">
@@ -3823,51 +3821,54 @@ initSmoothMotion();
   observer.observe(document.body, {childList:true, subtree:true});
 })();
 
-
-/* ===== Kontrol profesional untuk seluruh daftar yang memuat data peserta ===== */
-(function installParticipantListControls(){
-  const targetIds=['participantsList','publicParticipantsList','attendanceRankingList','scanAttendanceList','selectionResultsList','pendingRegistrationsList'];
-  const states=new WeakMap();
-  function enhanceTable(host,table){
-    const body=table.tBodies&&table.tBodies[0];if(!body)return;
-    let state=states.get(table);if(!state){state={expanded:false};states.set(table,state);}
-    const rows=[...body.rows];
-    rows.forEach(tr=>{
-      if(tr.dataset.participantMenuReady==='1')return;
-      tr.dataset.participantMenuReady='1';
-      const cell=document.createElement('td');cell.className='participant-more-cell';
-      const wrap=document.createElement('div');wrap.className='participant-more-wrap';
-      const trigger=document.createElement('button');trigger.type='button';trigger.className='participant-more-button';trigger.textContent='⋮';trigger.title='Tindakan lainnya';trigger.setAttribute('aria-label','Tindakan lainnya');trigger.setAttribute('aria-expanded','false');
-      const menu=document.createElement('div');menu.className='participant-more-menu';
-      const actions=[...tr.querySelectorAll('td .actions button,td button.danger,td button.secondary')];
-      if(actions.length)actions.forEach(btn=>{btn.classList.add('small');menu.appendChild(btn);});
-      else{const info=document.createElement('div');info.className='tiny muted';info.style.padding='8px';info.textContent='Tidak ada tindakan tambahan.';menu.appendChild(info);}
-      trigger.addEventListener('click',()=>{
-        const open=!menu.classList.contains('open');
-        host.querySelectorAll('.participant-more-menu.open').forEach(m=>m.classList.remove('open'));
-        host.querySelectorAll('.participant-more-button[aria-expanded="true"]').forEach(x=>x.setAttribute('aria-expanded','false'));
-        menu.classList.toggle('open',open);trigger.setAttribute('aria-expanded',String(open));
+</script>
+<script>
+/* Kontrol daftar peserta: tidak memindahkan tombol atau mengubah handler bawaan. */
+(function(){
+  'use strict';
+  const ids=['participantsList','publicParticipantsList','attendanceRankingList','scanAttendanceList','selectionResultsList','pendingRegistrationsList'];
+  const tableState=new WeakMap();
+  function enhance(table){
+    const body=table.tBodies&&table.tBodies[0]; if(!body)return;
+    let state=tableState.get(table); if(!state){state={expanded:false};tableState.set(table,state);}
+    const rows=Array.from(body.rows);
+    rows.forEach(row=>{
+      if(row.dataset.participantControlsReady==='1')return;
+      row.dataset.participantControlsReady='1';
+      const cells=Array.from(row.cells); if(!cells.length)return;
+      const actionCell=cells.find(cell=>cell.querySelector('.actions,button.danger,button.secondary')) || cells[cells.length-1];
+      const actions=actionCell.querySelector('.actions');
+      const trigger=document.createElement('button'); trigger.type='button'; trigger.className='participant-more-trigger'; trigger.textContent='⋮'; trigger.title='Tindakan lainnya'; trigger.setAttribute('aria-label','Tindakan lainnya'); trigger.setAttribute('aria-expanded','false');
+      trigger.addEventListener('click',function(ev){
+        ev.preventDefault(); ev.stopPropagation();
+        const willOpen=actions ? !actions.classList.contains('participant-menu-open') : !trigger.nextElementSibling?.classList.contains('participant-menu-open');
+        document.querySelectorAll('.participant-actions-menu.participant-menu-open').forEach(el=>el.classList.remove('participant-menu-open'));
+        document.querySelectorAll('.participant-more-trigger[aria-expanded=true]').forEach(el=>el.setAttribute('aria-expanded','false'));
+        if(actions){ actions.classList.add('participant-actions-menu'); actions.classList.toggle('participant-menu-open',willOpen); }
+        else { let note=trigger.nextElementSibling; if(!note||!note.classList.contains('participant-no-actions')){note=document.createElement('div');note.className='participant-no-actions participant-actions-menu';note.textContent='Tidak ada tindakan tambahan.';actionCell.appendChild(note);} note.classList.toggle('participant-menu-open',willOpen); }
+        trigger.setAttribute('aria-expanded',String(willOpen));
       });
-      wrap.append(trigger,menu);cell.appendChild(wrap);tr.appendChild(cell);
+      actionCell.classList.add('participant-more-cell'); actionCell.insertBefore(trigger,actionCell.firstChild);
     });
     let toolbar=table.previousElementSibling;
-    if(!toolbar?.classList.contains('participant-list-toolbar')){
-      toolbar=document.createElement('div');toolbar.className='participant-list-toolbar';table.parentNode.insertBefore(toolbar,table);
-    }
-    let count=toolbar.querySelector('.participant-list-count');
-    if(!count){count=document.createElement('span');count.className='participant-list-count';toolbar.appendChild(count);}
+    if(!toolbar||!toolbar.classList.contains('participant-list-toolbar')){toolbar=document.createElement('div');toolbar.className='participant-list-toolbar';table.parentNode.insertBefore(toolbar,table);}
+    let count=toolbar.querySelector('.participant-list-count'); if(!count){count=document.createElement('span');count.className='participant-list-count';toolbar.appendChild(count);}
     let toggle=toolbar.querySelector('.participant-show-toggle');
-    if(!toggle){toggle=document.createElement('button');toggle.type='button';toggle.className='participant-show-toggle';toolbar.appendChild(toggle);toggle.addEventListener('click',()=>{state.expanded=!state.expanded;apply();});}
-    function apply(){
-      rows.forEach((row,i)=>row.classList.toggle('participant-row-hidden',!state.expanded&&i>=5));
-      count.textContent=`Menampilkan ${state.expanded?rows.length:Math.min(rows.length,5)} dari ${rows.length} data peserta`;
-      toggle.textContent=state.expanded?'Tampilkan Lebih Sedikit':'Tampilkan Semua';toggle.hidden=rows.length<=5;
+    if(!toggle){toggle=document.createElement('button');toggle.type='button';toggle.className='participant-show-toggle';toolbar.appendChild(toggle);toggle.addEventListener('click',function(){state.expanded=!state.expanded;update();});}
+    function update(){
+      const current=Array.from(body.rows);
+      current.forEach((row,index)=>row.classList.toggle('participant-row-hidden',!state.expanded&&index>=5));
+      count.textContent='Menampilkan '+(state.expanded?current.length:Math.min(current.length,5))+' dari '+current.length+' data peserta';
+      toggle.textContent=state.expanded?'Tampilkan Lebih Sedikit':'Tampilkan Semua';
+      toggle.hidden=current.length<=5;
     }
-    apply();
+    update();
   }
-  function scan(){targetIds.forEach(id=>{const host=document.getElementById(id);if(host)host.querySelectorAll('table').forEach(table=>enhanceTable(host,table));});}
-  scan();const observer=new MutationObserver(scan);observer.observe(document.body,{childList:true,subtree:true});
-  document.addEventListener('click',event=>{if(!event.target.closest('.participant-more-wrap')){document.querySelectorAll('.participant-more-menu.open').forEach(m=>m.classList.remove('open'));document.querySelectorAll('.participant-more-button[aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false'));}});
+  function scan(){ids.forEach(id=>{const host=document.getElementById(id);if(host)host.querySelectorAll('table').forEach(enhance);});}
+  let queued=false; function scheduleScan(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;scan();});}
+  scan();
+  const observer=new MutationObserver(scheduleScan); observer.observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('click',function(ev){if(ev.target.closest('.participant-more-trigger'))return;document.querySelectorAll('.participant-actions-menu.participant-menu-open').forEach(el=>el.classList.remove('participant-menu-open'));document.querySelectorAll('.participant-more-trigger[aria-expanded=true]').forEach(el=>el.setAttribute('aria-expanded','false'));});
 })();
 </script>
 </body>
