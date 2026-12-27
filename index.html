@@ -3916,7 +3916,7 @@ initSmoothMotion();
 /* Kontrol daftar peserta: ringkas, tampilkan semua, dan menu tindakan tiga titik. */
 (function(){
   'use strict';
-  const ids=['participantsList','publicParticipantsList','attendanceRankingList','scanAttendanceList','selectionResultsList','pendingRegistrationsList'];
+  const ids=['participantsList','publicParticipantsList','scanAttendanceList','selectionResultsList','pendingRegistrationsList'];
   const tableState=new WeakMap();
 
   function restoreMenu(menu){
@@ -3948,6 +3948,9 @@ initSmoothMotion();
   }
 
   function enhance(table){
+    // Halaman Peringkat Kehadiran hanya menampilkan tabel data; tanpa menu tiga titik
+    // maupun kontrol daftar peserta.
+    if(table.closest('#page-attendance-ranking'))return;
     const body=table.tBodies&&table.tBodies[0];
     if(!body)return;
 
