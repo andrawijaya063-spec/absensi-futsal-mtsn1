@@ -3861,12 +3861,31 @@ initSmoothMotion();
   const ids=['participantsList','publicParticipantsList','attendanceRankingList','scanAttendanceList','selectionResultsList','pendingRegistrationsList'];
   const tableState=new WeakMap();
 
+  function restoreMenu(menu){
+    if(!menu)return;
+    menu.classList.remove('participant-menu-open');
+    const placeholder=menu._participantMenuPlaceholder;
+    if(placeholder && placeholder.parentNode){
+      placeholder.parentNode.insertBefore(menu,placeholder);
+      placeholder.remove();
+    }
+    menu._participantMenuPlaceholder=null;
+    menu.style.position='';
+    menu.style.left='';
+    menu.style.top='';
+    menu.style.maxHeight='';
+    menu.style.overflowY='';
+    const trigger=menu._participantMenuTrigger;
+    if(trigger)trigger.setAttribute('aria-expanded','false');
+    menu._participantMenuTrigger=null;
+  }
+
   function closeMenus(except){
-    document.querySelectorAll('.participant-actions-menu.participant-menu-open').forEach(el=>{
-      if(el!==except)el.classList.remove('participant-menu-open');
+    document.querySelectorAll('.participant-actions-menu.participant-menu-open').forEach(menu=>{
+      if(menu!==except)restoreMenu(menu);
     });
-    document.querySelectorAll('.participant-more-trigger[aria-expanded="true"]').forEach(el=>{
-      if(!except || !except.contains(el))el.setAttribute('aria-expanded','false');
+    document.querySelectorAll('.participant-more-trigger[aria-expanded="true"]').forEach(trigger=>{
+      if(!except || !except.contains(trigger))trigger.setAttribute('aria-expanded','false');
     });
   }
 
@@ -3905,17 +3924,38 @@ initSmoothMotion();
         const wasOpen=actions ? actions.classList.contains('participant-menu-open') : false;
         closeMenus();
         if(actions && !wasOpen){
+          // Pindahkan menu ke body agar tidak terpotong overflow tabel/kartu.
+          const placeholder=document.createComment('participant-actions-menu');
+          actions.parentNode.insertBefore(placeholder,actions);
+          actions._participantMenuPlaceholder=placeholder;
+          actions._participantMenuTrigger=trigger;
+          document.body.appendChild(actions);
           actions.classList.add('participant-menu-open');
+          actions.style.position='fixed';
+          actions.style.zIndex='100000';
           const rect=trigger.getBoundingClientRect();
-          const width=Math.max(150,Math.min(190,window.innerWidth-24));
+          const width=Math.max(164,Math.min(210,window.innerWidth-24));
           const left=Math.max(12,Math.min(window.innerWidth-width-12,rect.right-width));
           actions.style.left=left+'px';
           actions.style.maxHeight='min(260px, calc(100vh - 24px))';
           actions.style.overflowY='auto';
-          actions.style.top=(rect.bottom+6+260<=window.innerHeight?rect.bottom+6:Math.max(12,rect.top-266))+'px';
+          // Ukur setelah menu berada di body agar posisi atas/bawah akurat.
+          const menuHeight=Math.min(actions.getBoundingClientRect().height||150,260);
+          const top=rect.bottom+6+menuHeight<=window.innerHeight
+            ? rect.bottom+6
+            : Math.max(12,rect.top-menuHeight-6);
+          actions.style.top=top+'px';
           trigger.setAttribute('aria-expanded','true');
         }
       });
+
+      if(actions){
+        actions.addEventListener('click',function(ev){
+          if(ev.target.closest('button')){
+            setTimeout(()=>restoreMenu(actions),0);
+          }
+        });
+      }
 
       actionCell.classList.add('participant-more-cell');
       actionCell.insertBefore(trigger,actionCell.firstChild);
@@ -3989,6 +4029,7 @@ initSmoothMotion();
     closeMenus();
   });
   window.addEventListener('resize',()=>closeMenus());
+  window.addEventListener('scroll',()=>closeMenus(),true);
 })();
 </script>
 </body>
