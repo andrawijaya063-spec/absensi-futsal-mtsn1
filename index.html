@@ -1038,9 +1038,13 @@ html[data-theme="dark"] .password-visibility-toggle:hover{
 .participant-more-cell{width:48px;text-align:center;position:relative}
 .participant-more-trigger{width:34px;height:34px;border:1px solid #dbe5e5;border-radius:9px;background:#fff;color:#334155;font-size:22px;line-height:1;cursor:pointer}
 .participant-more-trigger:hover,.participant-more-trigger[aria-expanded=true]{background:#f0fdfa;border-color:var(--teal,#0f766e);color:var(--teal,#0f766e)}
-.participant-actions-menu{position:absolute!important;right:4px;top:42px;z-index:40;display:none!important;min-width:170px;padding:7px!important;background:#fff;border:1px solid #e2e8f0;border-radius:11px;box-shadow:0 12px 28px rgba(15,23,42,.14);text-align:left}
-.participant-actions-menu.participant-menu-open{display:flex!important;flex-direction:column;gap:4px}
-.participant-actions-menu button{width:100%;white-space:nowrap}
+.participant-actions-menu{z-index:99999;display:none!important;min-width:164px;padding:7px!important;background:#fff;border:1px solid #e2e8f0;border-radius:11px;box-shadow:0 12px 28px rgba(15,23,42,.16);text-align:left}
+.participant-more-cell>.actions.participant-actions-menu{position:fixed!important;left:0;top:0;right:auto!important;margin:0!important;transform:none!important}
+.participant-actions-menu.participant-menu-open{display:flex!important;flex-direction:column;gap:5px}
+.participant-actions-menu button{width:100%;min-height:34px;white-space:nowrap;margin:0!important}
+.participant-more-cell{width:56px;min-width:56px;text-align:center;vertical-align:middle}
+.participant-more-trigger{display:inline-grid;place-items:center}
+@media(max-width:640px){.participant-actions-menu{min-width:150px;max-width:calc(100vw - 24px)}}
 @media(max-width:640px){.participant-list-toolbar{align-items:flex-start}.participant-show-toggle{width:100%}}
 </style>
 
@@ -3844,8 +3848,38 @@ initSmoothMotion();
         const willOpen=actions ? !actions.classList.contains('participant-menu-open') : !trigger.nextElementSibling?.classList.contains('participant-menu-open');
         document.querySelectorAll('.participant-actions-menu.participant-menu-open').forEach(el=>el.classList.remove('participant-menu-open'));
         document.querySelectorAll('.participant-more-trigger[aria-expanded=true]').forEach(el=>el.setAttribute('aria-expanded','false'));
-        if(actions){ actions.classList.add('participant-actions-menu'); actions.classList.toggle('participant-menu-open',willOpen); }
-        else { let note=trigger.nextElementSibling; if(!note||!note.classList.contains('participant-no-actions')){note=document.createElement('div');note.className='participant-no-actions participant-actions-menu';note.textContent='Tidak ada tindakan tambahan.';actionCell.appendChild(note);} note.classList.toggle('participant-menu-open',willOpen); }
+        if(actions){
+          actions.classList.add('participant-actions-menu');
+          actions.classList.toggle('participant-menu-open',willOpen);
+          if(willOpen){
+            const rect=trigger.getBoundingClientRect();
+            const menuWidth=Math.max(150,Math.min(190,window.innerWidth-24));
+            const left=Math.max(12,Math.min(window.innerWidth-menuWidth-12,rect.right-menuWidth));
+            const estimatedHeight=Math.min(actions.scrollHeight||150,window.innerHeight-24);
+            const top=rect.bottom+6+estimatedHeight<=window.innerHeight
+              ? rect.bottom+6
+              : Math.max(12,rect.top-estimatedHeight-6);
+            actions.style.left=left+'px';
+            actions.style.top=top+'px';
+            actions.style.maxHeight='calc(100vh - 24px)';
+            actions.style.overflowY='auto';
+          }
+        } else {
+          let note=trigger.nextElementSibling;
+          if(!note||!note.classList.contains('participant-no-actions')){
+            note=document.createElement('div');
+            note.className='participant-no-actions participant-actions-menu';
+            note.textContent='Tidak ada tindakan tambahan.';
+            actionCell.appendChild(note);
+          }
+          note.classList.toggle('participant-menu-open',willOpen);
+          if(willOpen){
+            const rect=trigger.getBoundingClientRect();
+            note.style.position='fixed';
+            note.style.left=Math.max(12,Math.min(window.innerWidth-190,rect.right-170))+'px';
+            note.style.top=(rect.bottom+6)+'px';
+          }
+        }
         trigger.setAttribute('aria-expanded',String(willOpen));
       });
       actionCell.classList.add('participant-more-cell'); actionCell.insertBefore(trigger,actionCell.firstChild);
