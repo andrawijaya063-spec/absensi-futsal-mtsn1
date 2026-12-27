@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Absensi Futsal">
+
 <title>Absensi Futsal — MTsN 1 Murung Raya</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1736,6 +1743,10 @@ body:has(#ownPasswordOtpVerifyForm:not(.hidden))::before{
 .selection-stage-panel{margin-top:14px}
 .selection-stage-close{display:flex;justify-content:flex-end;margin-top:12px}
 @media(max-width:640px){.selection-stage-heading{align-items:flex-start;flex-direction:column}.selection-stage-toggle{width:100%}.selection-stage-summary{gap:6px 10px}}
+</style>
+
+<style id="pwa-install-style">
+#pwaInstallButton{position:fixed;right:18px;bottom:18px;z-index:99990;box-shadow:0 8px 24px #0f766e44;border-radius:999px;padding:12px 18px;display:none;align-items:center;gap:8px}#pwaInstallButton.show{display:flex}@media(max-width:600px){#pwaInstallButton{right:12px;bottom:12px;padding:11px 14px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -4091,6 +4102,35 @@ initSmoothMotion();
   });
   window.addEventListener('resize',()=>closeMenus());
   window.addEventListener('scroll',()=>closeMenus(),true);
+})();
+</script>
+
+<button id="pwaInstallButton" type="button" aria-label="Pasang aplikasi Absensi Futsal">⇩ Pasang Aplikasi</button>
+<script id="pwa-install-script">
+(function(){
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./service-worker.js').catch(function(err){console.warn('PWA service worker:',err);});
+    });
+  }
+  var button=document.getElementById('pwaInstallButton');
+  if(!button)return;
+  var deferredPrompt=null;
+  var standalone=window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
+  if(standalone){button.remove();return;}
+  window.addEventListener('beforeinstallprompt',function(event){
+    event.preventDefault();deferredPrompt=event;button.classList.add('show');
+  });
+  button.addEventListener('click',async function(){
+    if(deferredPrompt){
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt=null;button.classList.remove('show');
+    }else{
+      alert('Untuk memasang aplikasi: buka menu browser (⋮), lalu pilih “Tambahkan ke layar utama” atau “Install aplikasi”. Pada iPhone/iPad, tekan tombol Bagikan lalu pilih “Add to Home Screen”.');
+    }
+  });
+  window.addEventListener('appinstalled',function(){button.classList.remove('show');});
 })();
 </script>
 </body>
